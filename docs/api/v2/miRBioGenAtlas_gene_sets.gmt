@@ -16,3 +16,4 @@ miRBioGenAtlas_5p_miR15_16_Apoptosis_Targets	Canonical 5p miR-15a/16-1 anti-apop
 miRBioGenAtlas_miR17_92_OncomiR_Targets	MYC-driven miR-17~92 cluster tumour-suppressor target mRNAs	PTEN	BCL2L11	CDKN1A	E2F1	RB1	TGFBR2	THBS1
 miRBioGenAtlas_miR21_Suppressor_Targets	Canonical hsa-miR-21-5p tumour-suppressor target mRNAs	PDCD4	PTEN	SPRY2	RECK	TPM1	TIMP3	BTG2
 miRBioGenAtlas_8q24_AGO2_HRD_Context_Genes	Homologous recombination & DNA double-strand break repair factors	BRCA1	BRCA2	PALB2	RAD51	RAD51C	RAD51D	ATM	ATR	CHEK1	CHEK2	PARP1
+miRBioGenAtlas_ZSWIM8_TDMD_Machinery_and_Triggers	ZSWIM8 Cullin-RING E3 ubiquitin ligase & endogenous TDMD trigger RNAs	ZSWIM8	CUL3	ELOB	ELOC	OIP5-AS1	SERPINE1	NREP	BCL2L11	SDC2	SSR1

@@ -241,6 +241,12 @@
       "path": "data/raw_snapshot/external/pediatric_target_and_ccle_266drugs.json.gz",
       "sha256": "110680937a950ce44a9b0031e97cfb0619111b09947adaa27269eaf525c7f3ef",
       "size_bytes": 2295761
+    },
+    {
+      "path": "data/raw_snapshot/external/mrna_halflife_targetscan_and_zswim8_tdmd.json.gz",
+      "size_bytes": 4115085,
+      "sha256": "33507c0c42846cd4efeef4a486d36a077577e02dd472e8356511cc7e6977a8c7",
+      "source": "Zenodo 10.5281/zenodo.6326409 (Saluki 39-study mRNA half-life) + TargetScan v8.0 + NCI GDC miRNA + cBioPortal TCGA ZSWIM8/TDMD"
     }
   ],
   "external_layers_version": "2.0.1"

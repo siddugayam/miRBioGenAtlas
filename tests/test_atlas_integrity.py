@@ -191,6 +191,72 @@ class TestMiRBioGenAtlasIntegrity(unittest.TestCase):
         self.assertEqual(ora[0]["gene_set"], "miRBioGenAtlas_5p_Let7_Oncofetal_Targets")
         self.assertLess(ora[0]["fdr_bh"], 1e-10)
 
+    def test_10_kinetic_mrna_halflife_and_zswim8_tdmd(self):
+        """Verify Saluki mRNA half-life kinetic decay, ZSWIM8 TDMD benchmarks, and single-hairpin TDMD scorer."""
+        sys.path.insert(0, str(REPO_ROOT / "scripts"))
+        import standalone_profiler as sp
+
+        with open(DATA_DIR / "biogenesis_and_target_mrna_halflife_catalog.csv", encoding="utf-8") as f:
+            cat_rows = list(csv.DictReader(f))
+        with open(DATA_DIR / "mrna_halflife_kinetic_target_decay_benchmarks.csv", encoding="utf-8") as f:
+            kin_rows = list(csv.DictReader(f))
+        with open(DATA_DIR / "zswim8_tdmd_pan_cancer_benchmarks.csv", encoding="utf-8") as f:
+            tdmd_rows = list(csv.DictReader(f))
+
+        self.assertGreaterEqual(len(cat_rows), 120)
+        self.assertEqual(len(kin_rows), 15)
+        self.assertEqual(len(tdmd_rows), 8)
+
+        # All 13 conserved 5p/3p seed targets show negative lineage+CNA-deconfounded correlation & shortened half-life
+        for kr in kin_rows:
+            if "Ctrl" in kr["benchmark_id"]:
+                continue
+            self.assertLess(float(kr["pearson_r_lineage_cna_deconfounded"]), -0.05)
+            self.assertLess(float(kr["implied_effective_halflife_high_mir_h"]), float(kr["basal_halflife_h"]))
+            self.assertLess(float(kr["deconfounded_corr_p"]), 1e-8)
+
+        # Rapid-turnover MYC (t_1/2 = 1.18h) is refractory to steady-state miRNA destabilization
+        myc_row = next(r for r in kin_rows if r["targetGeneSymbol"] == "MYC")
+        self.assertLess(float(myc_row["basal_halflife_h"]), 1.5)
+        self.assertGreater(float(myc_row["deconfounded_corr_p"]), 0.05)
+
+        # All 5 canonical ZSWIM8 TDMD substrates show significant guide depletion & partial ZSWIM8-loss rescue
+        for tr in tdmd_rows[:5]:
+            self.assertLess(float(tr["guide_depletion_shift_log2"]), -0.15)
+            self.assertLess(float(tr["p_value_two_sided"]), 1e-9)
+            self.assertGreater(float(tr["median_in_high_trigger_ZSWIM8_depleted"]), float(tr["median_guide_passenger_log2_active"]))
+
+        # Standalone small-RNA scorer flags post-dicing TDMD when global 5p:3p is intact
+        tdmd_txt = "\n".join([
+            "miRNA_ID\tGBM_CYRANO_TDMD\tWT_Low_Trigger",
+            "hsa-let-7a-5p\t2500\t2600",
+            "hsa-let-7a-3p\t52\t55",
+            "hsa-let-7b-5p\t1850\t1900",
+            "hsa-let-7b-3p\t40\t41",
+            "hsa-let-7f-5p\t1650\t1700",
+            "hsa-let-7f-3p\t35\t36",
+            "hsa-mir-200c-5p\t40\t42",
+            "hsa-mir-200c-3p\t560\t575",
+            "hsa-mir-21-5p\t3800\t3850",
+            "hsa-mir-21-3p\t92\t94",
+            "hsa-mir-10a-5p\t1200\t1220",
+            "hsa-mir-10a-3p\t42\t43",
+            "hsa-mir-30a-5p\t920\t940",
+            "hsa-mir-30a-3p\t180\t182",
+            "hsa-mir-7-5p\t8\t115",
+            "hsa-mir-7-1-3p\t95\t94",
+            "hsa-mir-7-2-3p\t48\t45",
+            "hsa-mir-29b-3p\t42\t490",
+            "hsa-mir-29b-1-5p\t18\t18",
+        ])
+        td_res = sp.score_mirna_matrix_text(tdmd_txt)
+        self.assertEqual(td_res[0]["enzymatic_interpretation"], "Post_Dicing_ZSWIM8_TDMD_Guide_Depletion")
+        self.assertIn("miR-7-5p", td_res[0]["tdmd_depleted_substrates"])
+        self.assertEqual(td_res[1]["enzymatic_interpretation"], "Intact_Canonical_5p_3p_Dicing")
+
+        api_tdmd = REPO_ROOT / "docs" / "api" / "v2" / "kinetic_decay_and_tdmd.json"
+        self.assertTrue(api_tdmd.exists())
+
 
 if __name__ == "__main__":
     unittest.main()

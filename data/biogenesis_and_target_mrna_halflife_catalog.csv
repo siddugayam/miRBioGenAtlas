@@ -1,0 +1,127 @@
+geneSymbol,roleCategory,ensgId,halflife_hours,basal_decay_rate_per_h,saluki_39study_pc1,n_direct_4sU_assays,utr3_len_nt,cds_len_nt,targetscan_conserved_sites,targetscan_8mer_sites,targetscan_7mer_m8_sites,targetscan_best_context_pp,key_mirna_seed_families
+DROSHA,Biogenesis_Machinery,ENSG00000113360,3.36,0.2063,2.6419,4,934,4089,3,0,1,-0.319,
+DGCR8,Biogenesis_Machinery,ENSG00000128191,2.553,0.2715,-3.366,6,1762,2306,9,2,4,-0.222,
+XPO5,Biogenesis_Machinery,ENSG00000124571,4.447,0.1559,3.2693,5,1537,3580,11,1,9,-0.112,
+DICER1,Biogenesis_Machinery,ENSG00000100697,2.863,0.2421,-0.9973,6,4269,5740,33,13,14,-0.236,let-7-5p/98-5p; miR-103/107 (feedback)
+TARBP2,Biogenesis_Machinery,ENSG00000139546,7.19,0.0964,1.1134,4,282,1089,3,0,1,-0.623,
+PRKRA,Biogenesis_Machinery,ENSG00000180228,6.193,0.1119,2.6553,4,682,931,3,1,1,-0.59,
+AGO1,Biogenesis_Machinery,ENSG00000092847,4.767,0.1454,2.2705,4,10920,2552,99,27,40,-0.629,
+AGO2,Biogenesis_Machinery,ENSG00000123908,2.971,0.2333,-2.2253,5,11887,2558,25,6,12,-0.069,miR-132/212-3p; let-7-5p
+AGO3,Biogenesis_Machinery,ENSG00000126070,3.244,0.2137,0.6054,4,16754,2561,86,22,29,-0.284,
+AGO4,Biogenesis_Machinery,ENSG00000134698,3.056,0.2268,0.0091,3,4284,2565,36,14,11,-0.705,
+LIN28A,Biogenesis_Machinery,,,,,0,,,25,8,11,-0.546,
+LIN28B,Biogenesis_Machinery,ENSG00000187772,2.27,0.3054,-1.6554,3,4548,746,34,11,18,-1.576,let-7-5p/98-5p
+SMAD2,Biogenesis_Machinery,ENSG00000175387,3.406,0.2035,-0.7663,7,32869,1391,42,8,23,-1.189,
+SMAD4,Biogenesis_Machinery,ENSG00000141646,2.369,0.2926,-4.2501,5,6577,1645,13,10,3,-0.389,
+TP53,Biogenesis_Machinery,ENSG00000141510,7.74,0.0896,2.1924,4,388,1222,11,2,6,-0.642,
+ZSWIM8,TDMD_and_RISC_Decay_Effector,ENSG00000214655,4.395,0.1577,0.4005,4,277,5500,0,0,0,0.0,
+CUL3,TDMD_and_RISC_Decay_Effector,ENSG00000036257,3.535,0.1961,-1.8184,6,4094,2288,44,8,19,-0.499,
+TNRC6A,TDMD_and_RISC_Decay_Effector,ENSG00000090905,2.388,0.2903,-5.4624,6,2419,5861,31,14,9,-0.732,
+CNOT1,TDMD_and_RISC_Decay_Effector,ENSG00000125107,6.538,0.106,1.1955,5,1006,7080,15,1,10,-0.21,
+OIP5-AS1,Endogenous_TDMD_Trigger_RNA,,4.864,0.1425,0.9014,4,0,0,0,0,0,0.0,TDMD trigger: ultra-extensive pairing to miR-7-5p
+SERPINE1,Endogenous_TDMD_Trigger_RNA,ENSG00000106366,4.68,0.1481,-3.759,3,1823,1198,11,3,7,-0.254,TDMD trigger: 3'UTR pairing to miR-30b/c-5p
+NREP,Endogenous_TDMD_Trigger_RNA,ENSG00000134986,4.672,0.1484,4.7263,3,936,332,17,9,4,-0.536,TDMD trigger: 3'UTR pairing to miR-29b-3p
+BCL2L11,Endogenous_TDMD_Trigger_RNA,ENSG00000153094,2.42,0.2864,-6.5955,5,4215,591,40,14,15,-0.725,TDMD trigger: 3'UTR pairing to miR-221/222-3p
+SDC2,Endogenous_TDMD_Trigger_RNA,,7.234,0.0958,5.5473,2,0,0,35,9,8,-0.412,Candidate TDMD trigger: miR-19b-3p
+SSR1,Endogenous_TDMD_Trigger_RNA,ENSG00000124783,5.85,0.1185,4.1887,5,823,884,14,4,8,-0.609,Candidate TDMD trigger: miR-17-5p
+HMGA2,Canonical_miRNA_Target_or_Control,ENSG00000149948,7.05,0.0983,1.1475,4,532,437,31,10,13,-2.665,let-7-5p/98-5p (7x conserved)
+IGF2BP1,Canonical_miRNA_Target_or_Control,ENSG00000159217,2.835,0.2445,-0.7088,6,6205,1716,53,12,29,-0.98,let-7-5p/98-5p
+IGF2BP2,Canonical_miRNA_Target_or_Control,ENSG00000073792,4.02,0.1724,2.5293,4,1555,1799,15,7,6,-0.54,let-7-5p/98-5p
+IGF2BP3,Canonical_miRNA_Target_or_Control,ENSG00000136231,3.061,0.2264,0.562,5,2152,1722,9,6,1,-0.404,let-7-5p/98-5p
+MYC,Canonical_miRNA_Target_or_Control,ENSG00000136997,1.175,0.5899,-14.6302,5,475,1359,0,0,0,0.0,
+MYCN,Canonical_miRNA_Target_or_Control,,3.417,0.2029,-3.2319,1,0,0,22,9,7,-1.014,
+NRAS,Canonical_miRNA_Target_or_Control,ENSG00000213281,4.873,0.1422,3.0658,5,3622,563,23,8,10,-0.701,let-7-5p/98-5p
+KRAS,Canonical_miRNA_Target_or_Control,ENSG00000133703,2.87,0.2415,-2.4377,6,483,563,41,11,15,-0.803,let-7-5p/98-5p; miR-143-3p
+CCND1,Canonical_miRNA_Target_or_Control,ENSG00000110092,3.333,0.208,-0.8081,6,3191,880,14,5,4,-0.607,let-7-5p; miR-15/16-5p; miR-34-5p
+CCND2,Canonical_miRNA_Target_or_Control,,3.742,0.1852,-2.1683,3,0,0,55,13,14,-0.655,miR-15/16-5p; let-7-5p; miR-200-3p
+CDK6,Canonical_miRNA_Target_or_Control,ENSG00000105810,3.75,0.1848,-0.6605,6,10218,971,48,18,19,-0.59,let-7-5p; miR-34-5p; miR-29-3p
+ZEB1,Canonical_miRNA_Target_or_Control,ENSG00000148516,2.679,0.2587,-3.2956,4,2548,3366,46,13,22,-0.865,miR-200bc-3p/429 (8x conserved); miR-200a/141-3p
+ZEB2,Canonical_miRNA_Target_or_Control,ENSG00000169554,1.396,0.4965,-5.7385,5,5369,3633,55,25,16,-0.613,miR-200bc-3p/429 (9x conserved); miR-200a/141-3p
+FN1,Canonical_miRNA_Target_or_Control,ENSG00000115414,20.298,0.0341,8.4645,1,1100,7385,16,4,8,-0.34,miR-200bc-3p/429; miR-29abc-3p
+VIM,Canonical_miRNA_Target_or_Control,ENSG00000026025,8.175,0.0848,6.574,5,321,1389,5,1,2,-0.508,miR-200-3p/EMT; miR-30-5p
+SNAI1,Canonical_miRNA_Target_or_Control,,1.444,0.48,-13.3165,1,0,0,8,4,2,-0.518,miR-34-5p
+SNAI2,Canonical_miRNA_Target_or_Control,ENSG00000019549,2.699,0.2568,-13.0819,3,1116,801,11,4,4,-1.282,miR-200-3p; miR-203a-3p
+COL1A1,Canonical_miRNA_Target_or_Control,ENSG00000108821,9.264,0.0748,4.7884,4,2212,4341,15,3,5,-2.715,miR-29abc-3p; let-7-5p
+COL3A1,Canonical_miRNA_Target_or_Control,,13.199,0.0525,12.5888,1,0,0,6,3,3,-1.06,miR-29abc-3p
+BCL2,Canonical_miRNA_Target_or_Control,ENSG00000171791,2.521,0.2749,-4.9092,5,5278,715,29,11,7,-0.584,miR-15/16-5p; miR-34-5p
+SIRT1,Canonical_miRNA_Target_or_Control,ENSG00000096717,1.68,0.4126,-7.3212,6,1796,2232,25,14,9,-0.55,miR-34-5p; miR-200a-3p
+PTEN,Canonical_miRNA_Target_or_Control,ENSG00000171862,3.354,0.2067,-0.7876,6,6457,1200,80,25,36,-0.799,miR-17/20/93/106-5p; miR-19ab-3p; miR-21-5p
+PDCD4,Canonical_miRNA_Target_or_Control,ENSG00000150593,6.167,0.1124,3.6889,4,1917,1396,29,3,13,-0.483,miR-21-5p (conserved 8mer)
+GAPDH,Canonical_miRNA_Target_or_Control,ENSG00000111640,25.092,0.0276,11.0035,3,200,997,1,1,0,-0.293,
+CLIC1,Top250_PanCancer_Repressed_Target,ENSG00000213719,9.859,0.0703,6.0948,5,260,717,1,1,0,-0.519,miR-219a-2-3p; miR-124-3p; miR-9-3p
+ATP1B2,Top250_PanCancer_Repressed_Target,,6.82,0.1016,4.858,3,0,0,9,4,1,-0.554,miR-21-3p
+LTBR,Top250_PanCancer_Repressed_Target,ENSG00000111321,6.18,0.1122,2.5124,4,625,1295,1,0,1,-0.213,miR-219a-2-3p; miR-124-3p; miR-219a-5p
+IFFO1,Top250_PanCancer_Repressed_Target,,2.822,0.2456,-5.4714,2,0,0,5,1,4,-0.37,miR-200b-5p; miR-200c-5p; miR-200c-3p
+C8ORF46,Top250_PanCancer_Repressed_Target,,,,,0,,,7,4,2,-0.496,miR-141-5p; miR-200c-3p; miR-200c-5p
+MYL12A,Top250_PanCancer_Repressed_Target,ENSG00000101608,6.787,0.1021,5.5367,4,316,527,3,0,2,-0.453,miR-219a-2-3p; miR-124-3p; miR-9-3p
+STAT6,Top250_PanCancer_Repressed_Target,ENSG00000166888,10.39,0.0667,6.2967,4,1163,2520,4,1,1,-0.041,miR-219a-2-3p; miR-9-3p; miR-124-3p
+POU3F3,Top250_PanCancer_Repressed_Target,,5.72,0.1212,2.7987,3,0,0,17,5,6,-0.343,miR-200c-3p; miR-141-5p; miR-200c-5p
+CD99L2,Top250_PanCancer_Repressed_Target,ENSG00000102181,6.315,0.1098,4.0719,4,2694,804,1,0,0,-0.121,miR-200c-5p; miR-141-5p; miR-200c-3p
+ATP6V1G2,Top250_PanCancer_Repressed_Target,,3.546,0.1955,-2.7989,1,0,0,2,2,0,-0.583,miR-21-3p
+TES,Top250_PanCancer_Repressed_Target,ENSG00000135269,3.498,0.1982,0.6608,4,1300,1256,9,2,2,-0.566,miR-124-3p; miR-219a-2-3p; miR-9-3p
+B3GNT1,Top250_PanCancer_Repressed_Target,ENSG00000174684,5.12,0.1354,1.9651,3,676,1243,12,5,6,-0.587,miR-21-3p
+C2ORF80,Top250_PanCancer_Repressed_Target,,,,,0,,,2,2,0,-0.479,miR-10a-5p; miR-148a-3p
+HAPLN2,Top250_PanCancer_Repressed_Target,,7.39,0.0938,5.7978,1,0,0,3,2,0,-0.434,miR-21-3p
+MMD2,Top250_PanCancer_Repressed_Target,,5.379,0.1289,2.0792,1,0,0,9,5,3,-0.691,miR-10a-5p; miR-21-3p; miR-199a-3p
+VAMP2,Top250_PanCancer_Repressed_Target,ENSG00000220205,4.16,0.1666,0.4822,4,35,349,23,8,9,-1.084,miR-21-3p
+LIX1L,Top250_PanCancer_Repressed_Target,,9.29,0.0746,8.4767,4,0,0,10,4,3,-0.407,miR-200c-5p; miR-200b-5p; miR-200a-5p
+SLC35B4,Top250_PanCancer_Repressed_Target,ENSG00000205060,3.999,0.1733,0.1746,5,5500,983,8,4,2,-0.436,miR-200b-3p; miR-200b-5p; miR-200c-3p
+ASPA,Top250_PanCancer_Repressed_Target,,,,,0,,,3,2,1,-0.612,miR-200c-3p; miR-200c-5p; miR-141-5p
+PPCS,Top250_PanCancer_Repressed_Target,,3.988,0.1738,-1.4248,4,0,0,3,2,1,-0.703,miR-219a-2-3p; miR-124-3p
+LOH12CR2,Top250_PanCancer_Repressed_Target,,1.008,0.6876,-17.5213,1,0,0,0,0,0,0.0,miR-21-3p
+PDLIM1,Top250_PanCancer_Repressed_Target,ENSG00000107438,14.23,0.0487,5.803,4,352,980,1,1,0,-0.295,miR-219a-2-3p; miR-124-3p
+BEST1,Top250_PanCancer_Repressed_Target,ENSG00000167995,55.421,0.0125,5.8823,2,2365,1804,4,1,3,-0.014,miR-200b-3p; miR-200a-5p; miR-200a-3p
+DCLK2,Top250_PanCancer_Repressed_Target,,2.73,0.2539,-5.8597,3,0,0,3,0,0,-0.185,miR-21-3p
+KRT18,Top250_PanCancer_Repressed_Target,ENSG00000111057,4.569,0.1517,3.874,3,58,1283,0,0,0,0.0,miR-219a-2-3p; miR-124-3p; miR-9-3p
+UNC80,Top250_PanCancer_Repressed_Target,,,,,0,,,20,9,9,-0.635,miR-21-3p
+THRA,Top250_PanCancer_Repressed_Target,ENSG00000126351,3.859,0.1796,2.1695,5,484,1461,43,9,24,-0.875,miR-21-3p
+FAM123A,Top250_PanCancer_Repressed_Target,,6.38,0.1086,4.0772,1,0,0,0,0,0,0.0,miR-10a-5p; miR-21-3p
+CASP8,Top250_PanCancer_Repressed_Target,ENSG00000064012,2.839,0.2442,-1.7591,6,1116,1605,7,2,4,-0.526,miR-346
+RNF180,Top250_PanCancer_Repressed_Target,ENSG00000164197,1.64,0.4227,-5.4962,2,3054,1769,12,3,4,-0.429,miR-942-5p
+SLC25A36,Top250_PanCancer_Repressed_Target,ENSG00000114120,2.429,0.2854,-2.112,5,196,926,14,2,8,-0.313,miR-122-5p; miR-1295b-5p
+MDGA2,Top250_PanCancer_Repressed_Target,,8.842,0.0784,7.8982,2,0,0,21,11,6,-0.657,miR-200b-3p; miR-200a-5p; miR-200a-3p
+P2RX7,Top250_PanCancer_Repressed_Target,,5.47,0.1267,2.2755,1,0,0,5,2,2,-0.125,miR-200b-3p; miR-429; miR-200a-3p
+PRICKLE3,Top250_PanCancer_Repressed_Target,ENSG00000012211,4.02,0.1724,-4.3061,5,118,1836,0,0,0,0.0,miR-219a-2-3p; miR-124-3p
+SIRPA,Top250_PanCancer_Repressed_Target,ENSG00000198053,4.504,0.1539,-0.5708,4,3023,1516,18,8,6,-0.587,miR-200c-3p; miR-141-3p; miR-141-5p
+PMM2,Top250_PanCancer_Repressed_Target,ENSG00000140650,2.987,0.2321,-4.0186,6,1505,730,7,4,1,-0.235,miR-346
+JPH4,Top250_PanCancer_Repressed_Target,,6.57,0.1055,4.4208,1,0,0,6,2,2,-0.524,miR-21-3p
+ZDHHC5,Top250_PanCancer_Repressed_Target,ENSG00000156599,2.786,0.2488,-3.8867,6,1155,2134,19,3,9,-0.382,miR-219a-2-3p; miR-124-3p
+OLIG2,Top250_PanCancer_Repressed_Target,ENSG00000205927,5.614,0.1235,-8.1032,2,1361,968,3,0,3,-0.103,miR-200b-3p; miR-200a-5p; miR-10a-5p
+MOAP1,Top250_PanCancer_Repressed_Target,ENSG00000165943,3.194,0.217,-4.5817,4,990,1052,1,0,1,-0.516,miR-21-3p
+NCAN,Top250_PanCancer_Repressed_Target,,5.37,0.1291,2.0595,1,0,0,12,6,4,-0.405,miR-10a-5p
+CMTM5,Top250_PanCancer_Repressed_Target,,,,,0,,,1,1,0,-0.501,miR-200b-3p; miR-200a-5p; miR-21-3p
+GABRG1,Top250_PanCancer_Repressed_Target,,,,,0,,,3,3,0,-0.375,miR-21-3p
+FAM107A,Top250_PanCancer_Repressed_Target,,5.39,0.1286,2.103,1,0,0,1,0,1,-0.238,miR-21-3p
+B4GALT1,Top250_PanCancer_Repressed_Target,ENSG00000086062,4.504,0.1539,-0.4122,5,2816,1188,13,5,6,-1.142,miR-124-3p; miR-219a-2-3p
+NRSN1,Top250_PanCancer_Repressed_Target,,,,,0,,,5,1,4,-0.37,miR-21-3p
+QKI,Top250_PanCancer_Repressed_Target,ENSG00000112531,3.26,0.2126,1.4011,5,7885,1015,113,42,39,-0.878,miR-200b-3p
+BSN,Top250_PanCancer_Repressed_Target,ENSG00000164061,2.79,0.2484,-3.3242,3,4057,11768,39,8,17,-0.71,miR-21-3p
+DENND5A,Top250_PanCancer_Repressed_Target,ENSG00000184014,3.341,0.2075,-0.6246,5,845,3838,4,1,1,-0.116,miR-200b-3p; miR-200a-5p; miR-200b-5p
+PSD2,Top250_PanCancer_Repressed_Target,,,,,0,,,14,2,6,-0.347,miR-21-3p
+CTNNA2,Top250_PanCancer_Repressed_Target,,3.624,0.1913,-2.5434,1,0,0,13,3,6,-0.394,miR-21-5p
+OMG,Top250_PanCancer_Repressed_Target,,,,,0,,,2,2,0,-0.719,miR-200b-3p; miR-200a-5p
+POU3F2,Top250_PanCancer_Repressed_Target,ENSG00000184486,5.23,0.1325,-8.6038,4,3284,1328,17,4,10,-0.432,miR-200b-3p
+TTYH2,Top250_PanCancer_Repressed_Target,ENSG00000141540,3.171,0.2186,3.7595,4,1810,1588,6,0,4,-0.302,miR-200b-3p; miR-200a-5p; miR-200a-3p
+CPE,Top250_PanCancer_Repressed_Target,ENSG00000109472,13.253,0.0523,11.8333,1,709,1419,8,1,4,-0.271,miR-942-5p
+ATP1A2,Top250_PanCancer_Repressed_Target,,3.138,0.2209,-4.2289,1,0,0,13,6,3,-0.332,miR-21-3p
+C7ORF41,Top250_PanCancer_Repressed_Target,ENSG00000180354,6.15,0.1127,4.7922,1,5213,390,18,7,6,-0.522,miR-21-3p
+VDR,Top250_PanCancer_Repressed_Target,ENSG00000111424,2.969,0.2335,-3.095,5,2117,1421,5,4,1,-0.316,miR-219a-2-3p
+CRTC1,Top250_PanCancer_Repressed_Target,ENSG00000105662,3.179,0.218,1.2476,4,4950,1935,17,3,11,-0.732,miR-21-3p
+GNG7,Top250_PanCancer_Repressed_Target,ENSG00000176533,3.778,0.1835,2.5963,3,3802,202,3,1,1,-0.031,miR-21-3p; miR-200a-5p
+GPM6A,Top250_PanCancer_Repressed_Target,,42.846,0.0162,26.3745,1,0,0,20,9,6,-0.696,miR-21-3p
+REEP5,Top250_PanCancer_Repressed_Target,ENSG00000129625,6.95,0.0997,5.7354,5,2406,562,9,3,4,-0.536,miR-18a-3p
+AURKA,Top250_PanCancer_Repressed_Target,ENSG00000087586,3.8,0.1824,-4.3965,6,768,1201,7,4,3,-0.387,miR-135a-5p
+ELAVL3,Top250_PanCancer_Repressed_Target,,,,,0,,,24,5,10,-0.606,miR-21-3p
+RNF149,Top250_PanCancer_Repressed_Target,ENSG00000163162,2.991,0.2317,-1.4473,5,1146,1193,9,3,3,-0.364,miR-219a-2-3p
+ATP8B1,Top250_PanCancer_Repressed_Target,,3.366,0.2059,-3.4095,4,0,0,9,3,3,-0.215,miR-219a-2-3p
+GLT25D1,Top250_PanCancer_Repressed_Target,,3.59,0.1931,-2.6551,1,0,0,0,0,0,0.0,miR-135a-5p
+GFAP,Top250_PanCancer_Repressed_Target,,5.57,0.1244,2.4876,1,0,0,3,1,1,0.0,miR-199a-3p; miR-199b-3p
+SLC23A2,Top250_PanCancer_Repressed_Target,ENSG00000089057,3.382,0.205,0.6541,4,4615,1935,32,8,11,-0.5,miR-200a-5p
+KRT8,Top250_PanCancer_Repressed_Target,ENSG00000170421,6.24,0.1111,7.401,4,130,1524,0,0,0,0.0,miR-124-3p; miR-219a-2-3p; miR-9-3p
+SLC6A13,Top250_PanCancer_Repressed_Target,,3.113,0.2227,-4.3233,1,0,0,1,0,0,-0.32,miR-199b-5p
+PDYN,Top250_PanCancer_Repressed_Target,,,,,0,,,2,1,1,-0.317,miR-21-5p
+CASP4,Top250_PanCancer_Repressed_Target,ENSG00000196954,6.184,0.1121,3.8074,3,111,1123,1,1,0,-0.446,miR-346
+KHNYN,Top250_PanCancer_Repressed_Target,ENSG00000100441,2.655,0.2611,-2.1335,5,4548,2027,15,3,10,-0.508,miR-219a-2-3p
+PMP2,Top250_PanCancer_Repressed_Target,,,,,0,,,1,1,0,-0.268,miR-10a-5p
+ATCAY,Top250_PanCancer_Repressed_Target,,,,,0,,,5,3,1,-0.379,miR-21-3p
+THTPA,Top250_PanCancer_Repressed_Target,ENSG00000259431,7.101,0.0976,1.4269,4,1430,688,6,0,5,-0.557,miR-21-3p

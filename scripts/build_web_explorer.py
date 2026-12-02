@@ -221,6 +221,9 @@ def build_web_explorer():
     ped_cohorts = read_csv_rows(DATA_DIR / "pediatric_oncogenomic_6cohorts_summary.csv")
     ped_vars = read_csv_rows(DATA_DIR / "pediatric_microprocessor_and_dicer1_3d_variants.csv")
     pgx_bench = read_csv_rows(DATA_DIR / "validation_gdsc_ccle_pharmacogenomic_benchmarks.csv")
+    hl_catalog = read_csv_rows(DATA_DIR / "biogenesis_and_target_mrna_halflife_catalog.csv")
+    kinetic_bench = read_csv_rows(DATA_DIR / "mrna_halflife_kinetic_target_decay_benchmarks.csv")
+    tdmd_bench = read_csv_rows(DATA_DIR / "zswim8_tdmd_pan_cancer_benchmarks.csv")
 
     derived_catalogue = []
     for fpath in sorted(DATA_DIR.iterdir(), key=lambda p: p.name):
@@ -357,6 +360,8 @@ def build_web_explorer():
             "depmap_n": 1208,
             "gdsc_drugs_n": 266,
             "gdsc_curves_n": 224202,
+            "saluki_halflife_genes_n": 21324,
+            "targetscan_v8_genes_n": 13036,
         },
         "panel": panel,
         "long": compact_long,
@@ -366,6 +371,9 @@ def build_web_explorer():
         "mir_bench": mir_bench,
         "dicer_pts": dicer_pts,
         "top_axes": top_axes,
+        "hl_catalog": hl_catalog,
+        "kinetic_bench": kinetic_bench,
+        "tdmd_bench": tdmd_bench,
         "cptac": cptac,
         "depmap": depmap,
         "collateral": collat,
@@ -431,6 +439,8 @@ def build_web_explorer():
         + "\t".join(["PDCD4", "PTEN", "SPRY2", "RECK", "TPM1", "TIMP3", "BTG2"]),
         "miRBioGenAtlas_8q24_AGO2_HRD_Context_Genes\tHomologous recombination & DNA double-strand break repair factors\t"
         + "\t".join(["BRCA1", "BRCA2", "PALB2", "RAD51", "RAD51C", "RAD51D", "ATM", "ATR", "CHEK1", "CHEK2", "PARP1"]),
+        "miRBioGenAtlas_ZSWIM8_TDMD_Machinery_and_Triggers\tZSWIM8 Cullin-RING E3 ubiquitin ligase & endogenous TDMD trigger RNAs\t"
+        + "\t".join(["ZSWIM8", "CUL3", "ELOB", "ELOC", "OIP5-AS1", "SERPINE1", "NREP", "BCL2L11", "SDC2", "SSR1"]),
     ])
     (api_dir / "miRBioGenAtlas_gene_sets.gmt").write_text("\n".join(gmt_lines) + "\n", encoding="utf-8")
     bundle["ora_sets"] = [
@@ -463,6 +473,17 @@ def build_web_explorer():
         "pharmacogenomic_benchmarks": pgx_bench,
     }, indent=2), encoding="utf-8")
 
+    (api_dir / "kinetic_decay_and_tdmd.json").write_text(json.dumps({
+        "version": "2.0.2",
+        "saluki_calibrated_human_genes_n": 21324,
+        "targetscan_v8_conserved_targets_n": 13036,
+        "zswim8_tcga_coding_mut_samples_n": 216,
+        "zswim8_tcga_truncating_lof_samples_n": 33,
+        "mrna_halflife_kinetic_benchmarks": kinetic_bench,
+        "zswim8_tdmd_pan_cancer_benchmarks": tdmd_bench,
+        "biogenesis_and_target_halflife_catalog": hl_catalog,
+    }, indent=2), encoding="utf-8")
+
     (api_dir / "index.json").write_text(json.dumps({
         "resource": "miRBioGenAtlas",
         "version": "2.0.2",
@@ -476,6 +497,7 @@ def build_web_explorer():
             "panel": "api/v2/panel.json",
             "pancancer": "api/v2/pancancer.json",
             "pediatric_and_drugs": "api/v2/pediatric_and_drugs.json",
+            "kinetic_decay_and_tdmd": "api/v2/kinetic_decay_and_tdmd.json",
             "gene_sets_gmt": "api/v2/miRBioGenAtlas_gene_sets.gmt",
             "gene_template": "api/v2/genes/{GENE}.json",
             "genes": [p["geneSymbol"] for p in panel],
@@ -2322,6 +2344,7 @@ def build_web_explorer():
           <button class="seg-btn active" onclick="switchSub('mir-sub', 'mir-bench', this)">Enzymatic Benchmarks</button>
           <button class="seg-btn" onclick="switchSub('mir-sub', 'mir-dicer', this)">DICER1 5p:3p Tumours</button>
           <button class="seg-btn" onclick="switchSub('mir-sub', 'mir-pairs', this)">Top miRNA &times; mRNA Pairs</button>
+          <button class="seg-btn" id="seg-mir-tdmd" onclick="switchSub('mir-sub', 'mir-tdmd', this); renderKineticDecayPlot(); renderTdmdZswim8Plot();">Kinetic Decay &amp; TDMD</button>
           <button class="seg-btn" id="seg-mir-custom" onclick="switchSub('mir-sub', 'mir-custom', this)">Score Your miRNA-seq &amp; Local ORA</button>
         </div>
         <button class="guide-btn" onclick="openGuideDrawer('mirna')">&#9432; How this works</button>
@@ -2432,12 +2455,101 @@ def build_web_explorer():
         </div>
       </div>
 
+      <div id="mir-tdmd" class="subpanel mir-sub">
+        <div class="card" style="margin-bottom:16px;">
+          <div class="card-head">
+            <div>
+              <h2>miRNA &rarr; Target mRNA Kinetic Half-Life Decay (Saluki Metabolic Labeling + Lineage/CNA Deconfounding)</h2>
+              <div class="meta-note" style="margin-top:2px;">21,324 calibrated human metabolic-labeling half-lives (Agarwal &amp; Kelley, Genome Biol. 2022) + TargetScan v8.0 seed sites across N = 9,353 dual tumours (Eq. F20)</div>
+            </div>
+            <button class="btn-subtle" onclick="downloadContainerSVG('kinetic-hl-svg','miRBioGenAtlas_Kinetic_mRNA_HalfLife_Decay.svg')">Export SVG</button>
+          </div>
+          <div id="kinetic-hl-svg" class="svg-track" style="margin-bottom:14px;"></div>
+          <div class="table-guide">
+            <span><strong>Reading Guide:</strong> Regresses out cancer-type lineage intercepts and locus <code>cis-log2CNA</code> slopes (&gamma;<sub>CNA</sub>) across 9,353 tumours (Eq. <code>F20</code>). All 13 conserved 5p/3p seed targets shorten effective half-life <code>t&#8321;/&#8322;</code> under high miRNA expression, whereas rapid-turnover <code>MYC</code> (basal <code>t&#8321;/&#8322; = 1.18 h</code>, <code>k_deg,0 = 0.59/h</code>) and seedless <code>GAPDH</code> (<code>25.09 h</code>) resist destabilization.</span>
+          </div>
+          <div class="table-wrap">
+            <table id="kinetic-table">
+              <thead>
+                <tr>
+                  <th>Benchmark</th><th>Mature miRNA &rarr; Target</th><th data-term="mrna_halflife_kdeg">Basal t&#8321;/&#8322; (h)</th>
+                  <th>Conserved Sites</th><th>CNA &gamma; Removed</th><th>Raw r</th>
+                  <th data-term="mrna_halflife_kdeg">Deconfounded r</th><th data-term="mrna_halflife_kdeg">Implied High-miR t&#8321;/&#8322;</th>
+                  <th>Decay Accel %</th><th>Deconfounded p</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:16px;">
+          <div class="card-head">
+            <div>
+              <h2>Mature miRNA Degradation: ZSWIM8 &amp; Endogenous Trigger-RNA TDMD Benchmarks</h2>
+              <div class="meta-note" style="margin-top:2px;">Target-Directed miRNA Degradation (Shi et al. &amp; Han et al., Science 2020) mapped onto within-hairpin Guide : Passenger (*) ratios across 9,353 tumours (Eq. F21)</div>
+            </div>
+            <button class="btn-subtle" onclick="downloadContainerSVG('tdmd-zswim8-svg','miRBioGenAtlas_ZSWIM8_TDMD_Benchmarks.svg')">Export SVG</button>
+          </div>
+          <div id="tdmd-zswim8-svg" class="svg-track" style="margin-bottom:14px;"></div>
+          <div class="table-guide">
+            <span><strong>Reading Guide:</strong> While <code>DICER1</code> RNase IIIb mutations collapse 5p strands globally across all 192 duplexes, <strong>TDMD</strong> selectively destroys individual guide strands paired to endogenous trigger RNAs (<code>NREP &rarr; miR-29b-3p</code>, <code>CYRANO/OIP5-AS1 &rarr; miR-7-5p</code>, <code>SERPINE1 &rarr; miR-30c-5p</code>, <code>BCL2L11 &rarr; miR-221/222-3p</code>) when <code>10q22.2 ZSWIM8</code> is intact, partially rescuing upon <code>ZSWIM8</code> deletion/LoF (216 coding-mutant TCGA tumours).</span>
+          </div>
+          <div class="table-wrap">
+            <table id="tdmd-table">
+              <thead>
+                <tr>
+                  <th>Benchmark</th><th>Trigger RNA</th><th>Guide Strand</th><th>Passenger (*) Strand</th>
+                  <th>Active TDMD Med (n)</th><th>Low-Trigger Med (n)</th>
+                  <th data-term="zswim8_tdmd">Guide Shift (&Delta;log2)</th><th>ZSWIM8-Depleted Med</th>
+                  <th data-term="zswim8_tdmd">Lineage-Adj r</th><th>Two-Sided p</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2>Human Metabolic-Labeling mRNA Half-Life (t&#8321;/&#8322;) &amp; TargetScan v8.0 3&prime;UTR Seed Catalog (126 Genes)</h2>
+              <div class="meta-note" style="margin-top:2px;">Biogenesis machinery, ZSWIM8/CCR4&ndash;NOT decay effectors, TDMD trigger RNAs, and canonical/Top-250 repressed target mRNAs</div>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+              <select id="hl-role-filter" onchange="renderHlCatalogTable()">
+                <option value="ALL">Category: All 126 Genes</option>
+                <option value="Biogenesis_Machinery">Biogenesis Machinery (15)</option>
+                <option value="TDMD_and_RISC_Decay_Effector">ZSWIM8 &amp; RISC Decay Effectors</option>
+                <option value="Endogenous_TDMD_Trigger_RNA">Endogenous TDMD Trigger RNAs</option>
+                <option value="Canonical_miRNA_Target_or_Control">Canonical Targets &amp; Kinetic Controls</option>
+                <option value="Top250_PanCancer_Repressed_Target">Top-250 Repressed Targets</option>
+              </select>
+              <input type="text" class="ctrl-input" id="hl-q" placeholder="Filter gene or miRNA family..." oninput="renderHlCatalogTable()" style="width:210px;">
+              <button class="btn-subtle" onclick="exportHlCatalogCSV()">Export CSV</button>
+            </div>
+          </div>
+          <div class="table-wrap" style="max-height:340px;">
+            <table id="hl-cat-table">
+              <thead>
+                <tr>
+                  <th>Gene</th><th>Functional Category</th><th data-term="mrna_halflife_kdeg">Basal t&#8321;/&#8322; (h)</th>
+                  <th>k_deg,0 (h&#8315;&sup1;)</th><th>4sU Assays</th><th>3&prime;UTR (nt)</th>
+                  <th>Conserved Sites (8mer / 7m8)</th><th>Best context++</th><th>Empirical / Seed miRNA Families</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
       <div id="mir-custom" class="subpanel mir-sub">
         <div class="card" style="margin-bottom:16px;">
           <div class="card-head">
             <div>
-              <h2>Standalone Small-RNA 5p:3p Cleavage &amp; AGO2-Slicer Scorer (vs N = 9,578 TCGA Reference)</h2>
-              <div class="meta-note" style="margin-top:2px;">Upload or paste your own mature miRNA RPM / count matrix (<code>miRNA_ID &times; Sample_1..N</code>) to diagnose RNase IIIb 5p cleavage loss locally</div>
+              <h2>Standalone Small-RNA 5p:3p Cleavage, AGO2-Slicer &amp; ZSWIM8 TDMD Scorer (vs N = 9,578 TCGA Reference)</h2>
+              <div class="meta-note" style="margin-top:2px;">Upload or paste your own mature miRNA RPM / count matrix (<code>miRNA_ID &times; Sample_1..N</code>) to separate global RNase IIIb 5p loss from single-hairpin TDMD guide decay</div>
             </div>
             <span class="meta-note" id="user-mirna-summary"></span>
           </div>
@@ -2448,8 +2560,9 @@ def build_web_explorer():
               Upload miRNA (.tsv / .csv)
               <input type="file" accept=".tsv,.csv,.txt" style="display:none;" onchange="handleMirnaFileSelect(this.files)">
             </label>
-            <button class="btn-subtle" style="height:34px;" onclick="loadCustomMirnaDemo('dicer')">Demo: DICER1 IIIb vs WT Cohort</button>
-            <button class="btn-subtle" style="height:34px;" onclick="loadCustomMirnaDemo('lin28')">Demo: LIN28B-Reactivated Wilms</button>
+            <button class="btn-subtle" style="height:34px;" onclick="loadCustomMirnaDemo('dicer')">Demo: DICER1 IIIb vs WT</button>
+            <button class="btn-subtle" style="height:34px;" onclick="loadCustomMirnaDemo('lin28')">Demo: LIN28B Wilms</button>
+            <button class="btn-subtle" style="height:34px;" onclick="loadCustomMirnaDemo('tdmd')">Demo: CYRANO/NREP ZSWIM8 TDMD</button>
             <button class="btn-subtle" style="height:34px;" onclick="downloadContainerSVG('user-mirna-svg','miRBioGenAtlas_User_SmallRNA_5p3p.svg')">Export SVG</button>
             <button class="btn-subtle" style="height:34px;" onclick="exportUserMirnaCSV()">Export CSV</button>
           </div>
@@ -2459,8 +2572,8 @@ def build_web_explorer():
               <thead>
                 <tr>
                   <th>Sample</th><th>Duplexes</th><th data-term="duplex_5p3p">Duplex log2(5p:3p)</th>
-                  <th>TCGA Percentile (n=9,578)</th><th data-term="frac_5p">5p Linear Frac</th>
-                  <th>let-7 log2 RPM</th><th>miR-200 log2 RPM</th><th>miR-451a &minus; 144 (Slicer)</th><th>Enzymatic Diagnosis</th>
+                  <th>TCGA Percentile (n=9,578)</th><th data-term="frac_5p">5p Frac</th>
+                  <th>let-7 RPM</th><th>miR-451a&minus;144</th><th data-term="zswim8_tdmd">TDMD Guide Depletion</th><th>Enzymatic / Turnover Diagnosis</th>
                 </tr>
               </thead>
               <tbody></tbody>
@@ -2864,22 +2977,22 @@ def build_web_explorer():
     <section id="tab-docs" class="panel">
       <div class="view-bar">
         <div class="seg-group">
-          <button class="seg-btn active" id="seg-eq" onclick="switchSub('doc-sub', 'doc-formulas', this)">Equations (19)</button>
+          <button class="seg-btn active" id="seg-eq" onclick="switchSub('doc-sub', 'doc-formulas', this)">Equations (21)</button>
           <button class="seg-btn" id="seg-path" onclick="switchSub('doc-sub', 'doc-pathway', this); renderHarmonizomeGraph();">Pathway &amp; Knowledge Graph</button>
-          <button class="seg-btn" id="seg-ds" onclick="switchSub('doc-sub', 'doc-datasets', this)">Datasets (44)</button>
+          <button class="seg-btn" id="seg-ds" onclick="switchSub('doc-sub', 'doc-datasets', this)">Datasets (47)</button>
           <button class="seg-btn" id="seg-api" onclick="switchSub('doc-sub', 'doc-api', this); renderApiSnippet();">API, .ipynb &amp; .GMT</button>
-          <button class="seg-btn" id="seg-gl" onclick="switchSub('doc-sub', 'doc-glossary', this)">Glossary (53)</button>
+          <button class="seg-btn" id="seg-gl" onclick="switchSub('doc-sub', 'doc-glossary', this)">Glossary (55)</button>
         </div>
       </div>
 
       <div id="doc-formulas" class="subpanel doc-sub active">
         <div class="table-guide" style="margin-bottom:14px;">
-          <span><strong>Mathematical Methods &amp; Primary Literature Citations:</strong> All 19 equations powering cohort denominators, GISTIC2 filtering, 3D rotamers, AI language models, 5p:3p enzymology, standalone hypergeometric ORA, proteomics, survival models, ClinGen ACMG calibration, and pharmacogenomics, rendered in KaTeX with clickable DOIs.</span>
-          <span class="meta-note">Direct links: <code>#eq=F1</code> &ndash; <code>#eq=F19</code></span>
+          <span><strong>Mathematical Methods &amp; Primary Literature Citations:</strong> All 21 equations powering cohort denominators, GISTIC2 filtering, 3D rotamers, AI language models, 5p:3p enzymology, standalone hypergeometric ORA, kinetic mRNA half-life decay, ZSWIM8 TDMD, proteomics, survival models, ClinGen ACMG calibration, and pharmacogenomics, rendered in KaTeX with clickable DOIs.</span>
+          <span class="meta-note">Direct links: <code>#eq=F1</code> &ndash; <code>#eq=F21</code></span>
         </div>
         <div class="controls" style="margin-bottom:16px;">
           <select id="formula-cat" onchange="renderFormulas()">
-            <option value="ALL">All 19 Equations</option>
+            <option value="ALL">All 21 Equations</option>
             <option value="Genomics">Genomics &amp; Cohorts</option>
             <option value="3D Structure">3D Structure &amp; Rotamers</option>
             <option value="AI & Biophysics">AI Language Models &amp; Inverse Folding</option>
@@ -5137,7 +5250,221 @@ function renderAllTables() {{
     <tr><td><strong>${{c.consortium}}</strong></td><td>${{c.scale}}</td><td style="white-space:normal;">${{c.layers}}</td><td><code>${{c.join_key}}</code></td></tr>
   `).join('');
 
+  renderKineticAndTdmdTables();
   renderPediatricAndDrugs();
+}}
+
+function renderKineticAndTdmdTables() {{
+  const kinTb = document.querySelector('#kinetic-table tbody');
+  if (kinTb && ATLAS.kinetic_bench) {{
+    kinTb.innerHTML = ATLAS.kinetic_bench.map(k => {{
+      const rDec = Number(k.pearson_r_lineage_cna_deconfounded);
+      const rRaw = Number(k.pearson_r_raw_pancancer);
+      const acc = Number(k.implied_decay_rate_change_pct);
+      const isCtrl = k.benchmark_id.includes('Ctrl');
+      const col = isCtrl ? '#5f6368' : (rDec < -0.05 ? '#00709b' : '#5f6368');
+      return `<tr>
+        <td><strong>${{k.benchmark_id.split('_').slice(0, 2).join('_')}}</strong></td>
+        <td><code>${{k.matureMiRNA.replace('hsa-', '')}}</code> &rarr; <strong>${{k.targetGeneSymbol}}</strong></td>
+        <td><strong>${{Number(k.basal_halflife_h).toFixed(2)}} h</strong></td>
+        <td>${{k.targetscan_conserved_sites}}</td>
+        <td>${{Number(k.cis_cna_slope_removed).toFixed(2)}}</td>
+        <td>${{(rRaw >= 0 ? '+' : '') + rRaw.toFixed(3)}}</td>
+        <td><strong style="color:${{col}};">${{(rDec >= 0 ? '+' : '') + rDec.toFixed(4)}}</strong></td>
+        <td><strong>${{Number(k.implied_effective_halflife_high_mir_h).toFixed(2)}} h</strong></td>
+        <td><strong style="color:${{acc > 5 && !isCtrl ? '#137333' : '#5f6368'}};">${{(acc >= 0 ? '+' : '') + acc.toFixed(1)}}%</strong></td>
+        <td>${{k.deconfounded_corr_p}}</td>
+      </tr>`;
+    }}).join('');
+  }}
+
+  const tdTb = document.querySelector('#tdmd-table tbody');
+  if (tdTb && ATLAS.tdmd_bench) {{
+    tdTb.innerHTML = ATLAS.tdmd_bench.map(t => {{
+      const sh = Number(t.guide_depletion_shift_log2);
+      const isCtrl = t.tdmd_id.includes('CTRL');
+      const col = isCtrl ? '#5f6368' : (sh < 0 ? '#c5221f' : '#00709b');
+      return `<tr>
+        <td><strong>${{t.tdmd_id.split('_').slice(0, 2).join('_')}}</strong></td>
+        <td><strong>${{t.trigger_RNA}}</strong></td>
+        <td><code>${{t.guide_miRNA.replace('hsa-', '')}}</code></td>
+        <td><code>${{t.passenger_star_miRNA.replace(/hsa-/g, '')}}</code></td>
+        <td>${{Number(t.median_guide_passenger_log2_active).toFixed(2)}} (${{t.n_high_trigger_ZSWIM8_intact}})</td>
+        <td>${{Number(t.median_guide_passenger_log2_low_trigger).toFixed(2)}} (${{t.n_low_trigger_Q1}})</td>
+        <td><strong style="color:${{col}};">${{(sh >= 0 ? '+' : '') + sh.toFixed(3)}}</strong></td>
+        <td>${{t.median_in_high_trigger_ZSWIM8_depleted !== '' ? Number(t.median_in_high_trigger_ZSWIM8_depleted).toFixed(2) : '—'}}</td>
+        <td>${{Number(t.pearson_r_lineage_deconfounded) !== 0 ? (Number(t.pearson_r_lineage_deconfounded) >= 0 ? '+' : '') + Number(t.pearson_r_lineage_deconfounded).toFixed(4) : '—'}}</td>
+        <td><strong>${{t.p_value_two_sided}}</strong></td>
+      </tr>`;
+    }}).join('');
+  }}
+  renderHlCatalogTable();
+}}
+
+let currentFilteredHlCat = [];
+function renderHlCatalogTable() {{
+  const roleFlt = (document.getElementById('hl-role-filter') || {{}}).value || 'ALL';
+  const q = ((document.getElementById('hl-q') || {{}}).value || '').trim().toLowerCase();
+  const rows = (ATLAS.hl_catalog || []).filter(r => {{
+    if (roleFlt !== 'ALL' && r.roleCategory !== roleFlt) return false;
+    if (q && !(r.geneSymbol.toLowerCase().includes(q) || (r.key_mirna_seed_families || '').toLowerCase().includes(q) || r.roleCategory.toLowerCase().includes(q))) return false;
+    return true;
+  }});
+  currentFilteredHlCat = rows;
+  const tb = document.querySelector('#hl-cat-table tbody');
+  if (!tb) return;
+  tb.innerHTML = rows.map(r => `<tr>
+    <td><strong>${{r.geneSymbol}}</strong></td>
+    <td><span class="meta-note">${{r.roleCategory.replace(/_/g, ' ')}}</span></td>
+    <td><strong>${{r.halflife_hours !== '' ? Number(r.halflife_hours).toFixed(2) + ' h' : '—'}}</strong></td>
+    <td>${{r.basal_decay_rate_per_h !== '' ? Number(r.basal_decay_rate_per_h).toFixed(3) : '—'}}</td>
+    <td>${{r.n_direct_4sU_assays}}</td>
+    <td>${{r.utr3_len_nt !== '' && Number(r.utr3_len_nt) > 0 ? Number(r.utr3_len_nt).toLocaleString() : '—'}}</td>
+    <td><strong>${{r.targetscan_conserved_sites}}</strong> (${{r.targetscan_8mer_sites}} / ${{r.targetscan_7mer_m8_sites}})</td>
+    <td>${{Number(r.targetscan_best_context_pp) < 0 ? Number(r.targetscan_best_context_pp).toFixed(2) : '—'}}</td>
+    <td style="white-space:normal;min-width:210px;font-size:11.5px;">${{escSvg(r.key_mirna_seed_families || '—')}}</td>
+  </tr>`).join('');
+}}
+function exportHlCatalogCSV() {{ downloadCSV('miRBioGenAtlas_mRNA_HalfLife_Catalog.csv', currentFilteredHlCat); }}
+
+function renderKineticDecayPlot() {{
+  const box = document.getElementById('kinetic-hl-svg');
+  if (!box || !ATLAS.kinetic_bench || !ATLAS.kinetic_bench.length) return;
+  const rows = ATLAS.kinetic_bench;
+  const catRows = (ATLAS.hl_catalog || []).filter(r => r.halflife_hours !== '' && Number(r.halflife_hours) > 0);
+  const W = 1040, H = 356;
+
+  /* Left Panel A: Basal t1/2 -> Implied High-miRNA Effective t1/2 Dumbbell/Arrow Plot (log2 scale 0.5h..32h) */
+  const pAL = 165, pAR = 495, pAT = 36, pAB = 42;
+  const pwA = pAR - pAL, phA = H - pAT - pAB;
+  const lgLo = Math.log2(0.5), lgHi = Math.log2(32.0);
+  const sxA = h => pAL + ((Math.log2(Math.max(0.5, Math.min(32.0, h))) - lgLo) / (lgHi - lgLo)) * pwA;
+  const rH = phA / rows.length;
+
+  let svgA = `<text x="${{pAL - 140}}" y="20" font-size="11.5" font-weight="600" fill="#202124">A. Lineage + CNA-Deconfounded Half-Life Shift (t&#8321;/&#8322;, h)</text>`;
+  [0.5, 1, 2, 4, 8, 16, 32].forEach(h => {{
+    const x = sxA(h);
+    svgA += `<line x1="${{x.toFixed(1)}}" y1="${{pAT}}" x2="${{x.toFixed(1)}}" y2="${{pAT + phA}}" stroke="#eef1f5"/>`;
+    svgA += `<text x="${{x.toFixed(1)}}" y="${{pAT + phA + 15}}" font-size="9.5" font-family="monospace" fill="#5f6368" text-anchor="middle">${{h}}h</text>`;
+  }});
+
+  rows.forEach((r, i) => {{
+    const y = pAT + (i + 0.5) * rH;
+    const t0 = Number(r.basal_halflife_h), t1 = Number(r.implied_effective_halflife_high_mir_h);
+    const x0 = sxA(t0), x1 = sxA(t1);
+    const isCtrl = r.benchmark_id.includes('Ctrl');
+    const col = isCtrl ? '#94a3b8' : '#00709b';
+    const lbl = `${{r.matureMiRNA.replace('hsa-', '').replace('miR-', 'miR')}} → ${{r.targetGeneSymbol}}`;
+    svgA += `<text x="${{pAL - 7}}" y="${{(y + 3.5).toFixed(1)}}" font-size="9.8" font-family="monospace" font-weight="600" fill="${{isCtrl ? '#5f6368' : '#202124'}}" text-anchor="end">${{escSvg(lbl)}}</text>`;
+    svgA += `<line x1="${{x0.toFixed(1)}}" y1="${{y.toFixed(1)}}" x2="${{x1.toFixed(1)}}" y2="${{y.toFixed(1)}}" stroke="${{col}}" stroke-width="2.2"/>`;
+    svgA += `<circle cx="${{x0.toFixed(1)}}" cy="${{y.toFixed(1)}}" r="4" fill="#ffffff" stroke="#64748b" stroke-width="1.6">
+      <title>${{escSvg(lbl)}} · Basal 4sU/TimeLapse half-life t1/2 = ${{t0.toFixed(2)}} h (k_deg,0 = ${{r.basal_kdeg_per_h}}/h)</title>
+    </circle>`;
+    svgA += `<circle cx="${{x1.toFixed(1)}}" cy="${{y.toFixed(1)}}" r="4.5" fill="${{col}}">
+      <title>${{escSvg(lbl)}} · Implied High-miRNA t1/2 = ${{t1.toFixed(2)}} h (${{r.implied_decay_rate_change_pct}}% decay boost) · Deconfounded r = ${{r.pearson_r_lineage_cna_deconfounded}} (p = ${{r.deconfounded_corr_p}})</title>
+    </circle>`;
+    const rVal = Number(r.pearson_r_lineage_cna_deconfounded);
+    svgA += `<text x="${{pAR + 7}}" y="${{(y + 3.5).toFixed(1)}}" font-size="9.2" font-family="monospace" fill="${{col}}">r=${{(rVal>=0?'+':'') + rVal.toFixed(2)}}</text>`;
+  }});
+  svgA += `<rect x="${{pAL}}" y="${{pAT}}" width="${{pwA}}" height="${{phA}}" fill="none" stroke="#dadce0"/>`;
+  svgA += `<text x="${{(pAL + pAR) / 2}}" y="${{H - 7}}" font-size="10.5" font-weight="600" fill="#202124" text-anchor="middle">mRNA Half-Life t&#8321;/&#8322; (h, log2 scale &middot; Open = Basal &rarr; Filled = High miRNA)</text>`;
+
+  /* Right Panel B: 126-Gene Catalog Basal Half-Life vs Conserved Seed Burden */
+  const pBL = 605, pBR = 1016, pBT = 36, pBB = 42;
+  const pwB = pBR - pBL, phB = H - pBT - pBB;
+  const maxSites = 85;
+  const sxB = c => pBL + (Math.min(maxSites, Math.max(0, c)) / maxSites) * pwB;
+  const syB = h => pBT + phB - ((Math.log2(Math.max(0.8, Math.min(28.0, h))) - Math.log2(0.8)) / (Math.log2(28.0) - Math.log2(0.8))) * phB;
+
+  let svgB = `<text x="${{pBL}}" y="20" font-size="11.5" font-weight="600" fill="#202124">B. Human 4sU Half-Life vs TargetScan Conserved 3&prime;UTR Seed Sites (126 Genes)</text>`;
+  [0, 20, 40, 60, 80].forEach(c => {{
+    const x = sxB(c);
+    svgB += `<line x1="${{x.toFixed(1)}}" y1="${{pBT}}" x2="${{x.toFixed(1)}}" y2="${{pBT + phB}}" stroke="#eef1f5"/>`;
+    svgB += `<text x="${{x.toFixed(1)}}" y="${{pBT + phB + 15}}" font-size="9.5" font-family="monospace" fill="#5f6368" text-anchor="middle">${{c}}</text>`;
+  }});
+  [1, 2, 4, 8, 16, 26].forEach(h => {{
+    const y = syB(h);
+    svgB += `<line x1="${{pBL}}" y1="${{y.toFixed(1)}}" x2="${{pBR}}" y2="${{y.toFixed(1)}}" stroke="#eef1f5"/>`;
+    svgB += `<text x="${{pBL - 6}}" y="${{(y + 3).toFixed(1)}}" font-size="9.5" font-family="monospace" fill="#5f6368" text-anchor="end">${{h}}h</text>`;
+  }});
+
+  const roleCols = {{
+    Biogenesis_Machinery: '#00709b',
+    TDMD_and_RISC_Decay_Effector: '#7c3aed',
+    Endogenous_TDMD_Trigger_RNA: '#c5221f',
+    Canonical_miRNA_Target_or_Control: '#137333',
+    Top250_PanCancer_Repressed_Target: '#64748b'
+  }};
+  const calloutGenes = new Set(['MYC', 'ZEB2', 'ZEB1', 'DICER1', 'AGO2', 'ZSWIM8', 'HMGA2', 'PTEN', 'COL3A1', 'FN1', 'GAPDH', 'OIP5-AS1']);
+  catRows.forEach(g => {{
+    const x = sxB(Number(g.targetscan_conserved_sites || 0));
+    const y = syB(Number(g.halflife_hours));
+    const col = roleCols[g.roleCategory] || '#64748b';
+    const isHi = calloutGenes.has(g.geneSymbol);
+    svgB += `<circle cx="${{x.toFixed(1)}}" cy="${{y.toFixed(1)}}" r="${{isHi ? 4.8 : 3.4}}" fill="${{col}}" fill-opacity="${{isHi ? '0.92' : '0.58'}}" stroke="#ffffff" stroke-width="0.8">
+      <title>${{g.geneSymbol}} (${{g.roleCategory.replace(/_/g, ' ')}}) · Basal t1/2 = ${{Number(g.halflife_hours).toFixed(2)}} h · Conserved 3'UTR seed sites = ${{g.targetscan_conserved_sites}} · 3'UTR = ${{g.utr3_len_nt || '—'}} nt</title>
+    </circle>`;
+    if (isHi) {{
+      const anc = x > pBR - 55 ? 'end' : 'start';
+      svgB += `<text x="${{(anc === 'end' ? x - 6 : x + 6).toFixed(1)}}" y="${{(y + 3).toFixed(1)}}" font-size="9.2" font-weight="600" fill="${{col}}" text-anchor="${{anc}}">${{g.geneSymbol}}</text>`;
+    }}
+  }});
+  svgB += `<rect x="${{pBL}}" y="${{pBT}}" width="${{pwB}}" height="${{phB}}" fill="none" stroke="#dadce0"/>`;
+  svgB += `<text x="${{(pBL + pBR) / 2}}" y="${{H - 7}}" font-size="10.5" font-weight="600" fill="#202124" text-anchor="middle">TargetScan v8.0 Conserved 3&prime;UTR Seed Sites (Blue=Biogenesis &middot; Violet=ZSWIM8 &middot; Red=Trigger &middot; Green=Target)</text>`;
+  svgB += `<text x="${{pBL - 36}}" y="${{pBT + phB / 2}}" font-size="10.5" font-weight="600" fill="#202124" text-anchor="middle" transform="rotate(-90 ${{pBL - 36}} ${{pBT + phB / 2}})">Basal mRNA Half-Life t&#8321;/&#8322; (h)</text>`;
+
+  box.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${{W}} ${{H}}" width="100%" height="${{H}}">${{svgA}}${{svgB}}</svg>`;
+}}
+
+function renderTdmdZswim8Plot() {{
+  const box = document.getElementById('tdmd-zswim8-svg');
+  if (!box || !ATLAS.tdmd_bench || !ATLAS.tdmd_bench.length) return;
+  const rows = ATLAS.tdmd_bench;
+  const W = 1040, H = 290, padL = 265, padR = 205, padT = 36, padB = 42;
+  const pw = W - padL - padR, ph = H - padT - padB;
+  const xLo = -0.70, xHi = 0.25;
+  const sx = v => padL + ((Math.max(xLo, Math.min(xHi, v)) - xLo) / (xHi - xLo)) * pw;
+  const xZero = sx(0);
+  const rH = ph / rows.length;
+
+  let svg = '';
+  [-0.6, -0.4, -0.2, 0.0, 0.2].forEach(v => {{
+    const x = sx(v);
+    svg += `<line x1="${{x.toFixed(1)}}" y1="${{padT}}" x2="${{x.toFixed(1)}}" y2="${{padT + ph}}" stroke="${{v === 0 ? '#64748b' : '#eef1f5'}}" ${{v === 0 ? 'stroke-width="1.3" stroke-dasharray="4,3"' : ''}}/>`;
+    svg += `<text x="${{x.toFixed(1)}}" y="${{padT + ph + 15}}" font-size="9.8" font-family="monospace" fill="#5f6368" text-anchor="middle">${{v > 0 ? '+' + v.toFixed(1) : v.toFixed(1)}}</text>`;
+  }});
+
+  rows.forEach((t, i) => {{
+    const y = padT + i * rH + 4;
+    const ym = y + (rH - 8) / 2;
+    const sh = Number(t.guide_depletion_shift_log2);
+    const isCtrl = t.tdmd_id.includes('CTRL');
+    const col = isCtrl ? '#94a3b8' : '#c5221f';
+    const x1 = sx(sh);
+    const bx = Math.min(xZero, x1), bw = Math.max(2, Math.abs(x1 - xZero));
+    const lbl = `${{t.trigger_RNA}} → ${{t.guide_miRNA.replace('hsa-', '')}}`;
+    svg += `<text x="${{padL - 9}}" y="${{(ym + 3.5).toFixed(1)}}" font-size="10.2" font-family="monospace" font-weight="600" fill="${{isCtrl ? '#5f6368' : '#202124'}}" text-anchor="end">${{escSvg(lbl)}}</text>`;
+    svg += `<rect x="${{bx.toFixed(1)}}" y="${{y.toFixed(1)}}" width="${{bw.toFixed(1)}}" height="${{(rH - 8).toFixed(1)}}" rx="3" fill="${{col}}" fill-opacity="0.80">
+      <title>${{escSvg(t.mechanism_note)}} · Active TDMD Guide:Passenger Shift = ${{sh.toFixed(3)}} log2 (p = ${{t.p_value_two_sided}})</title>
+    </rect>`;
+
+    /* Overlay ZSWIM8-depleted rescue diamond when available */
+    if (!isCtrl && t.median_in_high_trigger_ZSWIM8_depleted !== '' && !t.tdmd_id.includes('Composite')) {{
+      const zDepShift = Number(t.median_in_high_trigger_ZSWIM8_depleted) - Number(t.median_guide_passenger_log2_low_trigger);
+      const xz = sx(zDepShift);
+      svg += `<polygon points="${{xz.toFixed(1)}},${{(ym - 5).toFixed(1)}} ${{(xz + 5).toFixed(1)}},${{ym.toFixed(1)}} ${{xz.toFixed(1)}},${{(ym + 5).toFixed(1)}} ${{(xz - 5).toFixed(1)}},${{ym.toFixed(1)}}" fill="#d97706" stroke="#ffffff" stroke-width="1">
+        <title>10q22.2 ZSWIM8 Loss / Low-ZSWIM8 Rescue inside High-Trigger Tumours: Shift attenuates from ${{sh.toFixed(3)}} to ${{zDepShift.toFixed(3)}} log2</title>
+      </polygon>`;
+    }}
+    svg += `<text x="${{(padL + pw + 8).toFixed(1)}}" y="${{(ym + 3.5).toFixed(1)}}" font-size="9.6" font-family="monospace" font-weight="600" fill="${{col}}">${{(sh >= 0 ? '+' : '') + sh.toFixed(3)}} &middot; p=${{t.p_value_two_sided}}</text>`;
+  }});
+
+  box.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${{W}} ${{H}}" width="100%" height="${{H}}">
+    <text x="${{padL}}" y="20" font-size="11.5" font-weight="600" fill="#202124">Within-Hairpin Guide : Passenger (*) Depletion Shift (&Delta;log2, Active TDMD vs Low Trigger &middot; Amber Diamond = ZSWIM8-Loss Rescue)</text>
+    ${{svg}}
+    <rect x="${{padL}}" y="${{padT}}" width="${{pw}}" height="${{ph}}" fill="none" stroke="#dadce0"/>
+    <text x="${{padL + pw / 2}}" y="${{H - 7}}" font-size="10.5" font-weight="600" fill="#202124" text-anchor="middle">&Delta;log2((Guide RPM + 1) / (Passenger* RPM + 1)) &middot; Negative = Selective Mature Guide Destruction (Eq. F21)</text>
+  </svg>`;
 }}
 
 function renderPediatricAndDrugs() {{
@@ -7397,8 +7724,34 @@ function loadCustomMirnaDemo(mode, silent) {{
     'hsa-miR-451a\t290\t275\t310',
     'hsa-miR-144-5p\t14\t13\t15'
   ].join('\\n');
+  const tdmdDemo = [
+    'miRNA_ID\tGBM_CYRANO_NREP_TDMD\tZSWIM8_10q22_Del_Rescue\tLow_Trigger_WT_Ctrl',
+    'hsa-let-7a-5p\t2450\t2520\t2600',
+    'hsa-let-7a-3p\t52\t54\t55',
+    'hsa-let-7b-5p\t1820\t1890\t1910',
+    'hsa-let-7b-3p\t39\t41\t40',
+    'hsa-let-7f-5p\t1640\t1700\t1720',
+    'hsa-let-7f-3p\t35\t36\t36',
+    'hsa-miR-200c-5p\t40\t42\t41',
+    'hsa-miR-200c-3p\t560\t580\t575',
+    'hsa-miR-21-5p\t3800\t3750\t3850',
+    'hsa-miR-21-3p\t92\t90\t94',
+    'hsa-miR-10a-5p\t1220\t1190\t1240',
+    'hsa-miR-10a-3p\t42\t41\t43',
+    'hsa-miR-30a-5p\t920\t940\t950',
+    'hsa-miR-30a-3p\t180\t182\t185',
+    'hsa-miR-7-5p\t8\t62\t115',
+    'hsa-miR-7-1-3p\t95\t92\t94',
+    'hsa-miR-7-2-3p\t48\t46\t45',
+    'hsa-miR-29b-3p\t42\t310\t490',
+    'hsa-miR-29b-1-5p\t18\t17\t18',
+    'hsa-miR-30c-5p\t95\t390\t480',
+    'hsa-miR-30c-1-3p\t22\t21\t22',
+    'hsa-miR-451a\t315\t305\t320',
+    'hsa-miR-144-5p\t15\t14\t15'
+  ].join('\\n');
   const box = document.getElementById('user-mirna-input');
-  if (box) box.value = mode === 'lin28' ? lin28Demo : dicerDemo;
+  if (box) box.value = mode === 'lin28' ? lin28Demo : (mode === 'tdmd' ? tdmdDemo : dicerDemo);
   if (!silent) runUserMirnaScorer();
 }}
 
@@ -7464,7 +7817,7 @@ function runUserMirnaScorer() {{
     Object.entries(rpm).forEach(([k, v]) => {{
       const m = k.match(armRe);
       if (m) {{
-        const st = m[1].toLowerCase(), arm = m[2].toLowerCase();
+        const st = m[1].toLowerCase().replace(/-[1-9]$/, ''), arm = m[2].toLowerCase();
         if (!stems[st]) stems[st] = {{ '5p': 0, '3p': 0 }};
         stems[st][arm] += v;
         if (arm === '5p') sum5 += v; else sum3 += v;
@@ -7486,10 +7839,30 @@ function runUserMirnaScorer() {{
       : null;
     const pct = empiricalPercentileFromGrid(d53, ref.d53_pct);
 
+    const tdmdRules = [
+      ['miR-7-5p (CYRANO)', 'hsa-mir-7-5p', ['hsa-mir-7-1-3p', 'hsa-mir-7-2-3p', 'hsa-mir-7-3p'], -3.10],
+      ['miR-29b-3p (NREP)', 'hsa-mir-29b-3p', ['hsa-mir-29b-1-5p', 'hsa-mir-29b-2-5p', 'hsa-mir-29b-5p'], 3.50],
+      ['miR-30c-5p (SERPINE1)', 'hsa-mir-30c-5p', ['hsa-mir-30c-1-3p', 'hsa-mir-30c-2-3p', 'hsa-mir-30c-3p'], 3.20],
+      ['miR-221-3p (BCL2L11)', 'hsa-mir-221-3p', ['hsa-mir-221-5p'], 5.30],
+      ['miR-222-3p (BCL2L11)', 'hsa-mir-222-3p', ['hsa-mir-222-5p'], 2.60]
+    ];
+    const tdmdHits = [];
+    tdmdRules.forEach(([lbl, gId, pIds, thr]) => {{
+      if (gId in rpm) {{
+        const pVals = pIds.filter(x => x in rpm).map(x => rpm[x]);
+        const pSum = pVals.reduce((a, b) => a + b, 0);
+        if (pVals.length && (rpm[gId] + pSum) >= 1.0) {{
+          const hr = Math.log2((rpm[gId] + 1) / (pSum + 1));
+          if (hr <= thr) tdmdHits.push(`${{lbl}} [${{hr.toFixed(2)}}]`);
+        }}
+      }}
+    }});
+
     let call = 'Intact Canonical 5p:3p Dicing', col = '#137333';
     if (d53 <= 0.05) {{ call = 'DICER1 RNase IIIb 5p-Cleavage Defect'; col = '#c5221f'; }}
     else if (d53 <= 0.22) {{ call = 'Borderline 5p Arm Depletion'; col = '#d97706'; }}
     else if (l7Mean !== null && l7Mean < 6.0 && d53 > 0.25) {{ call = 'Selective let-7 Blockade (LIN28-Like)'; col = '#d97706'; }}
+    else if (tdmdHits.length && d53 > 0.22) {{ call = 'Post-Dicing ZSWIM8 TDMD Guide Decay'; col = '#7c3aed'; }}
 
     return {{
       sample: sname,
@@ -7500,6 +7873,7 @@ function runUserMirnaScorer() {{
       let7_log2_rpm: l7Mean !== null ? Number(l7Mean.toFixed(2)) : null,
       mir200_log2_rpm: m200Mean !== null ? Number(m200Mean.toFixed(2)) : null,
       slicer_mir451a_minus_144: slicer !== null ? Number(slicer.toFixed(2)) : null,
+      tdmd_substrates: tdmdHits.length ? tdmdHits.join('; ') : 'None',
       diagnosis: call,
       _col: col
     }};
@@ -7567,8 +7941,8 @@ function runUserMirnaScorer() {{
       <td>P${{r.tcga_percentile.toFixed(1)}}</td>
       <td>${{r.arm_5p_fraction.toFixed(3)}}</td>
       <td>${{r.let7_log2_rpm !== null ? r.let7_log2_rpm.toFixed(2) : '—'}}</td>
-      <td>${{r.mir200_log2_rpm !== null ? r.mir200_log2_rpm.toFixed(2) : '—'}}</td>
       <td>${{r.slicer_mir451a_minus_144 !== null ? '+' + r.slicer_mir451a_minus_144.toFixed(2) : '—'}}</td>
+      <td style="font-size:11.5px;color:${{r.tdmd_substrates !== 'None' ? '#7c3aed' : 'var(--ink-3)'}};">${{escSvg(r.tdmd_substrates)}}</td>
       <td><strong style="color:${{r._col}};">${{escSvg(r.diagnosis)}}</strong></td>
     </tr>`).join('');
   }}
@@ -7910,6 +8284,8 @@ window.addEventListener('DOMContentLoaded', () => {{
   renderAllTables();
   renderMirBenchPlot();
   renderEnrichrAxesBars();
+  renderKineticDecayPlot();
+  renderTdmdZswim8Plot();
   renderHarmonizomeGraph();
   renderDicerStripPlot();
   renderClinvarRocPlot();

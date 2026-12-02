@@ -416,6 +416,30 @@ TERM_GLOSSARY = {
         "thresholds": "Strongly negative r (< −0.40) marks high-confidence pan-cancer repression.",
         "anchor": "F11",
     },
+    "mrna_halflife_kdeg": {
+        "title": "Kinetic mRNA Half-Life (t₁/₂) & Decay",
+        "cat": "RNA Kinetics",
+        "meaning": "Calibrated human metabolic-labeling mRNA half-life (h) and basal decay rate k_deg,0 = ln(2)/t₁/₂ paired with lineage + cis-CNA deconfounded miRNA target destabilization.",
+        "latex": r"t_{1/2}^{\text{eff}} = t_{1/2,0}\cdot 2^{\Delta\tilde{m}_{Q_4-Q_1}}, \quad k_{\text{deg},0} = \frac{\ln 2}{t_{1/2,0}}",
+        "vars": [
+            [r"t_{1/2,0}, \; k_{\text{deg},0}", "Basal metabolic-labeling mRNA half-life (hours) and first-order decay rate (h⁻¹)"],
+            [r"\Delta\tilde{m}_{Q_4-Q_1}", "Lineage- and cis-CNA-deconfounded log2 target mRNA shift between high (Q4) and low (Q1) miRNA tumours"],
+        ],
+        "thresholds": "Rapid-turnover transcripts (MYC t₁/₂ = 1.18 h) resist steady-state mRNA shifts; conserved 5p/3p targets shorten t₁/₂ by 17–50%.",
+        "anchor": "F20",
+    },
+    "zswim8_tdmd": {
+        "title": "ZSWIM8 Mature miRNA Decay (TDMD)",
+        "cat": "miRNA Turnover",
+        "meaning": "Target-Directed miRNA Degradation: 3'-paired trigger RNAs (CYRANO, NREP, SERPINE1, BCL2L11) recruit the ZSWIM8 Cullin-RING E3 ligase to ubiquitylate AGO and destroy specific guide miRNAs while sparing their passenger (*) strands.",
+        "latex": r"\text{TDMD}_{g:p}(s) = \log_2\!\left(\frac{\text{RPM}_{\text{guide}}(s)+1}{\sum_{p\in\mathcal{P}^*}\text{RPM}_p(s)+1}\right)",
+        "vars": [
+            [r"\text{RPM}_{\text{guide}}, \; \text{RPM}_p", "Mature guide-strand RPM vs co-transcribed passenger (*) strand RPM from the same pri-miRNA"],
+            [r"\text{TDMD}_{g:p}(s)", "Within-hairpin guide:passenger log2 ratio (cancels pri-miRNA transcription and nuclear cropping)"],
+        ],
+        "thresholds": "Single-hairpin guide drop with intact global 5p:3p diagnoses post-dicing TDMD; 10q22.2 ZSWIM8 loss rescues guide levels.",
+        "anchor": "F21",
+    },
     "gnomad_pli": {
         "title": "gnomAD v4 pLI",
         "cat": "Germline Constraint",
@@ -1003,6 +1027,46 @@ FORMULA_CARDS = [
             {"cite": "Benjamini & Hochberg, J. R. Stat. Soc. B (1995)", "url": "https://doi.org/10.1111/j.2517-6161.1995.tb02031.x"},
         ],
     },
+    {
+        "id": "F20",
+        "cat": "Small-RNA",
+        "title": "Steady-State Kinetic mRNA Half-Life Decay & Lineage/CNA-Deconfounded Residual",
+        "latex": r"M_{\text{ss}} = \frac{k_{\text{tx}}}{k_{\text{deg},0} + \Delta k_{\text{miR}}}, \qquad \tilde{m}_{s,g} = \bigl(m_{s,g} - \bar{m}_{c(s),g}\bigr) - \hat{\gamma}_g\bigl(c_{s,g} - \bar{c}_{c(s),g}\bigr), \qquad t_{1/2}^{\text{eff}} = t_{1/2,0}\cdot 2^{\Delta\tilde{m}_{Q_4-Q_1}}",
+        "vars": [
+            [r"M_{\text{ss}}, \; k_{\text{tx}}, \; k_{\text{deg},0}", "Steady-state mRNA abundance, transcription rate, and basal metabolic-labeling decay rate k_{deg,0} = ln(2)/t_{1/2,0} (h⁻¹)"],
+            [r"\Delta k_{\text{miR}}, \; t_{1/2,0}, \; t_{1/2}^{\text{eff}}", "AGO–TNRC6–CCR4–NOT deadenylation boost, Saluki 4sU/TimeLapse-seq basal half-life (h), and implied high-miRNA half-life"],
+            [r"\tilde{m}_{s,g}, \; \bar{m}_{c(s),g}, \; \hat{\gamma}_g", "Frisch–Waugh–Lovell post-transcriptional residual removing cancer-type lineage mean m̄_{c(s),g} and cis-log2CNA slope γ̂_g"],
+            [r"\Delta\tilde{m}_{Q_4-Q_1}", "Deconfounded log2 mRNA shift from bottom (Q1) to top (Q4) mature miRNA quartile across N = 9,353 dual-profiled tumours"],
+        ],
+        "summary": "Couples metabolic-labeling human mRNA half-lives (21,324 genes) and TargetScan v8.0 3'UTR seed sites with lineage- and cis-CNA-deconfounded tumour mRNA decay.",
+        "citation": "Eichhorn et al., Mol. Cell 56, 104–115 (2014); McGeary et al., Science 366, eaav1741 (2019); Agarwal & Kelley, Genome Biol. 23, 245 (2022)",
+        "doi_url": "https://doi.org/10.1186/s13059-022-02811-x",
+        "refs": [
+            {"cite": "Eichhorn et al., Mol. Cell (2014)", "url": "https://doi.org/10.1016/j.molcel.2014.08.028"},
+            {"cite": "McGeary et al., Science (2019) [TargetScan]", "url": "https://doi.org/10.1126/science.aav1741"},
+            {"cite": "Agarwal & Kelley, Genome Biol. (2022) [Saluki]", "url": "https://doi.org/10.1186/s13059-022-02811-x"},
+        ],
+    },
+    {
+        "id": "F21",
+        "cat": "Small-RNA",
+        "title": "ZSWIM8 Target-Directed Mature miRNA Degradation (TDMD) Within-Hairpin Asymmetry",
+        "latex": r"r_{g:p}(s,h) = \log_2\!\left(\frac{\text{RPM}_{\text{guide},h}(s)+1}{\sum_{p\in\mathcal{P}^*_h}\text{RPM}_{p}(s)+1}\right), \qquad \Delta_{\text{TDMD}}(h) = \operatorname{med}_{s\in\mathcal{T}_{Q_4}\cap\mathcal{Z}^+}\!\bigl[\tilde{r}_{g:p}(s,h)\bigr] - \operatorname{med}_{s\in\mathcal{T}_{Q_1}}\!\bigl[\tilde{r}_{g:p}(s,h)\bigr]",
+        "vars": [
+            [r"r_{g:p}(s,h), \; h, \; \mathcal{P}^*_h", "Within-hairpin log2 ratio of TDMD-sensitive guide strand to co-transcribed passenger (*) strand(s) from precursor h"],
+            [r"\tilde{r}_{g:p}(s,h)", "Lineage-centered hairpin guide:passenger residual (cancelling pri-miRNA transcription and nuclear DROSHA cropping)"],
+            [r"\mathcal{T}_{Q_4}, \; \mathcal{T}_{Q_1}", "Tumours in top (Q4) vs bottom (Q1) quartile of endogenous trigger RNA (CYRANO/OIP5-AS1, NREP, SERPINE1, BCL2L11)"],
+            [r"\mathcal{Z}^+", "ZSWIM8-intact stratum (diploid/gained 10q22.2, wild-type coding sequence, and above-median ZSWIM8 expression)"],
+        ],
+        "summary": "Isolates post-biogenesis mature guide-miRNA destruction driven by 3'-paired trigger RNAs and the ZSWIM8 Cullin-RING E3 ubiquitin ligase.",
+        "citation": "Kingston & Bartel, Genome Res. 29, 1591–1603 (2019); Shi et al., Science 370, eabc9359 (2020); Han et al., Science 370, eabc9546 (2020)",
+        "doi_url": "https://doi.org/10.1126/science.abc9359",
+        "refs": [
+            {"cite": "Kingston & Bartel, Genome Res. (2019)", "url": "https://doi.org/10.1101/gr.251421.119"},
+            {"cite": "Shi et al., Science (2020) [ZSWIM8 TDMD]", "url": "https://doi.org/10.1126/science.abc9359"},
+            {"cite": "Han et al., Science (2020) [ZSWIM8 TDMD]", "url": "https://doi.org/10.1126/science.abc9546"},
+        ],
+    },
 ]
 
 
@@ -1049,6 +1113,7 @@ SECTION_GUIDES = {
             "DICER1 RNase IIIb cleaves 5p strands while RNase IIIa cleaves 3p strands; within-hairpin 5p:3p ratios cancel transcriptional differences (p = 1.46 × 10⁻¹⁵).",
             "Bicistronic hsa-miR-451a bypasses DICER1 and is cleaved by AGO2 Slicer—providing an invariant internal control (p = 0.967 vs miR-144-5p).",
             "Selective 5p let-7 collapse derepresses oncofetal target mRNAs (p = 6.53 × 10⁻⁵) while sparing 3p miR-200 EMT targets.",
+            "Kinetic mRNA half-life (t₁/₂) calibration separates steady-state target mRNA destabilization from ZSWIM8-mediated Target-Directed mature miRNA Degradation (TDMD).",
         ],
     },
     "clinical": {
@@ -1080,6 +1145,7 @@ SOURCE_CONSORTIA = [
     {"consortium": "CPTAC Pan-Cancer Proteogenomics", "scale": "N = 1,002 (8 cohorts)", "layers": "Mass-spectrometry protein abundance, CNA→Protein ρ, complex buffering Δρ", "join_key": "geneSymbol"},
     {"consortium": "Broad DepMap, GDSC/CCLE, Open Targets & Thorsson", "scale": "1,208 lines · 266 drugs · 9,899 HRD", "layers": "CRISPR Chronos, 224,202 IC50/AUC curves, tractability, curated OS/PFI, HRD & immune", "join_key": "geneSymbol / sampleId"},
     {"consortium": "NCI TARGET, DKFZ & MAPPYACTS Pediatric Cohorts", "scale": "6 cohorts · N = 3,511", "layers": "Childhood Wilms, neuroblastoma, osteosarcoma, rhabdoid & pan-pediatric mutations/CNAs", "join_key": "sampleId × HGVSp"},
+    {"consortium": "Saluki mRNA Half-Life & TargetScan v8.0", "scale": "21,324 t₁/₂ · 13,036 3'UTRs", "layers": "39-study metabolic-labeling mRNA half-lives (h), conserved 8mer/7mer seed sites & ZSWIM8 TDMD", "join_key": "geneSymbol × matureMiRNA"},
 ]
 
 
@@ -1128,4 +1194,7 @@ DATASET_DESCRIPTIONS = {
     "pediatric_oncogenomic_6cohorts_summary.csv": ("studyId", "6 childhood cancer cohorts (N = 3,511): Microprocessor DROSHA/DGCR8, DICER1 & 6q16 LIN28B CNA rates."),
     "pediatric_microprocessor_and_dicer1_3d_variants.csv": ("geneSymbol × HGVSp", "34 unique pediatric coding variants annotated with Cryo-EM PDB distances, ESM-IF1 & ClinGen ACMG."),
     "validation_gdsc_ccle_pharmacogenomic_benchmarks.csv": ("benchmark_id", "18 lineage-deconfounded small-molecule IC50/AUC benchmarks across 266 GDSC/CCLE oncology compounds."),
+    "biogenesis_and_target_mrna_halflife_catalog.csv": ("geneSymbol", "126 biogenesis, ZSWIM8/TDMD trigger, and target genes annotated with human metabolic-labeling half-life t₁/₂ (h), basal k_deg, 3'UTR length & TargetScan v8.0 seed sites."),
+    "mrna_halflife_kinetic_target_decay_benchmarks.csv": ("benchmark_id", "15 lineage- and cis-CNA-deconfounded miRNA → target mRNA degradation benchmarks across 9,353 tumours calibrated to effective half-life shifts."),
+    "zswim8_tdmd_pan_cancer_benchmarks.csv": ("tdmd_id", "8 pan-cancer ZSWIM8 & trigger-RNA (NREP, CYRANO, SERPINE1, BCL2L11) Target-Directed mature miRNA Degradation (TDMD) guide:passenger benchmarks."),
 }

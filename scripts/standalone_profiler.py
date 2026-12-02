@@ -36,6 +36,16 @@ EXTRA_CURATED_SETS = [
      ["PDCD4", "PTEN", "SPRY2", "RECK", "TPM1", "TIMP3", "BTG2", "MASPIN"]),
     ("miRBioGenAtlas_8q24_AGO2_HRD_Context_Genes", "Homologous recombination & DNA double-strand break repair factors",
      ["BRCA1", "BRCA2", "PALB2", "RAD51", "RAD51C", "RAD51D", "ATM", "ATR", "CHEK1", "CHEK2", "PARP1"]),
+    ("miRBioGenAtlas_ZSWIM8_TDMD_Machinery_and_Triggers", "ZSWIM8 Cullin-RING E3 ubiquitin ligase & endogenous TDMD trigger RNAs",
+     ["ZSWIM8", "CUL3", "ELOB", "ELOC", "OIP5-AS1", "SERPINE1", "NREP", "BCL2L11", "SDC2", "SSR1"]),
+]
+
+TDMD_SUBSTRATE_RULES = [
+    ("miR-7-5p (CYRANO/ZSWIM8)", "hsa-mir-7-5p", ["hsa-mir-7-1-3p", "hsa-mir-7-2-3p", "hsa-mir-7-3p"], -3.10),
+    ("miR-29b-3p (NREP/ZSWIM8)", "hsa-mir-29b-3p", ["hsa-mir-29b-1-5p", "hsa-mir-29b-2-5p", "hsa-mir-29b-5p"], 3.50),
+    ("miR-30c-5p (SERPINE1/ZSWIM8)", "hsa-mir-30c-5p", ["hsa-mir-30c-1-3p", "hsa-mir-30c-2-3p", "hsa-mir-30c-3p"], 3.20),
+    ("miR-221-3p (BCL2L11/ZSWIM8)", "hsa-mir-221-3p", ["hsa-mir-221-5p"], 5.30),
+    ("miR-222-3p (BCL2L11/ZSWIM8)", "hsa-mir-222-3p", ["hsa-mir-222-5p"], 2.60),
 ]
 
 
@@ -178,7 +188,8 @@ def score_mirna_matrix_text(text: str) -> list:
         for mid, val in rpm.items():
             m = MIR_ARM_RE.match(mid)
             if m:
-                stem, arm = m.group(1).lower(), m.group(2).lower()
+                stem = re.sub(r"-[1-9]$", "", m.group(1).lower())
+                arm = m.group(2).lower()
                 stems[stem][arm] = stems[stem].get(arm, 0.0) + val
                 if arm == "5p":
                     tot_5p += val
@@ -204,12 +215,25 @@ def score_mirna_matrix_text(text: str) -> list:
         pct = round(100.0 * bisect.bisect_right(ref_d53, d53) / len(ref_d53), 2) if ref_d53 else None
         let7_mean = sum(let7_vals) / len(let7_vals) if let7_vals else None
 
+        tdmd_flags = []
+        tdmd_ratios = {}
+        for label, g_id, p_ids, thresh in TDMD_SUBSTRATE_RULES:
+            if g_id in rpm:
+                p_present = [rpm[p] for p in p_ids if p in rpm]
+                if p_present and (rpm[g_id] + sum(p_present)) >= 1.0:
+                    hr = math.log2((rpm[g_id] + 1.0) / (sum(p_present) + 1.0))
+                    tdmd_ratios[g_id] = round(hr, 3)
+                    if hr <= thresh:
+                        tdmd_flags.append(f"{label} [{hr:+.2f}]")
+
         if d53 <= 0.05:
             call = "DICER1_RNaseIIIb_5p_Cleavage_Defect"
         elif d53 <= 0.22:
             call = "Borderline_5p_Depletion"
         elif let7_mean is not None and let7_mean < 8.5 and d53 > 0.25:
             call = "Selective_Let7_Suppression_LIN28_Like"
+        elif tdmd_flags and d53 > 0.22:
+            call = "Post_Dicing_ZSWIM8_TDMD_Guide_Depletion"
         else:
             call = "Intact_Canonical_5p_3p_Dicing"
 
@@ -223,6 +247,8 @@ def score_mirna_matrix_text(text: str) -> list:
             "mir200_mean_log2_rpm": round(sum(m200_vals) / len(m200_vals), 3) if m200_vals else None,
             "mir34_mean_log2_rpm": round(sum(m34_vals) / len(m34_vals), 3) if m34_vals else None,
             "ago2_slicer_mir451a_minus_144": round(slicer, 3) if slicer is not None else None,
+            "tdmd_hairpin_ratios_log2": tdmd_ratios,
+            "tdmd_depleted_substrates": "; ".join(tdmd_flags) if tdmd_flags else "None",
             "enzymatic_interpretation": call,
         })
     return results
@@ -267,6 +293,14 @@ def run_standalone_ora(query_genes: list, background_size: int = 20196) -> list:
     if n == 0:
         return []
     gene_sets = load_curated_gene_sets()
+    hl_lookup = {}
+    hl_csv = DATA_DIR / "biogenesis_and_target_mrna_halflife_catalog.csv"
+    if hl_csv.exists():
+        with open(hl_csv, "r", encoding="utf-8") as f:
+            for r in csv.DictReader(f):
+                if r.get("halflife_hours", "") != "":
+                    hl_lookup[r["geneSymbol"].upper()] = float(r["halflife_hours"])
+
     raw_hits = []
     for sid, desc, members in gene_sets:
         mset = set(members)
@@ -279,6 +313,8 @@ def run_standalone_ora(query_genes: list, background_size: int = 20196) -> list:
         c = max(0, n - k)
         d = max(1, background_size - K - n + k)
         odds = (a * d) / max(0.5, b * c) if a > 0 else 0.0
+        ov_hls = sorted(hl_lookup[g] for g in ov if g in hl_lookup)
+        med_hl = round(ov_hls[len(ov_hls) // 2], 2) if ov_hls else None
         raw_hits.append({
             "gene_set": sid,
             "description": desc,
@@ -286,6 +322,7 @@ def run_standalone_ora(query_genes: list, background_size: int = 20196) -> list:
             "set_size_K": K,
             "odds_ratio": round(odds, 2),
             "p_value": p,
+            "median_target_halflife_h": med_hl,
             "overlap_genes": ov,
         })
     raw_hits.sort(key=lambda x: (x["p_value"], -x["odds_ratio"]))

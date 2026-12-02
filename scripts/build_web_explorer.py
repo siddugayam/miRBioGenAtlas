@@ -217,6 +217,9 @@ def build_web_explorer():
     study_summary = read_csv_rows(DATA_DIR / "tcga_pancan_atlas_sample_set_summary.csv")
     excluded_cands = read_csv_rows(DATA_DIR / "miRNA_biogenesis_excluded_candidates_rationale.csv")
     top_tumours = read_csv_rows(DATA_DIR / "miRNA_biogenesis_top_tumours_excluding_TP53.csv")
+    ped_cohorts = read_csv_rows(DATA_DIR / "pediatric_oncogenomic_6cohorts_summary.csv")
+    ped_vars = read_csv_rows(DATA_DIR / "pediatric_microprocessor_and_dicer1_3d_variants.csv")
+    pgx_bench = read_csv_rows(DATA_DIR / "validation_gdsc_ccle_pharmacogenomic_benchmarks.csv")
 
     derived_catalogue = []
     for fpath in sorted(DATA_DIR.iterdir(), key=lambda p: p.name):
@@ -343,13 +346,16 @@ def build_web_explorer():
             "doi": "10.5281/zenodo.24455067",
             "tcga_n": 10195,
             "msk_n": 10945,
-            "combined_tumours_n": 21140,
+            "pediatric_n": 3511,
+            "combined_tumours_n": 24651,
             "mirna_n": len(mir_rows),
             "dual_mrna_mirna_n": 9353,
             "sat_mut_n": 213940,
             "clinvar_n": 16569,
             "cptac_n": 1002,
             "depmap_n": 1208,
+            "gdsc_drugs_n": 266,
+            "gdsc_curves_n": 224202,
         },
         "panel": panel,
         "long": compact_long,
@@ -365,6 +371,9 @@ def build_web_explorer():
         "clinvar_roc": clinvar_roc,
         "msk_rep": msk_rep,
         "msk_dicer": msk_dicer,
+        "ped_cohorts": ped_cohorts,
+        "ped_vars": ped_vars,
+        "pgx_bench": pgx_bench,
         "gtex_tissues": gtex_tissues,
         "gtex_tpm": gtex_by_gene,
         "surv_bench": surv_bench,
@@ -411,6 +420,16 @@ def build_web_explorer():
             gmt_lines.append(f"{safe_id}\tTop inversely coupled mRNA targets of {mir_name} across 9,353 TCGA tumours\t" + "\t".join(tgs))
     (api_dir / "miRBioGenAtlas_gene_sets.gmt").write_text("\n".join(gmt_lines) + "\n", encoding="utf-8")
 
+    (api_dir / "pediatric_and_drugs.json").write_text(json.dumps({
+        "version": "2.0.2",
+        "pediatric_sequenced_n": 3511,
+        "pediatric_cohorts": ped_cohorts,
+        "pediatric_3d_variants": ped_vars,
+        "pharmacogenomics_compounds_screened": 266,
+        "pharmacogenomics_dose_response_curves": 224202,
+        "pharmacogenomic_benchmarks": pgx_bench,
+    }, indent=2), encoding="utf-8")
+
     (api_dir / "index.json").write_text(json.dumps({
         "resource": "miRBioGenAtlas",
         "version": "2.0.2",
@@ -423,6 +442,7 @@ def build_web_explorer():
             "manifest": "api/v2/index.json",
             "panel": "api/v2/panel.json",
             "pancancer": "api/v2/pancancer.json",
+            "pediatric_and_drugs": "api/v2/pediatric_and_drugs.json",
             "gene_sets_gmt": "api/v2/miRBioGenAtlas_gene_sets.gmt",
             "gene_template": "api/v2/genes/{GENE}.json",
             "genes": [p["geneSymbol"] for p in panel],
@@ -1870,11 +1890,11 @@ def build_web_explorer():
     </div>
 
     <div class="stat-ribbon">
-      <span data-term="kpi_tumours"><strong>21,140</strong> tumours</span>
+      <span data-term="kpi_tumours"><strong>24,651</strong> tumours</span>
       <span data-term="kpi_proteins"><strong>15</strong> proteins</span>
       <span data-term="kpi_sat"><strong>213,940</strong> 3D variants</span>
       <span data-term="kpi_pdb"><strong>16</strong> PDB complexes</span>
-      <span data-term="kpi_mirna"><strong>9,578</strong> miRNA-seq</span>
+      <span data-term="gdsc_ic50_resid"><strong>266</strong> oncology drugs</span>
       <span data-term="kpi_auc"><strong>0.978</strong> ClinVar AUC</span>
     </div>
   </div>
@@ -2330,10 +2350,12 @@ def build_web_explorer():
     <!-- TAB 4: CLINICAL & BIOLOGY (CONSOLIDATED CLEANLY) -->
     <section id="tab-clinical" class="panel">
       <div class="view-bar">
-        <div class="seg-group">
+        <div class="seg-group" style="flex-wrap:wrap;">
           <button class="seg-btn active" onclick="switchSub('clin-sub', 'clin-roc', this)">ClinVar ROC-AUC</button>
           <button class="seg-btn" onclick="switchSub('clin-sub', 'clin-msk', this)">MSK-IMPACT (10,945)</button>
-          <button class="seg-btn" onclick="switchSub('clin-sub', 'clin-gtex', this)">Germline &amp; GTEx Tissue</button>
+          <button class="seg-btn" onclick="switchSub('clin-sub', 'clin-ped', this)">Pediatric (3,511)</button>
+          <button class="seg-btn" onclick="switchSub('clin-sub', 'clin-drug', this); renderPharmacogenomicBars();">Pharmacogenomics (266)</button>
+          <button class="seg-btn" onclick="switchSub('clin-sub', 'clin-gtex', this)">Germline &amp; GTEx</button>
           <button class="seg-btn" onclick="switchSub('clin-sub', 'clin-cptac', this)">Proteomics &amp; CRISPR</button>
           <button class="seg-btn" onclick="switchSub('clin-sub', 'clin-surv', this)">Survival &amp; HRD</button>
         </div>
@@ -2521,28 +2543,110 @@ def build_web_explorer():
           </div>
         </div>
       </div>
+
+      <div id="clin-ped" class="subpanel clin-sub">
+        <div class="card" style="margin-bottom:16px;">
+          <div class="card-head">
+            <div>
+              <h2>Pediatric Oncology Validation Across 6 Cohorts (N = 3,511 Childhood Tumours)</h2>
+              <div class="meta-note" style="margin-top:2px;">NCI TARGET (Wilms, Neuroblastoma, Osteosarcoma, Rhabdoid), DKFZ Pediatric Pan-Cancer &amp; European MAPPYACTS</div>
+            </div>
+          </div>
+          <div class="table-guide">
+            <span><strong>Reading Guide:</strong> Captures childhood nuclear Microprocessor (<code>DROSHA E1147K / D1151G</code>, <code>DGCR8 E518K</code>) and cytoplasmic <code>DICER1</code> hotspots plus chromosome <code>6q16.3 LIN28B</code> copy gains across Wilms&rsquo; tumour and osteosarcoma.</span>
+          </div>
+          <div class="table-wrap">
+            <table id="ped-cohort-table">
+              <thead>
+                <tr>
+                  <th>Study ID</th><th>Pediatric Cohort</th><th>Seq N</th><th>CNA N</th>
+                  <th>Core-10 Mut %</th><th>DROSHA/DGCR8</th><th>DICER1</th>
+                  <th data-term="struct_tier">3D Pocket (&le;6 &Aring;)</th><th>TP53</th><th>6q16 LIN28B Gain</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2>Pediatric Microprocessor &amp; Biogenesis 3D Structural Variants</h2>
+              <div class="meta-note" style="margin-top:2px;">Like somatic DICER1 RNase IIIb hotspots, recurrent pediatric DROSHA (E1147K, D1151G) and DGCR8 (E518K) mutations preserve 3D fold stability (&Delta;logP &gt; &minus;1.5)</div>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table id="ped-var-table">
+              <thead>
+                <tr>
+                  <th>3D</th><th>Gene</th><th>Variant</th><th>Pediatric n</th>
+                  <th data-term="clingen_acmg">ClinGen ACMG</th><th data-term="mech_regime">3D Mechanism</th>
+                  <th data-term="kpi_pdb">PDB</th><th data-term="dist_na">RNA (&Aring;)</th><th data-term="dist_metal">Metal (&Aring;)</th>
+                  <th data-term="alphamissense">AlphaMissense</th><th data-term="esm_if1">ESM-IF1 &Delta;logP</th><th>Histologies</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div id="clin-drug" class="subpanel clin-sub">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2>Lineage-Deconfounded Small-Molecule Pharmacogenomics (266 Oncology Drugs &middot; 224,202 Curves)</h2>
+              <div class="meta-note" style="margin-top:2px;">Broad CCLE / Sanger GDSC dose-response screens matched to 15-gene CNA, mRNA &amp; mutations &middot; Verified by Nutlin-3a&ndash;TP53 positive control (p = 4.4e-30)</div>
+            </div>
+            <select id="pgx-filter" onchange="renderPharmacogenomicBars()">
+              <option value="ALL">Biomarker: All Sensitive Hits</option>
+              <option value="LIN28">LIN28A/B Oncofetal Reactivation</option>
+              <option value="1p34.3">1p34.3 AGO1/3/4 Depletion</option>
+              <option value="Core-10">Core-10 Pathogenic Mutants</option>
+              <option value="CTRL">Include Nutlin-3a Positive Control</option>
+            </select>
+          </div>
+          <div id="pgx-bars-wrap" class="enrichr-bars"></div>
+          <div class="table-guide">
+            <span><strong>Reading Guide:</strong> <strong>Fold IC50 &lt; 1.0</strong> and <strong>&Delta;AUC &lt; 0</strong> indicate lower required drug concentration (higher sensitivity) in the altered group &middot; <strong>Lineage-Adj p</strong> tests tissue-centered <code>log10(IC50)</code> residuals (Eq. <code>F18</code>) so haematopoietic vs solid or SCLC vs NSCLC lineage differences are removed.</span>
+          </div>
+          <div class="table-wrap">
+            <table id="pgx-table">
+              <thead>
+                <tr>
+                  <th>Biomarker Stratum</th><th>Compound</th><th>Molecular Target</th>
+                  <th>Altered (n, Med &mu;M)</th><th>Control (n, Med &mu;M)</th>
+                  <th data-term="gdsc_ic50_resid">Fold IC50</th><th data-term="gdsc_ic50_resid">&Delta;AUC</th>
+                  <th data-term="rank_shift_p">Raw p</th><th data-term="gdsc_ic50_resid">Lineage-Adj p</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
     </section>
 
     <!-- TAB 5: FORMULAS (LATEX), PATHWAY, DATASETS, API & GLOSSARY -->
     <section id="tab-docs" class="panel">
       <div class="view-bar">
         <div class="seg-group">
-          <button class="seg-btn active" id="seg-eq" onclick="switchSub('doc-sub', 'doc-formulas', this)">Equations (17)</button>
+          <button class="seg-btn active" id="seg-eq" onclick="switchSub('doc-sub', 'doc-formulas', this)">Equations (18)</button>
           <button class="seg-btn" id="seg-path" onclick="switchSub('doc-sub', 'doc-pathway', this); renderHarmonizomeGraph();">Pathway &amp; Knowledge Graph</button>
-          <button class="seg-btn" id="seg-ds" onclick="switchSub('doc-sub', 'doc-datasets', this)">Datasets (41)</button>
+          <button class="seg-btn" id="seg-ds" onclick="switchSub('doc-sub', 'doc-datasets', this)">Datasets (44)</button>
           <button class="seg-btn" id="seg-api" onclick="switchSub('doc-sub', 'doc-api', this); renderApiSnippet();">API, .ipynb &amp; .GMT</button>
-          <button class="seg-btn" id="seg-gl" onclick="switchSub('doc-sub', 'doc-glossary', this)">Glossary (51)</button>
+          <button class="seg-btn" id="seg-gl" onclick="switchSub('doc-sub', 'doc-glossary', this)">Glossary (52)</button>
         </div>
       </div>
 
       <div id="doc-formulas" class="subpanel doc-sub active">
         <div class="table-guide" style="margin-bottom:14px;">
-          <span><strong>Mathematical Methods &amp; Primary Literature Citations:</strong> All 17 equations powering cohort denominators, GISTIC2 filtering, 3D rotamers, AI language models, 5p:3p enzymology, proteomics, survival models, and ClinGen ACMG calibration, rendered in KaTeX with clickable DOIs.</span>
-          <span class="meta-note">Direct links: <code>#eq=F1</code> &ndash; <code>#eq=F17</code></span>
+          <span><strong>Mathematical Methods &amp; Primary Literature Citations:</strong> All 18 equations powering cohort denominators, GISTIC2 filtering, 3D rotamers, AI language models, 5p:3p enzymology, proteomics, survival models, ClinGen ACMG calibration, and pharmacogenomics, rendered in KaTeX with clickable DOIs.</span>
+          <span class="meta-note">Direct links: <code>#eq=F1</code> &ndash; <code>#eq=F18</code></span>
         </div>
         <div class="controls" style="margin-bottom:16px;">
           <select id="formula-cat" onchange="renderFormulas()">
-            <option value="ALL">All 17 Equations</option>
+            <option value="ALL">All 18 Equations</option>
             <option value="Genomics">Genomics &amp; Cohorts</option>
             <option value="3D Structure">3D Structure &amp; Rotamers</option>
             <option value="AI & Biophysics">AI Language Models &amp; Inverse Folding</option>
@@ -2675,6 +2779,7 @@ def build_web_explorer():
                 <tr><td><code>api/v2/index.json</code></td><td>Atlas manifest, version, DOI, assemblies &amp; endpoint index</td><td><a href="api/v2/index.json" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:none;font-weight:600;">Open JSON &#8599;</a></td></tr>
                 <tr><td><code>api/v2/panel.json</code></td><td>All 15 biogenesis proteins with gnomAD v4, GTEx v10, CPTAC, DepMap &amp; PDB metadata</td><td><a href="api/v2/panel.json" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:none;font-weight:600;">Open JSON &#8599;</a></td></tr>
                 <tr><td><code>api/v2/pancancer.json</code></td><td>480 gene &times; study alteration frequencies, 32-study pathway burden &amp; sample denominators</td><td><a href="api/v2/pancancer.json" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:none;font-weight:600;">Open JSON &#8599;</a></td></tr>
+                <tr><td><code>api/v2/pediatric_and_drugs.json</code></td><td>6 childhood cancer cohorts (N = 3,511), pediatric 3D variants &amp; 266-drug GDSC/CCLE benchmarks</td><td><a href="api/v2/pediatric_and_drugs.json" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:none;font-weight:600;">Open JSON &#8599;</a></td></tr>
                 <tr><td><code>api/v2/miRBioGenAtlas_gene_sets.gmt</code></td><td>Enrichr / GSEA Gene Matrix Transposed (<code>.gmt</code>) library of pathway tiers &amp; 5p/3p target sets</td><td><a href="api/v2/miRBioGenAtlas_gene_sets.gmt" download="miRBioGenAtlas_gene_sets.gmt" style="color:var(--accent);text-decoration:none;font-weight:600;">Download .GMT &darr;</a></td></tr>
                 <tr><td><code id="api-gene-path">api/v2/genes/DICER1.json</code></td><td>Per-gene GRCh38/GRCh37 CDS exons, TCGA somatic variants, ClinVar P/LP &amp; residue 3D constraint track</td><td><a id="api-gene-row-link" href="api/v2/genes/DICER1.json" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:none;font-weight:600;">Open JSON &#8599;</a></td></tr>
               </tbody>
@@ -4797,6 +4902,88 @@ function renderAllTables() {{
   document.querySelector('#consortia-sources-table tbody').innerHTML = (ATLAS.consortia || []).map(c => `
     <tr><td><strong>${{c.consortium}}</strong></td><td>${{c.scale}}</td><td style="white-space:normal;">${{c.layers}}</td><td><code>${{c.join_key}}</code></td></tr>
   `).join('');
+
+  renderPediatricAndDrugs();
+}}
+
+function renderPediatricAndDrugs() {{
+  const pedTb = document.querySelector('#ped-cohort-table tbody');
+  if (pedTb) {{
+    pedTb.innerHTML = (ATLAS.ped_cohorts || []).map(c => `<tr>
+      <td><code>${{c.studyId}}</code></td>
+      <td><strong>${{c.cohortName}}</strong></td>
+      <td><strong>${{Number(c.n_sequenced).toLocaleString()}}</strong></td>
+      <td>${{c.n_cna_profiled && Number(c.n_cna_profiled) > 0 ? Number(c.n_cna_profiled).toLocaleString() : '—'}}</td>
+      <td><strong>${{Number(c.core10_mut_pct).toFixed(2)}}%</strong> (${{c.core10_mut_n}})</td>
+      <td>${{Number(c.microprocessor_DROSHA_DGCR8_mut_n) > 0 ? '<strong>' + c.microprocessor_DROSHA_DGCR8_mut_n + '</strong>' : '0'}}</td>
+      <td>${{c.dicer1_mut_n}}</td>
+      <td><strong>${{c.core10_3d_pocket_mut_n}}</strong></td>
+      <td>${{c.tp53_mut_n}}</td>
+      <td>${{c.lin28b_6q_gain_pct !== '' ? c.lin28b_6q_gain_pct + '% (' + c.lin28b_6q_gain_n + ')' : '—'}}</td>
+    </tr>`).join('');
+  }}
+
+  const pvTb = document.querySelector('#ped-var-table tbody');
+  if (pvTb) {{
+    pvTb.innerHTML = (ATLAS.ped_vars || []).map(v => {{
+      const mPos = String(v.proteinChange || '').match(/^[A-Z](\\d+)[A-Z*]$/);
+      const jumpTok = /^[A-Z]\\d+[A-Z]$/.test(v.proteinChange) ? v.proteinChange : (mPos ? mPos[1] : '');
+      const cls = /PVS1/.test(v.clingenAcmg) ? 'acmg-pvs1' : (/PP3_Strong/.test(v.clingenAcmg) ? 'acmg-strong' : (/Mod|PM1/.test(v.clingenAcmg) ? 'acmg-mod' : (/BP4_Strong/.test(v.clingenAcmg) ? 'acmg-bstrong' : (/BP4/.test(v.clingenAcmg) ? 'acmg-bmod' : 'acmg-ind'))));
+      return `<tr>
+        <td>${{jumpTok ? `<button class="btn-subtle" style="height:23px;padding:0 8px;font-size:11px;" onclick="openVariantIn3D('${{v.geneSymbol}}','${{jumpTok}}')">View</button>` : '—'}}</td>
+        <td><strong>${{v.geneSymbol}}</strong></td>
+        <td><code>${{v.proteinChange}}</code></td>
+        <td><strong>${{v.pediatricCount_N3511}}</strong></td>
+        <td><span class="acmg-pill ${{cls}}">${{v.clingenAcmg}}</span></td>
+        <td>${{mechPill(v.mechanismClass)}}</td>
+        <td><code>${{v.pdbComplexId || '—'}}</code></td>
+        <td>${{v.distRNA_A !== '' ? v.distRNA_A : '—'}}</td>
+        <td>${{v.distMetal_A !== '' ? v.distMetal_A : '—'}}</td>
+        <td>${{v.alphamissenseScore !== '' ? Number(v.alphamissenseScore).toFixed(3) : '—'}}</td>
+        <td>${{v.esm_if1_3d_dlogp !== '' ? Number(v.esm_if1_3d_dlogp).toFixed(2) : '—'}}</td>
+        <td>${{v.topHistologies}}</td>
+      </tr>`;
+    }}).join('');
+  }}
+  renderPharmacogenomicBars();
+}}
+
+function renderPharmacogenomicBars() {{
+  const flt = (document.getElementById('pgx-filter') || {{}}).value || 'ALL';
+  const allRows = ATLAS.pgx_bench || [];
+  const rows = allRows.filter(r => {{
+    if (flt === 'ALL') return r.benchmark_id !== 'PGX_CTRL_TP53_Mut_vs_WT';
+    if (flt === 'CTRL') return true;
+    return r.biomarker_stratum.includes(flt);
+  }});
+  const barBox = document.getElementById('pgx-bars-wrap');
+  if (barBox) {{
+    const sensRows = rows.filter(r => Number(r.fold_ic50_ratio) < 1.0).slice(0, 10);
+    barBox.innerHTML = sensRows.map((r, i) => {{
+      const foldSens = 1.0 / Math.max(0.08, Number(r.fold_ic50_ratio));
+      const pct = Math.min(100, Math.max(16, (Math.log2(foldSens) / Math.log2(9.5)) * 100));
+      const alpha = (0.28 - (i / 14) * 0.14).toFixed(2);
+      return `<div class="enrichr-row">
+        <div class="enrichr-fill" style="width:${{pct.toFixed(1)}}%;background:linear-gradient(90deg, rgba(0,112,155,${{alpha}}) 0%, rgba(19,115,51,0.10) 100%);"></div>
+        <span class="enrichr-lbl"><strong>${{r.compound}}</strong> &middot; <span style="color:var(--ink-2);">${{r.molecular_target}}</span> <span class="meta-note">[${{r.biomarker_stratum.split(' ')[0]}}]</span></span>
+        <span class="enrichr-val" style="font-family:var(--mono);font-size:11.5px;"><strong>${{foldSens.toFixed(1)}}&times;</strong> lower IC50 &middot; adj p = <strong>${{r.lineage_adj_p_value}}</strong></span>
+      </div>`;
+    }}).join('');
+  }}
+  const tb = document.querySelector('#pgx-table tbody');
+  if (tb) {{
+    tb.innerHTML = rows.map(r => `<tr>
+      <td><strong>${{r.biomarker_stratum}}</strong></td>
+      <td><code>${{r.compound}}</code></td>
+      <td>${{r.molecular_target}}</td>
+      <td>${{r.n_altered}} (<strong>${{Number(r.median_ic50_uM_altered).toFixed(2)}}</strong>)</td>
+      <td>${{r.n_control}} (${{Number(r.median_ic50_uM_control).toFixed(2)}})</td>
+      <td><strong>${{Number(r.fold_ic50_ratio).toFixed(2)}}&times;</strong></td>
+      <td>${{(Number(r.delta_auc)>=0?'+':'') + Number(r.delta_auc).toFixed(3)}}</td>
+      <td>${{r.p_value_two_sided}}</td>
+      <td><strong>${{r.lineage_adj_p_value}}</strong></td>
+    </tr>`).join('');
+  }}
 }}
 
 /* Interactive Small-RNA DICER1 5p:3p Strand-Collapse SVG Strip Plot */

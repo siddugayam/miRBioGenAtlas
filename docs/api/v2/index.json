@@ -13,18 +13,22 @@
     "doi": "10.5281/zenodo.24455067",
     "tcga_n": 10195,
     "msk_n": 10945,
-    "combined_tumours_n": 21140,
+    "pediatric_n": 3511,
+    "combined_tumours_n": 24651,
     "mirna_n": 9578,
     "dual_mrna_mirna_n": 9353,
     "sat_mut_n": 213940,
     "clinvar_n": 16569,
     "cptac_n": 1002,
-    "depmap_n": 1208
+    "depmap_n": 1208,
+    "gdsc_drugs_n": 266,
+    "gdsc_curves_n": 224202
   },
   "endpoints": {
     "manifest": "api/v2/index.json",
     "panel": "api/v2/panel.json",
     "pancancer": "api/v2/pancancer.json",
+    "pediatric_and_drugs": "api/v2/pediatric_and_drugs.json",
     "gene_sets_gmt": "api/v2/miRBioGenAtlas_gene_sets.gmt",
     "gene_template": "api/v2/genes/{GENE}.json",
     "genes": [

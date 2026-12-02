@@ -1,0 +1,7 @@
+studyId,cohortName,n_sequenced,n_cna_profiled,core10_mut_n,core10_mut_pct,microprocessor_DROSHA_DGCR8_mut_n,dicer1_mut_n,core10_3d_pocket_mut_n,tp53_mut_n,lin28b_6q_gain_n,lin28b_6q_gain_pct,ago2_8q_focal_amp_n
+nbl_target_2018_pub,"Pediatric Neuroblastoma (TARGET, 2018)",1089,59,2,0.18,0,1,1,0,3,5.08,0
+os_target_gdc,"Osteosarcoma (TARGET GDC, 2025)",143,81,3,2.1,0,0,0,32,34,41.98,11
+pancan_mappyacts_2022,"Pediatric European MAPPYACTS Trial (Gustave Roussy, Cancer Discov 2022)",674,267,3,0.45,0,3,1,112,0,0.0,0
+pediatric_dkfz_2017,"Pediatric Pan-Cancer (DKFZ, Nature 2017)",876,0,19,2.17,15,2,13,90,,,
+rt_target_2018_pub,"Pediatric Rhabdoid Tumor (TARGET, 2018)",72,0,0,0.0,0,0,0,0,,,
+wt_target_2018_pub,"Pediatric Wilms' Tumor (TARGET, 2018)",657,129,12,1.83,9,1,9,15,35,27.13,0

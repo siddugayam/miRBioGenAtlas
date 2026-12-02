@@ -236,6 +236,11 @@
       "path": "data/raw_snapshot/studies/uvm_tcga_pan_can_atlas_2018.json.gz",
       "size_bytes": 77250,
       "sha256": "e45f6c638094ca34fecdab3fb8330a3c2ba4af0b2455d26469d8d51bdd361f5f"
+    },
+    {
+      "path": "data/raw_snapshot/external/pediatric_target_and_ccle_266drugs.json.gz",
+      "sha256": "110680937a950ce44a9b0031e97cfb0619111b09947adaa27269eaf525c7f3ef",
+      "size_bytes": 2295761
     }
   ],
   "external_layers_version": "2.0.1"

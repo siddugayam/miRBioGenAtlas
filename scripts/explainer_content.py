@@ -608,6 +608,19 @@ TERM_GLOSSARY = {
         "thresholds": "AM ≥ 0.86 → PP3_Strong (+4, LR+ = 21.8) · 0.80–0.86 → PP3_Mod (+2, LR+ = 4.8) · 0.15–0.34 → BP4_Mod (−2, LR+ = 0.12) · < 0.15 → BP4_Strong (−4, LR+ = 0.015) · ≤ 6.0 Å PDB → +PM1",
         "anchor": "F17",
     },
+    "gdsc_ic50_resid": {
+        "title": "Lineage-Adjusted Pharmacogenomic IC50 & ΔAUC",
+        "cat": "Pharmacogenomics",
+        "meaning": "Half-maximal inhibitory concentration (IC50, µM), dose-response Area Under Curve shift (ΔAUC < 0 = greater sensitivity), and within-cancer-type median-centered log10(IC50) residual removing tissue-of-origin confounding across 266 GDSC/CCLE oncology compounds.",
+        "latex": r"r_{c,d} = \log_{10}(\text{IC}_{50,c,d}) - \operatorname{med}_{c'\in\mathcal{L}(c)}\!\bigl[\log_{10}(\text{IC}_{50,c',d})\bigr]",
+        "vars": [
+            [r"r_{c,d}, \; c, \; d", "Lineage-centered log10(IC50) residual for cell line c treated with compound d (< 0 indicates within-lineage drug hypersensitivity)"],
+            [r"\text{IC}_{50,c,d}", "Fitted micromolar half-maximal inhibitory concentration (µM) across 224,202 GDSC/CCLE dose-response curves"],
+            [r"\mathcal{L}(c), \; \operatorname{med}", "Set of profiled cancer cell lines sharing primary histological cancer type ℒ(c) (≥ 5 lines) and median operator"],
+        ],
+        "thresholds": "Fold IC50 < 1.0, ΔAUC < 0, and r_{c,d} < 0 indicate selective small-molecule vulnerability · Nutlin-3a–TP53 control p = 4.4 × 10⁻³⁰",
+        "anchor": "F18",
+    },
 }
 
 
@@ -940,6 +953,25 @@ FORMULA_CARDS = [
             {"cite": "Pejaver et al., AJHG (2022) [ClinGen SVI]", "url": "https://doi.org/10.1016/j.ajhg.2022.10.013"},
         ],
     },
+    {
+        "id": "F18",
+        "cat": "Biostatistics",
+        "title": "Lineage-Deconfounded Pharmacogenomic Log10(IC50) Residual & Dose-Response Shift",
+        "latex": r"r_{c,d} = \log_{10}(\text{IC}_{50,c,d}) - \operatorname{med}_{c'\in\mathcal{L}(c)}\!\bigl[\log_{10}(\text{IC}_{50,c',d})\bigr], \qquad \Delta\text{AUC}_d = \operatorname{med}_{c\in\mathcal{A}}(\text{AUC}_{c,d}) - \operatorname{med}_{c\in\mathcal{B}}(\text{AUC}_{c,d})",
+        "vars": [
+            [r"r_{c,d}, \; c, \; d", "Tissue-of-origin-adjusted log10(IC50) residual for cell line c and compound d across 266 screened oncology agents"],
+            [r"\text{IC}_{50,c,d}, \; \text{AUC}_{c,d}", "Fitted micromolar half-maximal inhibitory concentration (µM) and normalized viability Area Under Curve in [0, 1]"],
+            [r"\mathcal{L}(c)", "Histological cancer-type stratum of cell line c (requiring ≥ 5 profiled lines per cancer type)"],
+            [r"\mathcal{A}, \; \mathcal{B}, \; \Delta\text{AUC}_d", "Biomarker-altered cell-line set 𝒜, control set ℬ, and median viability curve shift (< 0 = selective sensitivity)"],
+        ],
+        "summary": "Removes tissue-of-origin drug sensitivity differences across 224,202 GDSC/CCLE curves before testing LIN28A/B, 1p34.3, and Core-10 strata.",
+        "citation": "Barretina et al., Nature 483, 603–607 (2012) [CCLE]; Iorio et al., Cell 166, 740–754 (2016) [GDSC]",
+        "doi_url": "https://doi.org/10.1016/j.cell.2016.06.017",
+        "refs": [
+            {"cite": "Barretina et al., Nature (2012) [CCLE]", "url": "https://doi.org/10.1038/nature11003"},
+            {"cite": "Iorio et al., Cell (2016) [GDSC]", "url": "https://doi.org/10.1016/j.cell.2016.06.017"},
+        ],
+    },
 ]
 
 
@@ -1015,7 +1047,8 @@ SOURCE_CONSORTIA = [
     {"consortium": "gnomAD v4.1", "scale": ">800,000 individuals", "layers": "Human germline pLI, LOEUF, o/e missense, and Missense Z constraint", "join_key": "ensemblGeneId"},
     {"consortium": "GTEx v10 & Human Protein Atlas", "scale": "54 adult tissues", "layers": "Healthy median TPM baselines, specificity index τ, subcellular localisation", "join_key": "ensemblGeneId × tissue"},
     {"consortium": "CPTAC Pan-Cancer Proteogenomics", "scale": "N = 1,002 (8 cohorts)", "layers": "Mass-spectrometry protein abundance, CNA→Protein ρ, complex buffering Δρ", "join_key": "geneSymbol"},
-    {"consortium": "Broad DepMap, Open Targets & Thorsson", "scale": "1,208 lines · 9,899 HRD", "layers": "CRISPR Chronos essentiality, tractability, curated OS/PFI, HRD & immune scores", "join_key": "geneSymbol / sampleId"},
+    {"consortium": "Broad DepMap, GDSC/CCLE, Open Targets & Thorsson", "scale": "1,208 lines · 266 drugs · 9,899 HRD", "layers": "CRISPR Chronos, 224,202 IC50/AUC curves, tractability, curated OS/PFI, HRD & immune", "join_key": "geneSymbol / sampleId"},
+    {"consortium": "NCI TARGET, DKFZ & MAPPYACTS Pediatric Cohorts", "scale": "6 cohorts · N = 3,511", "layers": "Childhood Wilms, neuroblastoma, osteosarcoma, rhabdoid & pan-pediatric mutations/CNAs", "join_key": "sampleId × HGVSp"},
 ]
 
 
@@ -1061,4 +1094,7 @@ DATASET_DESCRIPTIONS = {
     "tcga_pancan_miRNA_biogenesis_high_conf_alter_freq_matrix.csv": ("geneSymbol × study", "15 × 33 matrix of strict high-confidence alteration frequencies."),
     "tcga_pancan_miRNA_biogenesis_focal_cna_freq_matrix.csv": ("geneSymbol × study", "15 × 33 matrix of focal GISTIC2 ±2 CNA frequencies."),
     "tcga_pancan_miRNA_biogenesis_mut_freq_matrix.csv": ("geneSymbol × study", "15 × 33 matrix of somatic coding mutation frequencies."),
+    "pediatric_oncogenomic_6cohorts_summary.csv": ("studyId", "6 childhood cancer cohorts (N = 3,511): Microprocessor DROSHA/DGCR8, DICER1 & 6q16 LIN28B CNA rates."),
+    "pediatric_microprocessor_and_dicer1_3d_variants.csv": ("geneSymbol × HGVSp", "34 unique pediatric coding variants annotated with Cryo-EM PDB distances, ESM-IF1 & ClinGen ACMG."),
+    "validation_gdsc_ccle_pharmacogenomic_benchmarks.csv": ("benchmark_id", "18 lineage-deconfounded small-molecule IC50/AUC benchmarks across 266 GDSC/CCLE oncology compounds."),
 }

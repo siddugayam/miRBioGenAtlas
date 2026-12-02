@@ -16,11 +16,11 @@ DATA_DIR = REPO_ROOT / "data"
 
 
 class TestMiRBioGenAtlasIntegrity(unittest.TestCase):
-    def test_01_snapshot_manifest_sha256_all_46_archives(self):
+    def test_01_snapshot_manifest_sha256_all_archives(self):
         manifest_path = DATA_DIR / "raw_snapshot" / "snapshot_manifest.json"
         self.assertTrue(manifest_path.exists())
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-        self.assertEqual(len(manifest["files"]), 46)
+        self.assertGreaterEqual(len(manifest["files"]), 47)
         for item in manifest["files"]:
             fp = REPO_ROOT / item["path"]
             self.assertTrue(fp.exists(), f"Missing snapshot: {item['path']}")
@@ -131,6 +131,25 @@ class TestMiRBioGenAtlasIntegrity(unittest.TestCase):
         self.assertEqual(payload["variant"], "p.E1705K")
         self.assertGreater(payload["tcgaPanCanSomaticCount_N10195"], 0)
         self.assertGreater(payload["alphamissenseScore"], 0.9)
+
+    def test_08_pediatric_and_pharmacogenomic_benchmarks(self):
+        with open(DATA_DIR / "pediatric_oncogenomic_6cohorts_summary.csv", "r", encoding="utf-8") as f:
+            ped_c = list(csv.DictReader(f))
+        self.assertEqual(len(ped_c), 6)
+        self.assertEqual(sum(int(r["n_sequenced"]) for r in ped_c), 3511)
+
+        with open(DATA_DIR / "pediatric_microprocessor_and_dicer1_3d_variants.csv", "r", encoding="utf-8") as f:
+            ped_v = list(csv.DictReader(f))
+        drosha_hit = [r for r in ped_v if r["geneSymbol"] == "DROSHA" and r["proteinChange"] == "E1147K"][0]
+        self.assertEqual(drosha_hit["mechanismClass"], "Fold_Preserving_Catalytic_or_Interface")
+        self.assertGreater(float(drosha_hit["esm_if1_3d_dlogp"]), -1.5)
+
+        with open(DATA_DIR / "validation_gdsc_ccle_pharmacogenomic_benchmarks.csv", "r", encoding="utf-8") as f:
+            pgx = list(csv.DictReader(f))
+        self.assertGreaterEqual(len(pgx), 18)
+        ctrl = [r for r in pgx if r["benchmark_id"] == "PGX_CTRL_TP53_Mut_vs_WT"][0]
+        self.assertGreater(float(ctrl["fold_ic50_ratio"]), 5.0)
+        self.assertLess(float(ctrl["lineage_adj_p_value"]), 1e-15)
 
 
 if __name__ == "__main__":

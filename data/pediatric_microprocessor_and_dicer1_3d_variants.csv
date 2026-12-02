@@ -1,0 +1,35 @@
+geneSymbol,proteinChange,pediatricCount_N3511,clingenAcmg,mechanismClass,pdbComplexId,distRNA_A,distMetal_A,alphamissenseScore,esm2_3b_llr,esm_if1_3d_dlogp,cohorts,topHistologies
+DGCR8,E518K,7,PP3_Strong+PM1,Fold_Preserving_Catalytic_or_Interface,6V5B,4.35,42.95,0.9999,-9.67,-1.18,pediatric_dkfz_2017(4); wt_target_2018_pub(3),Wilms' tumors(4); Wilms' Tumor(3)
+DROSHA,E1147K,6,PP3_Strong+PM1,Fold_Preserving_Catalytic_or_Interface,6V5B,2.91,2.44,0.9999,-9.49,-1.31,pediatric_dkfz_2017(3); wt_target_2018_pub(3),Wilms' tumors(3); Wilms' Tumor(3)
+DICER1,D1709N,2,PP3_Strong+PM1,Fold_Preserving_Catalytic_or_Interface,7XW2,2.91,4.6,0.9975,-9.58,0.22,pancan_mappyacts_2022(1); wt_target_2018_pub(1),Pleuropulmonary Blastoma(1); Wilms' Tumor(1)
+DICER1,G1809R,2,PP3_Strong,Fold_Preserving_Catalytic_or_Interface,7XW2,7.42,6.19,0.9999,-11.67,1.29,pancan_mappyacts_2022(2),Medulloblastoma(1); Pleuropulmonary Blastoma(1)
+DROSHA,A1046V,2,PP3_Strong,Fold_Preserving_Catalytic_or_Interface,6V5B,12.26,7.73,0.9991,-8.85,-0.52,pediatric_dkfz_2017(2),"High-Grade Glioma, NOS(2)"
+AGO1,H322Y,1,BP4_Strong,Tolerated_Neutral,4KRF,13.94,,0.1457,-1.84,-4.56,wt_target_2018_pub(1),Wilms' Tumor(1)
+AGO1,P482S,1,Indeterminate,Tolerated_Neutral,4KRF,16.62,,0.4755,-0.98,-10.27,os_target_gdc(1),Osteosarcoma(1)
+AGO2,P484S,1,BP4_Mod,Tolerated_Neutral,4W5N,16.67,36.37,0.3388,-0.95,-9.45,os_target_gdc(1),Osteosarcoma(1)
+AGO2,R812Q,1,PP3_Strong+PM1,Fold_Preserving_Catalytic_or_Interface,4W5N,2.99,12.66,0.9967,-7.4,-0.28,pediatric_dkfz_2017(1),"High-Grade Glioma, NOS(1)"
+AGO4,X254_splice,1,LoF_Mod,Truncating_LoF,,,,,,,pediatric_dkfz_2017(1),Rhabdomyosarcoma(1)
+DGCR8,K82*,1,PVS1_LoF,Truncating_LoF,,,,,,,pediatric_dkfz_2017(1),Wilms' tumors(1)
+DGCR8,R527H,1,PM1_Pocket,Fold_Preserving_Catalytic_or_Interface,6V5B,2.75,39.89,0.7879,-9.6,-0.89,pediatric_dkfz_2017(1),B-Lymphoblastic Leukemia/Lymphoma(1)
+DICER1,K975Q,1,PP3_Strong+PM1,Fold_Preserving_Catalytic_or_Interface,7XW2,3.32,57.94,0.9952,-12.89,-0.3,pediatric_dkfz_2017(1),"High-Grade Glioma, NOS(1)"
+DICER1,R1003G,1,PP3_Strong+PM1,Fold_Preserving_Catalytic_or_Interface,7XW2,3.27,29.94,0.9995,-13.07,-0.28,nbl_target_2018_pub(1),Neuroblastoma(1)
+DICER1,R1154Kfs*10,1,PVS1_LoF,Truncating_LoF,,,,,,,pediatric_dkfz_2017(1),Ewing's sarcoma(1)
+DICER1,Y1874*,1,PVS1_LoF,Truncating_LoF,,,,,,,wt_target_2018_pub(1),Wilms' Tumor(1)
+DROSHA,D1151A,1,PP3_Strong+PM1,Fold_Preserving_Catalytic_or_Interface,9ASM,3.61,2.34,1.0,-10.38,-0.2,wt_target_2018_pub(1),Wilms' Tumor(1)
+DROSHA,D1151G,1,PP3_Strong+PM1,Fold_Preserving_Catalytic_or_Interface,9ASM,3.61,2.34,1.0,-10.83,0.49,wt_target_2018_pub(1),Wilms' Tumor(1)
+DROSHA,D973H,1,PP3_Strong+PM1,Fold_Preserving_Catalytic_or_Interface,6V5B,5.61,5.43,0.9999,-12.62,0.45,pediatric_dkfz_2017(1),Wilms' tumors(1)
+DROSHA,E1222K,1,PP3_Strong+PM1,Fold_Preserving_Catalytic_or_Interface,9ASM,4.09,2.75,0.9996,-11.12,-1.12,pediatric_dkfz_2017(1),Wilms' tumors(1)
+DROSHA,P397A,1,BP4_Strong,Tolerated_Neutral,,,,0.0526,0.28,-1.18,pediatric_dkfz_2017(1),"High-Grade Glioma, NOS(1)"
+DROSHA,Q46*,1,PVS1_LoF,Truncating_LoF,,,,,,,wt_target_2018_pub(1),Wilms' Tumor(1)
+DROSHA,R414*,1,PVS1_LoF,Truncating_LoF,,,,,,,wt_target_2018_pub(1),Wilms' Tumor(1)
+DROSHA,R778C,1,PP3_Strong+PM1,Fold_Preserving_Catalytic_or_Interface,6V5B,5.92,25.34,0.9971,-2.79,-0.93,pediatric_dkfz_2017(1),"High-Grade Glioma, NOS(1)"
+LIN28A,F47L,1,PP3_Strong+PM1,Thermodynamic_Fold_Destabilizing,5UDZ,3.34,16.88,1.0,-10.89,-13.9,os_target_gdc(1),Osteosarcoma(1)
+LIN28A,P182H,1,BP4_Strong,Tolerated_Neutral,,,,0.132,-6.93,-4.48,nbl_target_2018_pub(1),Neuroblastoma(1)
+TARBP2,D49G,1,PP3_Strong,Thermodynamic_Fold_Destabilizing,5N8L,8.03,,0.9742,-14.39,-8.25,pediatric_dkfz_2017(1),"High-Grade Glioma, NOS(1)"
+XPO5,A441T,1,BP4_Mod,Tolerated_Neutral,3A6P,2.6,41.31,0.1947,-5.95,-2.11,pediatric_dkfz_2017(1),Medulloblastoma(1)
+XPO5,I394L,1,BP4_Strong,Tolerated_Neutral,3A6P,16.51,54.86,0.1229,-2.82,-9.01,nbl_target_2018_pub(1),Neuroblastoma(1)
+XPO5,R440*,1,PVS1_LoF,Truncating_LoF,,,,,,,wt_target_2018_pub(1),Wilms' Tumor(1)
+XPO5,S727N,1,Indeterminate,Fold_Preserving_Catalytic_or_Interface,3A6P,10.31,63.54,0.6585,-2.75,0.27,os_target_gdc(1),Osteosarcoma(1)
+TP53,R248Q,17,PP3_Strong+PM1,Fold_Preserving_Catalytic_or_Interface,1TUP,5.28,9.82,0.9963,-9.92,-0.91,pancan_mappyacts_2022(9); pediatric_dkfz_2017(8),"High-Grade Glioma, NOS(4); Glioblastoma(2)"
+TP53,R175H,13,PP3_Strong+PM1,Thermodynamic_Fold_Destabilizing,1TUP,17.27,5.1,0.9857,-5.83,-8.68,pancan_mappyacts_2022(5); pediatric_dkfz_2017(4); wt_target_2018_pub(3),"High-Grade Glioma, NOS(3); Wilms' Tumor(3)"
+TP53,R248W,5,PP3_Strong+PM1,Thermodynamic_Fold_Destabilizing,1TUP,5.28,9.82,0.9968,-9.85,-1.56,pediatric_dkfz_2017(2); wt_target_2018_pub(2); pancan_mappyacts_2022(1),"High-Grade Glioma, NOS(2); Wilms' Tumor(2)"

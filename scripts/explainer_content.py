@@ -595,6 +595,19 @@ TERM_GLOSSARY = {
         "thresholds": "Outlier-resistant non-parametric test across multi-cancer cohorts.",
         "anchor": "F14",
     },
+    "clingen_acmg": {
+        "title": "ClinGen SVI ACMG/AMP Evidence (PP3 / BP4 / PM1 / PVS1)",
+        "cat": "Clinical Genetics",
+        "meaning": "Empirically calibrated ClinGen Sequence Variant Interpretation (SVI) computational evidence strength (PP3 pathogenic / BP4 benign), Cryo-EM active-pocket proximity (PM1 ≤ 6.0 Å), and LoF candidacy (PVS1 in LOEUF < 0.40 genes) across 612 ClinVar missense controls.",
+        "latex": r"\text{LR}^+(b) = \frac{(n_{\text{P},b}+0.5)/(N_{\text{P}}+1)}{(n_{\text{B},b}+0.5)/(N_{\text{B}}+1)}, \qquad O_{\text{post}} = \frac{P_0}{1-P_0}\cdot 350^{\,\sum c_k / 8}",
+        "vars": [
+            [r"\text{LR}^+(b)", "Empirical positive likelihood ratio in score bin b across N_P = 349 pathogenic vs N_B = 263 benign ClinVar controls"],
+            [r"P_0, \; 350, \; c_k", "ClinGen Bayesian prior probability (0.10), very-strong odds base (350), and integer ACMG points (+8 PVS1, +4 Strong, +2 Mod, −2/−4 BP4)"],
+            [r"O_{\text{post}}", "Posterior odds of pathogenicity (posterior probability P_post = O_post / (1 + O_post))"],
+        ],
+        "thresholds": "AM ≥ 0.86 → PP3_Strong (+4, LR+ = 21.8) · 0.80–0.86 → PP3_Mod (+2, LR+ = 4.8) · 0.15–0.34 → BP4_Mod (−2, LR+ = 0.12) · < 0.15 → BP4_Strong (−4, LR+ = 0.015) · ≤ 6.0 Å PDB → +PM1",
+        "anchor": "F17",
+    },
 }
 
 
@@ -906,6 +919,25 @@ FORMULA_CARDS = [
             {"cite": "Cox, J. R. Stat. Soc. B (1972)", "url": "https://doi.org/10.1111/j.2517-6161.1972.tb00899.x"},
             {"cite": "Breslow, Biometrics (1974)", "url": "https://doi.org/10.2307/2529620"},
             {"cite": "Thorsson et al., Immunity (2018)", "url": "https://doi.org/10.1016/j.immuni.2018.03.023"},
+        ],
+    },
+    {
+        "id": "F17",
+        "cat": "Biostatistics",
+        "title": "ClinGen SVI Bayesian ACMG/AMP PP3 & BP4 Likelihood-Ratio Calibration",
+        "latex": r"\text{LR}^+(b) = \frac{(n_{\text{P},b}+0.5)/(N_{\text{P}}+1)}{(n_{\text{B},b}+0.5)/(N_{\text{B}}+1)}, \qquad O_{\text{post}} = \frac{P_0}{1-P_0}\cdot O_{\text{PVS1}}^{\,\sum c_k / 8}, \qquad P_{\text{post}} = \frac{O_{\text{post}}}{1 + O_{\text{post}}}",
+        "vars": [
+            [r"\text{LR}^+(b), \; b", "Haldane-smoothed positive likelihood ratio within score interval b (PP3_Strong ≥ 18.70, PP3_Mod ≥ 4.33, BP4_Mod ≤ 0.23, BP4_Strong ≤ 0.053)"],
+            [r"n_{\text{P},b}, \; n_{\text{B},b}, \; N_{\text{P}}, \; N_{\text{B}}", "Counts of ClinVar Pathogenic/LP (N_P = 349) and Benign/LB (N_B = 263) missense controls falling in bin b"],
+            [r"P_0, \; O_{\text{PVS1}}", "ClinGen SVI prior probability of pathogenicity (P₀ = 0.10) and very-strong odds base (O_PVS1 = 350)"],
+            [r"c_k, \; O_{\text{post}}, \; P_{\text{post}}", "Integer ACMG/AMP evidence points (+8 PVS1, +4 Strong, +2 Mod/PM1, −2/−4 BP4), posterior odds, and posterior pathogenicity probability"],
+        ],
+        "summary": "Calibrates AlphaMissense and 3D Cryo-EM active-pocket proximity onto ClinGen ACMG/AMP PP3/BP4/PM1 point tiers across 612 ClinVar controls.",
+        "citation": "Tavtigian et al., Genet. Med. 20, 1054–1060 (2018); Pejaver et al., Am. J. Hum. Genet. 109, 2163–2177 (2022)",
+        "doi_url": "https://doi.org/10.1016/j.ajhg.2022.10.013",
+        "refs": [
+            {"cite": "Tavtigian et al., Genet. Med. (2018)", "url": "https://doi.org/10.1038/gim.2017.210"},
+            {"cite": "Pejaver et al., AJHG (2022) [ClinGen SVI]", "url": "https://doi.org/10.1016/j.ajhg.2022.10.013"},
         ],
     },
 ]

@@ -25,6 +25,7 @@
     "manifest": "api/v2/index.json",
     "panel": "api/v2/panel.json",
     "pancancer": "api/v2/pancancer.json",
+    "gene_sets_gmt": "api/v2/miRBioGenAtlas_gene_sets.gmt",
     "gene_template": "api/v2/genes/{GENE}.json",
     "genes": [
       "DROSHA",

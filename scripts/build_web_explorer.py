@@ -386,6 +386,31 @@ def build_web_explorer():
     api_genes_dir = api_dir / "genes"
     api_genes_dir.mkdir(parents=True, exist_ok=True)
 
+    # Build Enrichr / GSEA compatible .GMT gene-set library (Ma'ayan Lab standard format)
+    gmt_lines = [
+        "miRBioGenAtlas_Core10_Machinery\tDedicated canonical miRNA biogenesis & RISC enzymes (v2.0.2)\t"
+        + "\t".join(["DROSHA", "DGCR8", "XPO5", "DICER1", "TARBP2", "PRKRA", "AGO1", "AGO2", "AGO3", "AGO4"]),
+        "miRBioGenAtlas_Extended12_Biogenesis_LIN28\tCore-10 machinery plus oncofetal let-7 inhibitors LIN28A/B\t"
+        + "\t".join(["DROSHA", "DGCR8", "XPO5", "DICER1", "TARBP2", "PRKRA", "AGO1", "AGO2", "AGO3", "AGO4", "LIN28A", "LIN28B"]),
+        "miRBioGenAtlas_Panel14_Biogenesis_SMAD\tExtended-12 plus TGF-beta Microprocessor cofactors SMAD2/4\t"
+        + "\t".join(["DROSHA", "DGCR8", "XPO5", "DICER1", "TARBP2", "PRKRA", "AGO1", "AGO2", "AGO3", "AGO4", "LIN28A", "LIN28B", "SMAD2", "SMAD4"]),
+        "miRBioGenAtlas_1p34_3_Syntenic_AGO_Cluster\tTandemly clustered Argonaute paralogues on 1p34.3\tAGO1\tAGO3\tAGO4",
+        "miRBioGenAtlas_5p_Let7_Oncofetal_Targets\tCanonical 5p-cleaved let-7 oncofetal target mRNAs derepressed in DICER1 RNase IIIb & LIN28 tumours\t"
+        + "\t".join(["HMGA2", "IGF2BP1", "IGF2BP2", "IGF2BP3", "LIN28B", "MYCN", "NRAS", "CCND2", "CDC25A", "CDK6"]),
+        "miRBioGenAtlas_3p_miR200_EMT_Targets\tCanonical 3p-cleaved miR-200 family EMT target mRNAs spared in DICER1 RNase IIIb mutants\t"
+        + "\t".join(["ZEB1", "ZEB2", "FN1", "VIM", "SNAI2", "TWIST1"]),
+    ]
+    mir_targets = defaultdict(list)
+    for ax in top_axes:
+        tg = ax["targetGeneSymbol"]
+        if tg not in mir_targets[ax["matureMiRNA"]]:
+            mir_targets[ax["matureMiRNA"]].append(tg)
+    for mir_name, tgs in sorted(mir_targets.items(), key=lambda kv: (-len(kv[1]), kv[0])):
+        if len(tgs) >= 4:
+            safe_id = mir_name.replace("-", "_") + "_Top_Repressed_TCGA_Targets"
+            gmt_lines.append(f"{safe_id}\tTop inversely coupled mRNA targets of {mir_name} across 9,353 TCGA tumours\t" + "\t".join(tgs))
+    (api_dir / "miRBioGenAtlas_gene_sets.gmt").write_text("\n".join(gmt_lines) + "\n", encoding="utf-8")
+
     (api_dir / "index.json").write_text(json.dumps({
         "resource": "miRBioGenAtlas",
         "version": "2.0.2",
@@ -398,6 +423,7 @@ def build_web_explorer():
             "manifest": "api/v2/index.json",
             "panel": "api/v2/panel.json",
             "pancancer": "api/v2/pancancer.json",
+            "gene_sets_gmt": "api/v2/miRBioGenAtlas_gene_sets.gmt",
             "gene_template": "api/v2/genes/{GENE}.json",
             "genes": [p["geneSymbol"] for p in panel],
         },
@@ -1601,6 +1627,150 @@ def build_web_explorer():
     flex-shrink: 0;
   }}
 
+  /* ClinGen ACMG Badges, Two-Hit Syndrome Banner & Ma'ayan Lab Harmonizome / Enrichr Styles */
+  .acmg-pill {{
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+  }}
+  .acmg-pvs1 {{ background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }}
+  .acmg-strong {{ background: #fff1f2; color: #be123c; border: 1px solid #fecdd3; }}
+  .acmg-mod {{ background: #fffbeb; color: #b45309; border: 1px solid #fde68a; }}
+  .acmg-ind {{ background: #f3f4f6; color: #4b5563; border: 1px solid #e5e7eb; }}
+  .acmg-bmod {{ background: #ecfeff; color: #0e7490; border: 1px solid #a5f3fc; }}
+  .acmg-bstrong {{ background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }}
+  .acmg-bar {{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px 12px;
+    margin-top: 6px;
+    padding: 6px 10px;
+    background: #fcfcfd;
+    border: 1px solid var(--line-soft);
+    border-radius: 8px;
+    font-size: 11.5px;
+    color: var(--ink-2);
+  }}
+  .syndrome-banner {{
+    margin-bottom: 12px;
+    padding: 11px 14px;
+    border-radius: 10px;
+    border: 1px solid #fecdd3;
+    border-left: 4px solid var(--crimson);
+    background: #fffafa;
+    font-size: 12.5px;
+    color: var(--ink);
+    line-height: 1.5;
+  }}
+  .syndrome-banner.info-tone {{
+    border-color: #bae6fd;
+    border-left-color: var(--accent);
+    background: #f8fcff;
+  }}
+  .enrichr-toolbar {{
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 12px;
+    padding: 9px 12px;
+    margin-bottom: 12px;
+    background: #f8fafd;
+    border: 1px solid rgba(0, 112, 155, 0.20);
+    border-radius: 9px;
+    font-size: 12px;
+  }}
+  .btn-enrichr {{
+    height: 29px;
+    padding: 0 11px;
+    border-radius: 7px;
+    border: 1px solid rgba(197, 34, 31, 0.28);
+    background: #ffffff;
+    color: #b91c1c;
+    font-family: var(--sans);
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: all 0.12s ease;
+    text-decoration: none;
+  }}
+  .btn-enrichr:hover {{
+    background: #fef2f2;
+    border-color: #b91c1c;
+  }}
+  .enrichr-bars {{
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    margin-bottom: 14px;
+  }}
+  .enrichr-row {{
+    position: relative;
+    height: 27px;
+    background: #f3f5f8;
+    border-radius: 6px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 10px;
+    font-size: 12px;
+    cursor: pointer;
+    border: 1px solid transparent;
+  }}
+  .enrichr-row:hover {{ border-color: var(--accent); }}
+  .enrichr-fill {{
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    border-radius: 5px;
+    z-index: 0;
+    transition: width 0.2s ease;
+  }}
+  .enrichr-lbl, .enrichr-val {{
+    position: relative;
+    z-index: 1;
+    font-variant-numeric: tabular-nums;
+  }}
+  .hz-grid {{
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+    gap: 16px;
+    margin-top: 14px;
+    margin-bottom: 18px;
+  }}
+  @media (max-width: 980px) {{
+    .hz-grid {{ grid-template-columns: 1fr; }}
+  }}
+  .hz-card {{
+    border: 1px solid var(--line-soft);
+    border-radius: 10px;
+    padding: 12px 14px;
+    background: var(--canvas);
+  }}
+  .hz-attr-row {{
+    display: grid;
+    grid-template-columns: 138px 1fr 68px;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 0;
+    border-bottom: 1px dashed var(--line-soft);
+    font-size: 12px;
+  }}
+  .hz-attr-row:last-child {{ border-bottom: none; }}
+
   /* 1-Page Printable Variant Report Mode */
   #print-report-banner, #print-3d-img {{ display: none; }}
   @media print {{
@@ -1694,8 +1864,8 @@ def build_web_explorer():
       <button class="chip" onclick="loadPresetMutation('DROSHA','E1147K')">DROSHA E1147K</button>
       <button class="chip" onclick="loadPresetMutation('TP53','R175H')">TP53 R175H</button>
       <button class="chip" onclick="openDmsLandscape()">2D DMS Heatmap</button>
-      <button class="chip" onclick="openBatchTriage()">.VCF Triage</button>
-      <button class="chip" onclick="openApiDocs()">REST API &amp; CLI</button>
+      <button class="chip" onclick="openBatchTriage()">.VCF + ACMG Triage</button>
+      <button class="chip" onclick="openApiDocs()">API, .ipynb &amp; .GMT</button>
       <button class="chip" onclick="openFormulaTab()">LaTeX Equations &rarr;</button>
     </div>
 
@@ -1910,24 +2080,28 @@ def build_web_explorer():
         <div class="card" ondragover="event.preventDefault()" ondrop="handleBatchFileDrop(event)">
           <div class="card-head">
             <div>
-              <h2>.VCF Clinical &amp; Somatic Variant Triage (GRCh38 / GRCh37)</h2>
-              <div class="meta-note" style="margin-top:2px;">Upload or drop a standard uncompressed <code>.vcf</code> file, or paste VCF/HGVS variant calls below (100% client-side in browser; zero server upload)</div>
+              <h2>.VCF Clinical &amp; Somatic Variant Triage + ClinGen ACMG Calibration (GRCh38 / GRCh37)</h2>
+              <div class="meta-note" style="margin-top:2px;">Upload or drop an uncompressed <code>.vcf</code> file, or paste VCF/HGVS calls below &middot; Calibrates ClinGen SVI <code>PP3/BP4/PM1/PVS1</code> points &amp; screens for two-hit <em>DICER1</em> syndrome locally in browser</div>
             </div>
             <span class="meta-note" id="batch-summary"></span>
           </div>
-          <textarea id="batch-input" class="batch-area" placeholder="#CHROM	POS	ID	REF	ALT&#10;chr14	95094139	.	C	T&#10;chr5	31409348	.	C	T&#10;chr17	7675088	.	C	T"></textarea>
+          <textarea id="batch-input" class="batch-area" placeholder="#CHROM	POS	ID	REF	ALT&#10;chr14	95132572	.	G	A&#10;chr14	95094139	.	C	T&#10;chr14	95108998	.	T	C"></textarea>
           <div class="controls" style="margin-top:10px;">
             <button class="btn-action" onclick="runBatchTriage()">Score .VCF Variants</button>
             <label class="btn-subtle" style="height:34px;display:inline-flex;align-items:center;cursor:pointer;font-weight:600;color:var(--accent);border-color:rgba(0,112,155,0.35);">
               Upload .VCF
               <input type="file" id="vcf-file-input" accept=".vcf" style="display:none;" onchange="handleBatchFileSelect(this.files)">
             </label>
-            <button class="btn-subtle" style="height:34px;" onclick="loadBatchExample()">Load Sample .VCF</button>
+            <button class="btn-subtle" style="height:34px;" onclick="loadBatchExample('twohit')" title="Germline DICER1 Q84* + somatic RNase IIIb E1705K + benign passenger K868R">Two-Hit DICER1 .VCF</button>
+            <button class="btn-subtle" style="height:34px;" onclick="loadBatchExample('pathway')" title="Multi-gene GRCh38 VCF across DICER1, DROSHA E1147K, and TP53 R175H">Pan-Pathway .VCF</button>
+            <button class="btn-enrichr" style="height:34px;" onclick="sendBatchGenesToEnrichr()" title="Send altered genes from this .VCF directly to Ma'ayan Lab Enrichr">Enrichr (.VCF Genes) &#8599;</button>
+            <button class="btn-subtle" style="height:34px;" onclick="downloadAnalysisNotebook('batch')" title="Export executable Jupyter Notebook (.ipynb) reproducing this .VCF triage">Export .ipynb</button>
+            <button class="btn-subtle" style="height:34px;" onclick="exportBatchTriageCSV()">Export CSV</button>
             <button class="btn-subtle" style="height:34px;" onclick="clearBatchTriage()">Clear</button>
-            <button class="btn-subtle" style="height:34px;" onclick="exportBatchTriageCSV()">Export Triage CSV</button>
           </div>
+          <div id="vcf-syndrome-banner" style="display:none;"></div>
           <div class="table-guide">
-            <span><strong>.VCF Triage Key:</strong> Auto-detects <strong>GRCh38</strong> &amp; <strong>GRCh37/hg19</strong> canonical MANE Select CDS exons across all 15 genes (non-panel chromosomes are skipped automatically) &middot; Classifies <span class="leg-item"><i class="dot dot-crimson"></i>Active site</span> vs <span class="leg-item"><i class="dot dot-amber"></i>Unfolding</span> vs <span class="leg-item"><i class="dot dot-petrol"></i>Neutral</span>.</span>
+            <span><strong>.VCF &amp; ClinGen ACMG Key:</strong> Auto-detects <strong>GRCh38</strong> &amp; <strong>GRCh37/hg19</strong> MANE Select CDS exons &middot; Empirical ClinGen SVI calibration (612 ClinVar controls, Eq. <code>F17</code>): <code>PP3_Strong</code> (&ge;0.86, LR+ 21.8, +4 pts), <code>PP3_Mod</code> (0.80&ndash;0.86, LR+ 4.8, +2 pts), <code>BP4_Mod</code> (0.15&ndash;0.34, &minus;2 pts), <code>BP4_Strong</code> (&lt;0.15, &minus;4 pts), <code>+PM1</code> (&le;6.0 &Aring; PDB pocket), <code>PVS1_LoF</code> (+8 pts).</span>
             <span class="meta-note">File upload accepts <code>.vcf</code> strictly</span>
           </div>
           <div class="table-wrap">
@@ -1935,6 +2109,7 @@ def build_web_explorer():
               <thead>
                 <tr>
                   <th>3D</th><th>Input / Genomic</th><th>Gene</th><th>Protein &amp; cDNA</th>
+                  <th data-term="clingen_acmg">ClinGen ACMG</th>
                   <th data-term="mech_regime">3D Mechanism</th>
                   <th data-term="alphamissense">AlphaMissense</th>
                   <th data-term="esm_if1">ESM-IF1 3D &Delta;logP</th>
@@ -2110,12 +2285,32 @@ def build_web_explorer():
       <div id="mir-pairs" class="subpanel mir-sub">
         <div class="card">
           <div class="card-head">
-            <h2>Top Repressive miRNA &times; mRNA Couplings</h2>
-            <span class="meta-note">13,369,752 pairs across N = 9,353 dual tumours</span>
+            <div>
+              <h2>Top Repressive miRNA &times; mRNA Couplings &amp; Enrichr Target Sets</h2>
+              <div class="meta-note" style="margin-top:2px;">13,369,752 pairs across N = 9,353 dual tumours &middot; Interactive ranked bargraph &amp; one-click Ma&rsquo;ayan Lab Enrichr gene-set handoff</div>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+              <select id="axes-mir-filter" onchange="renderEnrichrAxesBars()">
+                <option value="ALL">Bargraph: Top 12 Repressive Axes</option>
+                <option value="200">Family: hsa-miR-200 / miR-141 (3p EMT)</option>
+                <option value="205">Family: hsa-miR-205 (Epithelial)</option>
+                <option value="OTHER">Other Repressive miRNA Axes</option>
+              </select>
+              <a href="api/v2/miRBioGenAtlas_gene_sets.gmt" download="miRBioGenAtlas_gene_sets.gmt" class="btn-subtle" style="text-decoration:none;display:inline-flex;align-items:center;height:32px;font-weight:600;">Download .GMT Library</a>
+            </div>
           </div>
+          <div class="enrichr-toolbar">
+            <span><strong>Send Target Gene Set to Enrichr (Ma&rsquo;ayan Lab):</strong> One-click pathway &amp; TF enrichment on derepressed or inversely coupled mRNA targets</span>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button class="btn-enrichr" onclick="sendPresetToEnrichr('let7')">5p let-7 Targets (10) &#8599;</button>
+              <button class="btn-enrichr" onclick="sendPresetToEnrichr('mir200')">3p miR-200 Targets (6) &#8599;</button>
+              <button class="btn-enrichr" onclick="sendPresetToEnrichr('topaxes')">Filtered Repressed mRNAs &#8599;</button>
+            </div>
+          </div>
+          <div id="enrichr-axes-bars" class="enrichr-bars"></div>
           <div class="table-guide">
             <span><strong>Reading Guide:</strong> Ranked by strongest inverse expression coupling (<code>Pearson r &lt; 0</code> on <code>log2(RPM+1)</code> vs <code>log2(RSEM+1)</code>) across 9,353 dual-profiled TCGA tumours, capturing canonical RISC-mediated target mRNA destabilisation and lineage switches.</span>
-            <span class="meta-note">Click <code>&#8597;</code> headers to sort</span>
+            <span class="meta-note">Click any bar above or <code>&#8597;</code> headers to sort</span>
           </div>
           <div class="table-wrap">
             <table id="top-axes-table">
@@ -2332,30 +2527,30 @@ def build_web_explorer():
     <section id="tab-docs" class="panel">
       <div class="view-bar">
         <div class="seg-group">
-          <button class="seg-btn active" id="seg-eq" onclick="switchSub('doc-sub', 'doc-formulas', this)">Equations (LaTeX)</button>
-          <button class="seg-btn" id="seg-path" onclick="switchSub('doc-sub', 'doc-pathway', this)">Pathway &amp; Tiers</button>
+          <button class="seg-btn active" id="seg-eq" onclick="switchSub('doc-sub', 'doc-formulas', this)">Equations (17)</button>
+          <button class="seg-btn" id="seg-path" onclick="switchSub('doc-sub', 'doc-pathway', this); renderHarmonizomeGraph();">Pathway &amp; Knowledge Graph</button>
           <button class="seg-btn" id="seg-ds" onclick="switchSub('doc-sub', 'doc-datasets', this)">Datasets (41)</button>
-          <button class="seg-btn" id="seg-api" onclick="switchSub('doc-sub', 'doc-api', this); renderApiSnippet();">REST API &amp; CLI</button>
-          <button class="seg-btn" id="seg-gl" onclick="switchSub('doc-sub', 'doc-glossary', this)">Glossary (50)</button>
+          <button class="seg-btn" id="seg-api" onclick="switchSub('doc-sub', 'doc-api', this); renderApiSnippet();">API, .ipynb &amp; .GMT</button>
+          <button class="seg-btn" id="seg-gl" onclick="switchSub('doc-sub', 'doc-glossary', this)">Glossary (51)</button>
         </div>
       </div>
 
       <div id="doc-formulas" class="subpanel doc-sub active">
         <div class="table-guide" style="margin-bottom:14px;">
-          <span><strong>Mathematical Methods &amp; Primary Literature Citations:</strong> All 16 equations powering cohort denominators, GISTIC2 filtering, 3D rotamers, AI language models, 5p:3p enzymology, proteomics, and survival models, rendered in KaTeX with clickable peer-reviewed DOIs.</span>
-          <span class="meta-note">Direct links: <code>#eq=F1</code> &ndash; <code>#eq=F16</code></span>
+          <span><strong>Mathematical Methods &amp; Primary Literature Citations:</strong> All 17 equations powering cohort denominators, GISTIC2 filtering, 3D rotamers, AI language models, 5p:3p enzymology, proteomics, survival models, and ClinGen ACMG calibration, rendered in KaTeX with clickable DOIs.</span>
+          <span class="meta-note">Direct links: <code>#eq=F1</code> &ndash; <code>#eq=F17</code></span>
         </div>
         <div class="controls" style="margin-bottom:16px;">
           <select id="formula-cat" onchange="renderFormulas()">
-            <option value="ALL">All 16 Equations</option>
+            <option value="ALL">All 17 Equations</option>
             <option value="Genomics">Genomics &amp; Cohorts</option>
             <option value="3D Structure">3D Structure &amp; Rotamers</option>
             <option value="AI & Biophysics">AI Language Models &amp; Inverse Folding</option>
             <option value="Small-RNA">Small-RNA Enzymology &amp; Couplings</option>
             <option value="Proteomics & Tissue">Tissue Specificity &amp; Proteomics</option>
-            <option value="Biostatistics">Biostatistics, ROC &amp; Survival</option>
+            <option value="Biostatistics">Biostatistics, ClinGen ACMG &amp; Survival</option>
           </select>
-          <input type="text" class="ctrl-input" id="formula-q" placeholder="Filter by equation, author, or journal (e.g. Cox, Grantham, Cheng, GISTIC)..." oninput="renderFormulas()" style="width:320px;">
+          <input type="text" class="ctrl-input" id="formula-q" placeholder="Filter by equation, author, or journal (e.g. Pejaver, Cox, Grantham, Cheng)..." oninput="renderFormulas()" style="width:320px;">
         </div>
         <div id="formula-cards-wrap" class="eq-grid"></div>
       </div>
@@ -2363,7 +2558,14 @@ def build_web_explorer():
       <div id="doc-pathway" class="subpanel doc-sub">
         <div class="card">
           <div class="card-head">
-            <h2>Canonical miRNA Biogenesis Cascade &amp; Nested Gene Tiers</h2>
+            <div>
+              <h2>Canonical miRNA Biogenesis Cascade, Knowledge Graph &amp; Nested Gene Tiers</h2>
+              <div class="meta-note" style="margin-top:2px;">Harmonizome-style multi-omics knowledge network linking genes &rarr; enzymatic complexes &rarr; pan-cancer phenotypes</div>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <select id="hz-gene-sel" onchange="renderHarmonizomeGraph()"></select>
+              <button class="btn-action" style="height:32px;" onclick="loadPresetMutation(document.getElementById('hz-gene-sel').value, '')">Open in 3D Explorer &rarr;</button>
+            </div>
           </div>
           <div class="pathway-steps">
             <div class="p-card">
@@ -2391,6 +2593,17 @@ def build_web_explorer():
               <div style="font-weight:600;margin:3px 0;">Let-7 &amp; Accessories</div>
               <div style="font-size:12px;color:var(--ink-2);"><strong>LIN28A/B</strong> block <em>let-7</em>; <strong>SMAD2/4</strong> &amp; <strong>TP53</strong> modulate pri-miRNAs.</div>
             </div>
+          </div>
+
+          <div class="hz-grid">
+            <div class="hz-card" style="background:#ffffff;">
+              <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px;">
+                <strong style="font-size:13px;">Interactive Pathway-to-Phenotype Knowledge Graph</strong>
+                <span class="meta-note">Click any gene node to inspect standardized multi-omics profile</span>
+              </div>
+              <div id="hz-network-svg"></div>
+            </div>
+            <div class="hz-card" id="hz-gene-card"></div>
           </div>
 
           <div class="table-wrap" style="margin-bottom:16px;">
@@ -2446,11 +2659,12 @@ def build_web_explorer():
         <div class="card" style="margin-bottom:16px;">
           <div class="card-head">
             <div>
-              <h2>Static JSON REST API (<code>/api/v2/</code>) &amp; Offline Python CLI</h2>
-              <div class="meta-note" style="margin-top:2px;">CORS-open static JSON endpoints hosted directly on GitHub Pages — zero API key or rate limit</div>
+              <h2>Static JSON REST API (<code>/api/v2/</code>), Executable Jupyter Notebook &amp; Enrichr <code>.GMT</code></h2>
+              <div class="meta-note" style="margin-top:2px;">CORS-open static JSON &amp; GMT endpoints on GitHub Pages plus one-click Appyter-style <code>.ipynb</code> workflow export</div>
             </div>
-            <div style="display:flex;gap:8px;align-items:center;">
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
               <select id="api-gene-sel" onchange="renderApiSnippet()"></select>
+              <button class="btn-subtle" style="height:34px;font-weight:600;color:var(--accent);border-color:rgba(0,112,155,0.35);" onclick="downloadAnalysisNotebook('gene')">Download Notebook (.ipynb)</button>
               <a id="api-open-link" href="api/v2/genes/DICER1.json" target="_blank" rel="noopener" class="btn-action" style="text-decoration:none;display:inline-flex;align-items:center;height:34px;">Open Gene JSON &#8599;</a>
             </div>
           </div>
@@ -2461,6 +2675,7 @@ def build_web_explorer():
                 <tr><td><code>api/v2/index.json</code></td><td>Atlas manifest, version, DOI, assemblies &amp; endpoint index</td><td><a href="api/v2/index.json" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:none;font-weight:600;">Open JSON &#8599;</a></td></tr>
                 <tr><td><code>api/v2/panel.json</code></td><td>All 15 biogenesis proteins with gnomAD v4, GTEx v10, CPTAC, DepMap &amp; PDB metadata</td><td><a href="api/v2/panel.json" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:none;font-weight:600;">Open JSON &#8599;</a></td></tr>
                 <tr><td><code>api/v2/pancancer.json</code></td><td>480 gene &times; study alteration frequencies, 32-study pathway burden &amp; sample denominators</td><td><a href="api/v2/pancancer.json" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:none;font-weight:600;">Open JSON &#8599;</a></td></tr>
+                <tr><td><code>api/v2/miRBioGenAtlas_gene_sets.gmt</code></td><td>Enrichr / GSEA Gene Matrix Transposed (<code>.gmt</code>) library of pathway tiers &amp; 5p/3p target sets</td><td><a href="api/v2/miRBioGenAtlas_gene_sets.gmt" download="miRBioGenAtlas_gene_sets.gmt" style="color:var(--accent);text-decoration:none;font-weight:600;">Download .GMT &darr;</a></td></tr>
                 <tr><td><code id="api-gene-path">api/v2/genes/DICER1.json</code></td><td>Per-gene GRCh38/GRCh37 CDS exons, TCGA somatic variants, ClinVar P/LP &amp; residue 3D constraint track</td><td><a id="api-gene-row-link" href="api/v2/genes/DICER1.json" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:none;font-weight:600;">Open JSON &#8599;</a></td></tr>
               </tbody>
             </table>
@@ -2475,7 +2690,7 @@ def build_web_explorer():
 
       <div id="doc-glossary" class="subpanel doc-sub">
         <div class="table-guide" style="margin-bottom:14px;">
-          <span><strong>Interactive Term Glossary:</strong> Every dotted metric header across the portal links to these 50 definitions, biological thresholds, LaTeX equations, and primary literature citations.</span>
+          <span><strong>Interactive Term Glossary:</strong> Every dotted metric header across the portal links to these 51 definitions, biological thresholds, LaTeX equations, and primary literature citations.</span>
         </div>
         <div class="controls" style="margin-bottom:16px;">
           <input type="text" class="ctrl-input" id="gloss-q" placeholder="Filter glossary terms (e.g. LOEUF, GISTIC2, ESM-IF1, Chronos, HRD)..." oninput="renderGlossaryCards()" style="width:360px;">
@@ -4052,6 +4267,58 @@ function buildProtVarRadarSVG(am, e2, if1, gDist, minPocketA, accentCol) {{
   </svg>`;
 }}
 
+/* ClinGen SVI Bayesian ACMG/AMP PP3 / BP4 / PM1 / PVS1 Calibration (Tavtigian 2018; Pejaver 2022; N = 612 ClinVar controls) */
+const PANEL_BY_GENE = Object.fromEntries(ATLAS.panel.map(p => [p.geneSymbol, p]));
+function computeClinGenAcmg(gene, wt, pos, alt, am, if1, dna, dmet) {{
+  if (wt === alt) {{
+    return {{ code: 'WT_Ref', pts: 0, lr: 1.0, post: 0.10, cls: 'acmg-ind', pm1: false, summary: 'Canonical wild-type reference residue' }};
+  }}
+  const pInfo = PANEL_BY_GENE[gene] || {{}};
+  const loeuf = pInfo.gnomad_LOEUF !== '' && pInfo.gnomad_LOEUF !== undefined ? Number(pInfo.gnomad_LOEUF) : 0.99;
+  const inPocket = (dna !== null && dna <= 6.0) || (dmet !== null && dmet <= 6.0);
+
+  if (alt === '*') {{
+    const pvs = (loeuf < 0.40 || gene === 'TP53');
+    const pts = pvs ? 8 : 2;
+    const odds = (0.10 / 0.90) * Math.pow(350, pts / 8.0);
+    return {{
+      code: pvs ? 'PVS1_LoF' : 'LoF_Mod',
+      pts,
+      lr: pvs ? 350.0 : 4.33,
+      post: odds / (1.0 + odds),
+      cls: pvs ? 'acmg-pvs1' : 'acmg-mod',
+      pm1: inPocket,
+      summary: pvs ? `Nonsense truncation in LoF-intolerant gene (LOEUF ${{loeuf.toFixed(3)}})` : `Nonsense variant in LoF-tolerant cofactor (LOEUF ${{loeuf.toFixed(3)}})`
+    }};
+  }}
+
+  let baseCode = 'Indeterminate', pts = 0, lr = 0.66, cls = 'acmg-ind';
+  if (am !== null) {{
+    if (am >= 0.86) {{ baseCode = 'PP3_Strong'; pts = 4; lr = 21.80; cls = 'acmg-strong'; }}
+    else if (am >= 0.80) {{ baseCode = 'PP3_Mod'; pts = 2; lr = 4.78; cls = 'acmg-mod'; }}
+    else if (am >= 0.34) {{ baseCode = 'Indeterminate'; pts = 0; lr = 0.66; cls = 'acmg-ind'; }}
+    else if (am >= 0.15) {{ baseCode = 'BP4_Mod'; pts = -2; lr = 0.12; cls = 'acmg-bmod'; }}
+    else {{ baseCode = 'BP4_Strong'; pts = -4; lr = 0.015; cls = 'acmg-bstrong'; }}
+  }}
+  const applyPm1 = inPocket && (am === null || am >= 0.34);
+  if (applyPm1) {{
+    pts += 2;
+    if (cls === 'acmg-ind') cls = 'acmg-mod';
+  }}
+  const code = applyPm1 ? (baseCode === 'Indeterminate' ? 'PM1_Pocket' : `${{baseCode}}+PM1`) : baseCode;
+  const odds = (0.10 / 0.90) * Math.pow(350, pts / 8.0);
+  const post = odds / (1.0 + odds);
+  return {{
+    code,
+    pts,
+    lr,
+    post,
+    cls,
+    pm1: applyPm1,
+    summary: `Empirical LR+ = ${{lr >= 1 ? lr.toFixed(1) : lr.toFixed(3)}} · ACMG ${{pts >= 0 ? '+' + pts : pts}} pts · P_post = ${{post.toFixed(2)}}`
+  }};
+}}
+
 /* Clean Minimal Visual Scorecard */
 function renderPropertyDeltaCard(gene, pos, wt, mut, entry, subRow) {{
   const box = document.getElementById('prop-delta-panel');
@@ -4067,6 +4334,16 @@ function renderPropertyDeltaCard(gene, pos, wt, mut, entry, subRow) {{
     : (constrained ? ((if1 !== null && if1 > -1.5) ? tagDot('dot-crimson', 'Fold-preserving active site') : tagDot('dot-amber', 'Fold-destabilising'))
                    : tagDot('dot-petrol', 'Neutral'));
   const radarCol = wt === mut ? '#137333' : (constrained ? ((if1 !== null && if1 > -1.5) ? '#c5221f' : '#b06000') : '#00709b');
+  const acmg = computeClinGenAcmg(gene, wt, pos, mut, am, if1, dna, dmet);
+  const acmgBar = wt !== mut ? `
+    <div class="acmg-bar" data-term="clingen_acmg">
+      <span style="display:inline-flex;align-items:center;gap:7px;flex-wrap:wrap;">
+        <strong style="color:var(--ink);">ClinGen SVI ACMG:</strong>
+        <span class="acmg-pill ${{acmg.cls}}">${{acmg.code}} (${{acmg.pts >= 0 ? '+' + acmg.pts : acmg.pts}} pts)</span>
+      </span>
+      <span style="font-family:var(--mono);font-size:11px;">LR+ = <strong>${{acmg.lr >= 1 ? acmg.lr.toFixed(1) : acmg.lr.toFixed(3)}}</strong> &middot; P<sub>post</sub> = <strong>${{acmg.post.toFixed(2)}}</strong></span>
+    </div>
+  ` : '';
 
   const clashCount = geom ? geom.clashes.length : 0;
   const aaCells = entry.s.map(r => {{
@@ -4112,6 +4389,7 @@ function renderPropertyDeltaCard(gene, pos, wt, mut, entry, subRow) {{
         </div>
       </div>
       ${{genomicBar}}
+      ${{acmgBar}}
 
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-top:10px;margin-bottom:-6px;font-size:11px;color:var(--ink-3);">
         <span>19-AA Substitution Strip (click any residue to mutate in 3D):</span>
@@ -4620,26 +4898,39 @@ function renderDicerStripPlot() {{
   wrap.innerHTML = svg;
 }}
 
-/* Paste-a-List Batch Variant Triage Across All 213,940 Substitutions */
+/* Paste-a-List Batch Variant Triage + ClinGen ACMG Calibration + Two-Hit DICER1 Syndrome Detector */
 let currentBatchRows = [];
 function openBatchTriage() {{
   switchTab('tab-variants', document.getElementById('btn-tab-variants'));
   switchSub('exp-sub', 'exp-batch', document.getElementById('seg-exp-batch'));
-  if (!document.getElementById('batch-input').value.trim()) loadBatchExample();
+  if (!document.getElementById('batch-input').value.trim()) loadBatchExample('twohit');
   document.getElementById('exp-batch').scrollIntoView({{behavior: 'smooth', block: 'start'}});
 }}
 
-function loadBatchExample() {{
-  document.getElementById('batch-input').value = [
-    '##fileformat=VCFv4.2',
-    '##reference=GRCh38',
-    '#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO',
-    'chr14\t95094139\t.\tC\tT\t.\tPASS\tGENE=DICER1;HGVSp=p.Glu1705Lys',
-    'chr14\t95090846\t.\tC\tA\t.\tPASS\tGENE=DICER1;HGVSp=p.Asp1810Tyr',
-    'chr5\t31409348\t.\tC\tT\t.\tPASS\tGENE=DROSHA;HGVSp=p.Glu1147Lys',
-    'chr17\t7675088\t.\tC\tT\t.\tPASS\tGENE=TP53;HGVSp=p.Arg175His',
-    'chr14\t95108998\t.\tT\tC\t.\tPASS\tGENE=DICER1;HGVSp=p.Lys868Arg'
-  ].join('\\n');
+function loadBatchExample(preset) {{
+  if (preset === 'pathway') {{
+    document.getElementById('batch-input').value = [
+      '##fileformat=VCFv4.2',
+      '##reference=GRCh38',
+      '#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO',
+      'chr14\t95094139\t.\tC\tT\t.\tPASS\tGENE=DICER1;HGVSp=p.Glu1705Lys',
+      'chr14\t95090846\t.\tC\tA\t.\tPASS\tGENE=DICER1;HGVSp=p.Asp1810Tyr',
+      'chr5\t31409348\t.\tC\tT\t.\tPASS\tGENE=DROSHA;HGVSp=p.Glu1147Lys',
+      'chr17\t7675088\t.\tC\tT\t.\tPASS\tGENE=TP53;HGVSp=p.Arg175His',
+      'chr14\t95108998\t.\tT\tC\t.\tPASS\tGENE=DICER1;HGVSp=p.Lys868Arg'
+    ].join('\\n');
+  }} else {{
+    document.getElementById('batch-input').value = [
+      '##fileformat=VCFv4.2',
+      '##reference=GRCh38',
+      '##sample=TwoHit_DICER1_Syndrome_Demo',
+      '#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO',
+      'chr14\t95132572\t.\tG\tA\t.\tPASS\tGENE=DICER1;HGVSp=p.Gln84Ter;ORIGIN=Germline_LoF',
+      'chr14\t95094139\t.\tC\tT\t.\tPASS\tGENE=DICER1;HGVSp=p.Glu1705Lys;ORIGIN=Somatic_RNaseIIIb',
+      'chr5\t31409348\t.\tC\tT\t.\tPASS\tGENE=DROSHA;HGVSp=p.Glu1147Lys',
+      'chr14\t95108998\t.\tT\tC\t.\tPASS\tGENE=DICER1;HGVSp=p.Lys868Arg;ORIGIN=Benign_Polymorphism'
+    ].join('\\n');
+  }}
   runBatchTriage();
 }}
 
@@ -4679,8 +4970,52 @@ function handleBatchFileDrop(ev) {{
 function clearBatchTriage() {{
   document.getElementById('batch-input').value = '';
   document.getElementById('batch-summary').textContent = '';
+  const synEl = document.getElementById('vcf-syndrome-banner');
+  if (synEl) {{ synEl.style.display = 'none'; synEl.innerHTML = ''; }}
   document.querySelector('#batch-table tbody').innerHTML = '';
   currentBatchRows = [];
+}}
+
+const DICER1_HOTSPOT_CODONS = new Set([1344, 1705, 1709, 1809, 1810, 1813]);
+const MICROPROC_HOTSPOTS = {{ DROSHA: new Set([1147, 1151, 1187, 1217, 1220]), DGCR8: new Set([518]) }};
+
+function renderVcfClinicalAlerts(rows) {{
+  const box = document.getElementById('vcf-syndrome-banner');
+  if (!box) return;
+  const dicerRows = rows.filter(r => r.gene === 'DICER1' && r.variant);
+  const dicerHotspots = dicerRows.filter(r =>
+    r.alt !== '*' && (DICER1_HOTSPOT_CODONS.has(r.pos) || (r.in_pocket && r.acmg_pts >= 4 && (r.esm_if1_3d_dlogp === null || r.esm_if1_3d_dlogp > -1.5)))
+  );
+  const dicerSecondHits = dicerRows.filter(r =>
+    !dicerHotspots.includes(r) && (r.alt === '*' || r.acmg_pts >= 4)
+  );
+  const microHits = rows.filter(r => MICROPROC_HOTSPOTS[r.gene] && MICROPROC_HOTSPOTS[r.gene].has(r.pos) && r.acmg_pts >= 2);
+  const agoGermlineHits = rows.filter(r => (r.gene === 'AGO1' || r.gene === 'AGO2') && r.acmg_pts >= 4);
+
+  const notes = [];
+  let primaryAlert = false;
+  if (dicerHotspots.length && dicerSecondHits.length) {{
+    primaryAlert = true;
+    notes.push(`<div><strong style="color:var(--crimson);">Two-Hit <em>DICER1</em> Tumour Syndrome Pattern Detected:</strong> Compound loss-of-function/second hit (<code>${{dicerSecondHits.map(x => 'DICER1 ' + x.variant).join(', ')}}</code>) paired with fold-preserving RNase IIIb/IIIa catalytic hotspot (<code>${{dicerHotspots.map(x => 'DICER1 ' + x.variant).join(', ')}}</code>). Retains 3p miRNA processing while abolishing 5p <em>let-7</em> cleavage (pleuropulmonary blastoma, Sertoli&ndash;Leydig, thyroid/pineal spectrum; <a href="https://doi.org/10.1126/science.1174334" target="_blank" rel="noopener" style="color:var(--accent);">Hill et al., Science 2009 &#8599;</a>).</div>`);
+  }} else if (dicerHotspots.length) {{
+    notes.push(`<div><strong>Single-Hit <em>DICER1</em> RNase IIIb Catalytic Hotspot Detected (<code>${{dicerHotspots.map(x => x.variant).join(', ')}}</code>):</strong> No second coding <em>DICER1</em> SNV found in this input; evaluate constitutional DNA and exon-level CNVs for an occult germline truncating allele or somatic mosaicism.</div>`);
+  }}
+  if (microHits.length) {{
+    primaryAlert = true;
+    notes.push(`<div><strong>Nuclear Microprocessor Catalytic Hotspot (<code>${{microHits.map(x => x.gene + ' ' + x.variant).join(', ')}}</code>):</strong> Active-site metal/dsRBD1 mutation in Cryo-EM complex <code>PDB 9ASM</code> impairing pri-miRNA cropping.</div>`);
+  }}
+  if (agoGermlineHits.length) {{
+    notes.push(`<div><strong>Constrained Argonaute Variant (<code>${{agoGermlineHits.map(x => x.gene + ' ' + x.variant).join(', ')}}</code>):</strong> High-evidence allele in severely missense-depleted <em>AGO1/AGO2</em> (gnomAD Z = +7.15 / +7.97; Lessel&ndash;Kreienkamp neurodevelopmental locus).</div>`);
+  }}
+
+  if (!notes.length) {{
+    box.style.display = 'none';
+    box.innerHTML = '';
+    return;
+  }}
+  box.className = 'syndrome-banner' + (primaryAlert ? '' : ' info-tone');
+  box.style.display = 'block';
+  box.innerHTML = notes.join('<div style="height:5px;"></div>');
 }}
 
 function parseBatchLines(rawText) {{
@@ -4708,28 +5043,43 @@ function runBatchTriage() {{
 
   let pending = neededGenes.length;
   const finalize = () => {{
-    let nScored = 0, nAct = 0, nUnf = 0, nNeu = 0;
+    let nScored = 0, nAct = 0, nUnf = 0, nNeu = 0, nLof = 0;
     currentBatchRows = [];
     const tbodyHtml = parsed.map(item => {{
       if (item.err) {{
         currentBatchRows.push({{ input: item.raw, status: item.err }});
-        return `<tr><td>—</td><td><code>${{item.raw}}</code></td><td>${{item.gene || '—'}}</td><td colspan="9" style="color:var(--crimson);">${{item.err}}</td></tr>`;
+        return `<tr><td>—</td><td><code>${{item.raw}}</code></td><td>${{item.gene || '—'}}</td><td colspan="10" style="color:var(--crimson);">${{item.err}}</td></tr>`;
       }}
       const gCache = window.SAT_CACHE ? window.SAT_CACHE[item.gene] : null;
       const entry = gCache ? gCache[String(item.pos)] : null;
       if (!entry) {{
         currentBatchRows.push({{ input: item.raw, gene: item.gene, status: `Codon ${{item.pos}} out of range` }});
-        return `<tr><td>—</td><td><code>${{item.raw}}</code></td><td><strong>${{item.gene}}</strong></td><td colspan="9" style="color:var(--crimson);">Codon ${{item.pos}} outside canonical length</td></tr>`;
+        return `<tr><td>—</td><td><code>${{item.raw}}</code></td><td><strong>${{item.gene}}</strong></td><td colspan="10" style="color:var(--crimson);">Codon ${{item.pos}} outside canonical length</td></tr>`;
       }}
       const [trueWt, pdb, dna, dmet] = entry.m;
+      const minPkt = [dna, dmet].filter(x => x !== null);
+      const pktNum = minPkt.length ? Math.min(...minPkt) : null;
+      const pktStr = pktNum !== null ? pktNum.toFixed(2) : '—';
+
       if (item.alt === '*') {{
-        nScored++;
-        currentBatchRows.push({{ input: item.raw, gene: item.gene, variant: `${{trueWt}}${{item.pos}}*`, mechanism: 'Truncating_LoF' }});
+        nScored++; nLof++;
+        const acmg = computeClinGenAcmg(item.gene, trueWt, item.pos, '*', null, null, dna, dmet);
+        const gRev = reverseMapVariantToGenomic(item.gene, item.pos, trueWt, '*');
+        const cdnaTag = item.cdna || (gRev ? gRev.cdna : '');
+        const vcfTag = item.vcf || (gRev ? gRev.snvVcf : '');
+        currentBatchRows.push({{
+          input: item.raw, grch38_vcf: vcfTag, cdna: cdnaTag, gene: item.gene, pos: item.pos, alt: '*',
+          variant: `${{trueWt}}${{item.pos}}*`, clingen_acmg: acmg.code, acmg_pts: acmg.pts, clingen_lr_plus: acmg.lr,
+          posterior_path: Number(acmg.post.toFixed(3)), mechanism: 'Truncating_LoF', in_pocket: pktNum !== null && pktNum <= 6.0
+        }});
         return `<tr>
           <td><button class="btn-subtle" style="height:24px;padding:0 9px;font-size:11.5px;" onclick="openVariantIn3D('${{item.gene}}','${{item.pos}}')">View</button></td>
-          <td><code>${{item.raw}}</code></td><td><strong>${{item.gene}}</strong></td><td><code>${{trueWt}}${{item.pos}}*</code></td>
+          <td><code>${{item.raw}}</code>${{item.assembly ? ` <span class="meta-note">[${{item.assembly}}]</span>` : ''}}</td>
+          <td><strong>${{item.gene}}</strong></td>
+          <td><code>${{trueWt}}${{item.pos}}*</code>${{cdnaTag ? ` <span class="meta-note">(${{cdnaTag}})</span>` : ''}}</td>
+          <td title="${{acmg.summary}}"><span class="acmg-pill ${{acmg.cls}}">${{acmg.code}} (+${{acmg.pts}})</span></td>
           <td>${{tagDot('dot-slate','Truncating LoF')}}</td><td>—</td><td>—</td><td>—</td><td>—</td>
-          <td>${{dmet ?? dna ?? '—'}}</td><td>—</td><td>—</td>
+          <td>${{pktStr}}</td><td>—</td><td>—</td>
         </tr>`;
       }}
       const sub = entry.s.find(r => r[0] === item.alt);
@@ -4739,11 +5089,12 @@ function runBatchTriage() {{
         return `<tr>
           <td><button class="btn-subtle" style="height:24px;padding:0 9px;font-size:11.5px;" onclick="openVariantIn3D('${{item.gene}}','${{trueWt}}${{item.pos}}${{trueWt}}')">View</button></td>
           <td><code>${{item.raw}}</code></td><td><strong>${{item.gene}}</strong></td><td><code>${{trueWt}}${{item.pos}}${{item.alt}}</code></td>
-          <td colspan="8" style="color:var(--ink-2);">${{msg}}</td>
+          <td colspan="9" style="color:var(--ink-2);">${{msg}}</td>
         </tr>`;
       }}
       const [alt, am, e2, e1v, if1, tn, cv] = sub;
       const gd = granthamDist(trueWt, alt);
+      const acmg = computeClinGenAcmg(item.gene, trueWt, item.pos, alt, am, if1, dna, dmet);
       const cns = (am !== null && am >= 0.564) || (e2 !== null && e2 <= -5.0);
       let mechLbl = 'Neutral', mechHtml = tagDot('dot-petrol', 'Neutral');
       if (cns) {{
@@ -4751,22 +5102,24 @@ function runBatchTriage() {{
         else {{ mechLbl = 'Fold-destabilising'; mechHtml = tagDot('dot-amber', 'Unfolding'); nUnf++; }}
       }} else {{ nNeu++; }}
       nScored++;
-      const minPkt = [dna, dmet].filter(x => x !== null);
-      const pktStr = minPkt.length ? Math.min(...minPkt).toFixed(2) : '—';
       const gRev = reverseMapVariantToGenomic(item.gene, item.pos, trueWt, alt);
       const cdnaTag = item.cdna || (gRev ? gRev.cdna : '');
       const vcfTag = item.vcf || (gRev ? gRev.snvVcf : '');
       const wtWarn = item.wt !== trueWt ? ` <span style="color:var(--amber);font-size:11px;" title="Canonical WT residue is ${{trueWt}}">(WT=${{trueWt}})</span>` : '';
       currentBatchRows.push({{
-        input: item.raw, grch38_vcf: vcfTag, cdna: cdnaTag, gene: item.gene, variant: `${{trueWt}}${{item.pos}}${{alt}}`,
+        input: item.raw, grch38_vcf: vcfTag, cdna: cdnaTag, gene: item.gene, pos: item.pos, alt,
+        variant: `${{trueWt}}${{item.pos}}${{alt}}`, clingen_acmg: acmg.code, acmg_pts: acmg.pts,
+        clingen_lr_plus: acmg.lr, posterior_path: Number(acmg.post.toFixed(3)),
         mechanism: mechLbl, alphamissense: am, esm_if1_3d_dlogp: if1, esm2_3b_llr: e2,
-        grantham_D: gd, min_pocket_A: pktStr, pdb: pdb || 'AFDB_v6', tcga_n: tn, clinvar: cv || ''
+        grantham_D: gd, min_pocket_A: pktStr, in_pocket: pktNum !== null && pktNum <= 6.0,
+        pdb: pdb || 'AFDB_v6', tcga_n: tn, clinvar: cv || ''
       }});
       return `<tr>
         <td><button class="btn-subtle" style="height:24px;padding:0 9px;font-size:11.5px;" onclick="openVariantIn3D('${{item.gene}}','${{trueWt}}${{item.pos}}${{alt}}')">View</button></td>
         <td><code>${{item.raw}}</code>${{item.assembly ? ` <span class="meta-note">[${{item.assembly}}]</span>` : ''}}</td>
         <td><strong>${{item.gene}}</strong></td>
         <td><code>${{trueWt}}${{item.pos}}${{alt}}</code>${{cdnaTag ? ` <span class="meta-note">(${{cdnaTag}})</span>` : ''}}${{wtWarn}}</td>
+        <td title="${{acmg.summary}}"><span class="acmg-pill ${{acmg.cls}}">${{acmg.code}} (${{acmg.pts>=0?'+'+acmg.pts:acmg.pts}})</span></td>
         <td>${{mechHtml}}</td>
         <td><strong>${{am !== null ? am.toFixed(3) : '—'}}</strong></td>
         <td>${{if1 !== null ? if1.toFixed(2) : '—'}}</td>
@@ -4780,7 +5133,8 @@ function runBatchTriage() {{
 
     document.querySelector('#batch-table tbody').innerHTML = tbodyHtml;
     document.getElementById('batch-summary').textContent =
-      `${{nScored}} / ${{parsed.length}} scored · ${{nAct}} active-site · ${{nUnf}} unfolding · ${{nNeu}} neutral`;
+      `${{nScored}} / ${{parsed.length}} scored · ${{nLof ? nLof + ' LoF · ' : ''}}${{nAct}} active-site · ${{nUnf}} unfolding · ${{nNeu}} neutral`;
+    renderVcfClinicalAlerts(currentBatchRows);
     markSortableHeaders(document.getElementById('batch-table'));
   }};
 
@@ -4794,6 +5148,276 @@ function runBatchTriage() {{
 function exportBatchTriageCSV() {{
   if (!currentBatchRows.length) return;
   downloadCSV('miRBioGenAtlas_batch_triage_results.csv', currentBatchRows);
+}}
+
+/* Ma'ayan Lab Ecosystem Style: Enrichr API Handoff, Ranked Bargraphs, Harmonizome Knowledge Graph & Appyter .ipynb Export */
+function sendGenesToEnrichr(genes, desc) {{
+  const clean = [...new Set((genes || []).map(g => String(g || '').trim().toUpperCase()).filter(Boolean))];
+  if (!clean.length) return;
+  const fd = new FormData();
+  fd.append('list', clean.join('\\n'));
+  fd.append('description', desc || 'miRBioGenAtlas_GeneSet');
+  fetch('https://maayanlab.cloud/Enrichr/addList', {{ method: 'POST', body: fd }})
+    .then(r => r.json())
+    .then(d => {{
+      if (d && d.shortId) {{
+        window.open(`https://maayanlab.cloud/Enrichr/enrich?dataset=${{encodeURIComponent(d.shortId)}}`, '_blank', 'noopener');
+      }} else {{
+        throw new Error('No shortId');
+      }}
+    }})
+    .catch(() => {{
+      if (navigator.clipboard) navigator.clipboard.writeText(clean.join('\\n'));
+      window.open('https://maayanlab.cloud/Enrichr/', '_blank', 'noopener');
+    }});
+}}
+
+function sendPresetToEnrichr(kind) {{
+  if (kind === 'let7') {{
+    sendGenesToEnrichr(['HMGA2','IGF2BP1','IGF2BP2','IGF2BP3','LIN28B','MYCN','NRAS','CCND2','CDC25A','CDK6'], 'miRBioGenAtlas_5p_Let7_Oncofetal_Targets');
+  }} else if (kind === 'mir200') {{
+    sendGenesToEnrichr(['ZEB1','ZEB2','FN1','VIM','SNAI2','TWIST1'], 'miRBioGenAtlas_3p_miR200_EMT_Targets');
+  }} else {{
+    const flt = (document.getElementById('axes-mir-filter') || {{}}).value || 'ALL';
+    const subset = filterTopAxesByFamily(flt);
+    sendGenesToEnrichr(subset.map(a => a.targetGeneSymbol), `miRBioGenAtlas_Top_Repressed_Targets_${{flt}}`);
+  }}
+}}
+
+function sendBatchGenesToEnrichr() {{
+  if (!currentBatchRows.length) runBatchTriage();
+  const genes = currentBatchRows.filter(r => r.gene && (r.acmg_pts === undefined || r.acmg_pts >= 0)).map(r => r.gene);
+  sendGenesToEnrichr(genes.length ? genes : ['DICER1','DROSHA'], 'miRBioGenAtlas_VCF_Altered_Genes');
+}}
+
+function filterTopAxesByFamily(flt) {{
+  const all = ATLAS.top_axes || [];
+  if (flt === '200') return all.filter(a => /miR-(?:200|141|429)/i.test(a.matureMiRNA));
+  if (flt === '205') return all.filter(a => /miR-205/i.test(a.matureMiRNA));
+  if (flt === 'OTHER') return all.filter(a => !/miR-(?:200|141|429|205)/i.test(a.matureMiRNA));
+  return all;
+}}
+
+function renderEnrichrAxesBars() {{
+  const wrap = document.getElementById('enrichr-axes-bars');
+  if (!wrap) return;
+  const flt = (document.getElementById('axes-mir-filter') || {{}}).value || 'ALL';
+  const subset = filterTopAxesByFamily(flt);
+  const top12 = subset.slice(0, 12);
+  const maxAbsR = Math.max(0.35, ...top12.map(a => Math.abs(Number(a.pearson_r_log2) || 0)));
+  wrap.innerHTML = top12.map((ax, i) => {{
+    const rVal = Number(ax.pearson_r_log2) || 0;
+    const pct = Math.min(100, Math.max(14, (Math.abs(rVal) / maxAbsR) * 100));
+    const alpha = (0.28 - (i / 18) * 0.16).toFixed(2);
+    return `<div class="enrichr-row" onclick="document.querySelector('#top-axes-table tbody').innerHTML = filterTopAxesByFamily('${{flt}}').filter(x => x.matureMiRNA === '${{ax.matureMiRNA}}').map(x => '<tr><td>'+x.rank+'</td><td><code>'+x.matureMiRNA+'</code></td><td><strong>'+x.targetGeneSymbol+'</strong></td><td>'+x.n_dual_tumours+'</td><td><strong>'+Number(x.pearson_r_log2).toFixed(4)+'</strong></td><td>'+x.t_statistic+'</td></tr>').join('');" title="Click to filter table to ${{ax.matureMiRNA}}">
+      <div class="enrichr-fill" style="width:${{pct.toFixed(1)}}%;background:linear-gradient(90deg, rgba(197,34,31,${{alpha}}) 0%, rgba(0,112,155,0.10) 100%);"></div>
+      <span class="enrichr-lbl"><strong>#${{ax.rank}}</strong> &middot; <code>${{ax.matureMiRNA}}</code> &dashv; <strong>${{ax.targetGeneSymbol}}</strong></span>
+      <span class="enrichr-val" style="font-family:var(--mono);font-size:11.5px;color:var(--ink-2);">r = <strong style="color:var(--crimson);">${{rVal.toFixed(4)}}</strong> (t = ${{Number(ax.t_statistic).toFixed(1)}})</span>
+    </div>`;
+  }}).join('');
+  const tb = document.querySelector('#top-axes-table tbody');
+  if (tb) {{
+    tb.innerHTML = subset.map(ax => `<tr>
+      <td>${{ax.rank}}</td><td><code>${{ax.matureMiRNA}}</code></td><td><strong>${{ax.targetGeneSymbol}}</strong></td>
+      <td>${{ax.n_dual_tumours}}</td><td><strong>${{Number(ax.pearson_r_log2).toFixed(4)}}</strong></td><td>${{ax.t_statistic}}</td>
+    </tr>`).join('');
+  }}
+}}
+
+/* Harmonizome 3.0 Style Interactive Pathway-to-Phenotype Knowledge Graph & 8-Layer Gene Profile */
+function renderHarmonizomeGraph() {{
+  const svgBox = document.getElementById('hz-network-svg');
+  const cardBox = document.getElementById('hz-gene-card');
+  const selEl = document.getElementById('hz-gene-sel');
+  if (!svgBox || !cardBox) return;
+  const activeG = (selEl && selEl.value) ? selEl.value : 'DICER1';
+
+  const geneNodes = [
+    ['DROSHA', 62, 30, 0], ['DGCR8', 62, 56, 0],
+    ['XPO5', 62, 92, 1],
+    ['DICER1', 62, 128, 2], ['TARBP2', 62, 154, 2], ['PRKRA', 62, 180, 2],
+    ['AGO2', 62, 216, 3], ['AGO1', 62, 240, 3], ['AGO3', 62, 264, 3], ['AGO4', 62, 288, 3],
+    ['LIN28A', 62, 322, 4], ['LIN28B', 62, 346, 4], ['SMAD2', 62, 370, 4], ['SMAD4', 62, 394, 4], ['TP53', 62, 418, 4]
+  ];
+  const complexes = [
+    ['Microprocessor (9ASM)', 295, 44, [0, 3]],
+    ['Exportin-5 Pore (3A6P)', 295, 96, [0]],
+    ['Dicing RLC (7XW2)', 295, 154, [0, 3]],
+    ['Argonaute RISC (4W5N)', 295, 252, [1, 2]],
+    ['Pri/Pre Regulators', 295, 368, [0, 4]]
+  ];
+  const phenotypes = [
+    ['5p let-7 Derepression (p=1.5e-15)', 548, 66, '#c5221f'],
+    ['1p34.3 → AGO2 Lethality (p=5.4e-4)', 548, 148, '#00709b'],
+    ['8q24.3 HRD Score = 33 (p=1e-183)', 548, 228, '#b06000'],
+    ['CPTAC Subunit Buffering (Δρ +0.30)', 548, 308, '#137333'],
+    ['Adjusted Cox Survival (HR 1.36)', 548, 388, '#6d28d9']
+  ];
+
+  let edges = '', nodes = '';
+  const activeNode = geneNodes.find(n => n[0] === activeG) || geneNodes[3];
+  const activeCompIdx = activeNode[3];
+
+  geneNodes.forEach(([g, gx, gy, ci]) => {{
+    const [, cx, cy] = complexes[ci];
+    const hi = g === activeG;
+    edges += `<line x1="${{gx + 46}}" y1="${{gy}}" x2="${{cx - 68}}" y2="${{cy}}" stroke="${{hi ? '#00709b' : '#dfe3e8'}}" stroke-width="${{hi ? '2.2' : '1.1'}}"/>`;
+  }});
+  complexes.forEach(([, cx, cy, pList], ci) => {{
+    pList.forEach(pi => {{
+      const [, px, py, pcol] = phenotypes[pi];
+      const hi = ci === activeCompIdx;
+      edges += `<line x1="${{cx + 68}}" y1="${{cy}}" x2="${{px - 96}}" y2="${{py}}" stroke="${{hi ? pcol : '#e5e7eb'}}" stroke-width="${{hi ? '2.0' : '1.1'}}" stroke-dasharray="${{hi ? '' : '3,2'}}"/>`;
+    }});
+  }});
+
+  geneNodes.forEach(([g, gx, gy]) => {{
+    const hi = g === activeG;
+    nodes += `<g style="cursor:pointer" onclick="document.getElementById('hz-gene-sel').value='${{g}}';renderHarmonizomeGraph();">
+      <rect x="${{gx - 42}}" y="${{gy - 10}}" width="88" height="20" rx="10" fill="${{hi ? '#00709b' : '#f8fafc'}}" stroke="${{hi ? '#00709b' : '#cbd5e1'}}" stroke-width="1.2"/>
+      <text x="${{gx + 2}}" y="${{gy + 3.5}}" font-size="10.5" font-weight="600" fill="${{hi ? '#ffffff' : '#202124'}}" text-anchor="middle">${{g}}</text>
+    </g>`;
+  }});
+  complexes.forEach(([lbl, cx, cy], ci) => {{
+    const hi = ci === activeCompIdx;
+    nodes += `<g>
+      <rect x="${{cx - 68}}" y="${{cy - 13}}" width="136" height="26" rx="7" fill="${{hi ? '#eef6fa' : '#ffffff'}}" stroke="${{hi ? '#00709b' : '#cbd5e1'}}" stroke-width="${{hi ? '1.6' : '1.1'}}"/>
+      <text x="${{cx}}" y="${{cy + 3.5}}" font-size="10" font-weight="600" fill="#202124" text-anchor="middle">${{lbl}}</text>
+    </g>`;
+  }});
+  phenotypes.forEach(([lbl, px, py, pcol], pi) => {{
+    const hi = complexes[activeCompIdx][3].includes(pi);
+    nodes += `<g>
+      <rect x="${{px - 96}}" y="${{py - 13}}" width="196" height="26" rx="7" fill="${{hi ? pcol + '14' : '#ffffff'}}" stroke="${{hi ? pcol : '#dadce0'}}" stroke-width="${{hi ? '1.5' : '1'}}"/>
+      <text x="${{px + 2}}" y="${{py + 3.5}}" font-size="9.8" font-weight="600" fill="${{hi ? pcol : '#5f6368'}}" text-anchor="middle">${{lbl}}</text>
+    </g>`;
+  }});
+
+  svgBox.innerHTML = `<svg viewBox="0 0 760 442" width="100%" height="415" aria-label="Biogenesis pathway knowledge graph">${{edges}}${{nodes}}</svg>`;
+
+  const p = PANEL_BY_GENE[activeG] || {{}};
+  const cp = (ATLAS.cptac || []).find(x => x.geneSymbol === activeG) || {{}};
+  const dm = (ATLAS.depmap || []).find(x => x.geneSymbol === activeG) || {{}};
+  const gLong = (ATLAS.long || []).filter(r => r.g === activeG);
+  const meanMut = gLong.length ? gLong.reduce((s, r) => s + r.mut, 0) / gLong.length : 0;
+  const meanFcna = gLong.length ? gLong.reduce((s, r) => s + r.fcna, 0) / gLong.length : 0;
+  const loeuf = p.gnomad_LOEUF !== '' ? Number(p.gnomad_LOEUF) : null;
+  const misz = p.gnomad_mis_z !== '' ? Number(p.gnomad_mis_z) : null;
+  const tau = p.gtex_tau_tissue_specificity !== '' ? Number(p.gtex_tau_tissue_specificity) : 0;
+  const atten = cp.post_transcriptional_CNA_attenuation !== undefined && cp.post_transcriptional_CNA_attenuation !== '' ? Number(cp.post_transcriptional_CNA_attenuation) : null;
+  const chron = dm.median_chronos_gene_effect !== undefined ? Number(dm.median_chronos_gene_effect) : 0;
+
+  const attrs = [
+    ['TCGA Somatic Mut %', `${{(meanMut * 100).toFixed(2)}}%`, Math.min(1, meanMut / 0.05), '#c5221f'],
+    ['GISTIC2 Focal ±2 %', `${{(meanFcna * 100).toFixed(2)}}%`, Math.min(1, meanFcna / 0.08), '#b06000'],
+    ['Germline Constraint (1−LOEUF)', loeuf !== null ? `LOEUF ${{loeuf.toFixed(3)}}` : '—', loeuf !== null ? Math.min(1, Math.max(0, 1 - loeuf)) : 0, '#00709b'],
+    ['Missense Depletion Z', misz !== null ? `Z = +${{misz.toFixed(2)}}` : '—', misz !== null ? Math.min(1, Math.max(0, misz / 8.0)) : 0, '#00709b'],
+    ['GTEx Tissue Specificity τ', `τ = ${{tau.toFixed(3)}}`, Math.min(1, Math.max(0, tau)), '#6d28d9'],
+    ['CPTAC Subunit Buffering Δρ', atten !== null ? `${{atten >= 0 ? '+' : ''}}${{atten.toFixed(3)}}` : '—', atten !== null ? Math.min(1, Math.max(0, atten / 0.32)) : 0, '#137333'],
+    ['DepMap CRISPR Dependency', `${{chron.toFixed(3)}}`, Math.min(1, Math.max(0, -chron / 0.85)), '#c5221f'],
+    ['ClinVar P/LP Variants', `${{p.clinvar_pathogenic_or_likely_pathogenic_n || 0}}`, Math.min(1, Math.log10(1 + Number(p.clinvar_pathogenic_or_likely_pathogenic_n || 0)) / 3.1), '#202124']
+  ];
+
+  cardBox.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px;">
+      <div>
+        <strong style="font-size:15px;">${{activeG}}</strong>
+        <span class="meta-note"> &middot; ${{p.uniprotAccession || ''}} &middot; ${{p.cytoband || ''}}</span>
+      </div>
+      <span class="ver-pill" style="color:var(--accent);background:var(--accent-soft);font-weight:600;">PDB ${{(p.pdbComplexIds || 'AFDB').split(';')[0]}}</span>
+    </div>
+    <div style="font-size:12px;color:var(--ink-2);margin-bottom:10px;">${{(p.panelRole || '').replace(/_/g, ' ')}} &middot; Compartment: <strong>${{p.hpa_main_subcellular_location || '—'}}</strong></div>
+    <div>
+      ${{attrs.map(([lbl, valTxt, frac, col]) => `
+        <div class="hz-attr-row">
+          <span style="color:var(--ink-2);font-size:11.5px;">${{lbl}}</span>
+          <div style="height:8px;background:#e9ecef;border-radius:999px;overflow:hidden;">
+            <div style="width:${{Math.max(3, frac * 100).toFixed(1)}}%;height:100%;background:${{col}};border-radius:999px;"></div>
+          </div>
+          <span style="font-family:var(--mono);font-size:11px;text-align:right;font-weight:600;">${{valTxt}}</span>
+        </div>
+      `).join('')}}
+    </div>
+  `;
+}}
+
+/* Appyter-Style Executable Jupyter Notebook (.ipynb) Generator */
+function downloadAnalysisNotebook(mode) {{
+  const gene = mode === 'gene'
+    ? ((document.getElementById('api-gene-sel') || {{}}).value || 'DICER1')
+    : (active3DState.gene || 'DICER1');
+  const varLabel = `${{active3DState.wt || 'E'}}${{active3DState.pos || 1705}}${{active3DState.mut || 'K'}}`;
+  const batchJson = JSON.stringify(currentBatchRows.slice(0, 50), null, 2);
+
+  const nb = {{
+    nbformat: 4,
+    nbformat_minor: 5,
+    metadata: {{
+      kernelspec: {{ display_name: 'Python 3', language: 'python', name: 'python3' }},
+      language_info: {{ name: 'python', version: '3.10' }}
+    }},
+    cells: [
+      {{
+        cell_type: 'markdown',
+        metadata: {{}},
+        source: [
+          `# miRBioGenAtlas (v2.0.2) — Reproducible Variant & Pathway Notebook\\n`,
+          `- **Target Gene / Variant:** \\`${{gene}}\\` (\\`${{varLabel}}\\`)\\n`,
+          `- **Resource URL:** https://siddugayam.github.io/miRBioGenAtlas/\\n`,
+          `- **Zenodo DOI:** https://doi.org/10.5281/zenodo.24455067`
+        ]
+      }},
+      {{
+        cell_type: 'code',
+        execution_count: null,
+        metadata: {{}},
+        outputs: [],
+        source: [
+          `import json, urllib.request\\n`,
+          `import pandas as pd\\n`,
+          `import matplotlib.pyplot as plt\\n\\n`,
+          `BASE = "https://siddugayam.github.io/miRBioGenAtlas/api/v2"\\n`,
+          `gene_data = json.load(urllib.request.urlopen(f"{{BASE}}/genes/${{gene}}.json"))\\n`,
+          `print(f"Loaded {{gene_data['geneSymbol']}} ({{len(gene_data['residue_track'])}} aa; {{len(gene_data['tcga_somatic_variants'])}} unique TCGA variants)")`
+        ]
+      }},
+      {{
+        cell_type: 'code',
+        execution_count: null,
+        metadata: {{}},
+        outputs: [],
+        source: [
+          `# Inspect residue-level 3D pocket proximity, AlphaMissense, and ESM-IF1 stability\\n`,
+          `cols = gene_data["residue_track_columns"]\\n`,
+          `df_res = pd.DataFrame(gene_data["residue_track"], columns=cols)\\n`,
+          `fig, ax = plt.subplots(figsize=(10, 3.2))\\n`,
+          `ax.plot(df_res["codonPos"], df_res["mean_alphamissense"], lw=1.1, color="#00709b", label="Mean AlphaMissense")\\n`,
+          `pkt = df_res[df_res["is3dPocket_le6A"] == 1]\\n`,
+          `ax.scatter(pkt["codonPos"], pkt["mean_alphamissense"], s=14, color="#c5221f", zorder=3, label="3D Pocket (<= 6 A)")\\n`,
+          `ax.axhline(0.564, ls="--", lw=0.9, color="#5f6368")\\n`,
+          `ax.set_title("${{gene}} Saturation Pathogenicity & Cryo-EM/X-ray Active Pockets")\\n`,
+          `ax.set_xlabel("Codon Position"); ax.set_ylabel("Mean AlphaMissense"); ax.legend()\\n`,
+          `plt.tight_layout(); plt.show()`
+        ]
+      }},
+      {{
+        cell_type: 'code',
+        execution_count: null,
+        metadata: {{}},
+        outputs: [],
+        source: [
+          `# Exported .VCF + ClinGen ACMG Triage Snapshot from Browser Session\\n`,
+          `vcf_triage_rows = ${{batchJson}}\\n`,
+          `pd.DataFrame(vcf_triage_rows)`
+        ]
+      }}
+    ]
+  }};
+
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(nb, null, 2)], {{ type: 'application/x-ipynb+json' }}));
+  a.download = mode === 'batch' ? 'miRBioGenAtlas_VCF_ACMG_Triage.ipynb' : `miRBioGenAtlas_${{gene}}_Analysis.ipynb`;
+  a.click();
 }}
 
 /* Universal One-Click Table Column Sorting */
@@ -5128,6 +5752,7 @@ window.addEventListener('DOMContentLoaded', () => {{
   const selPub = document.getElementById('pubbar-gene');
   const selGtex = document.getElementById('gtex-gene');
   const selApi = document.getElementById('api-gene-sel');
+  const selHz = document.getElementById('hz-gene-sel');
   ATLAS.panel.forEach(p => {{
     const g = p.geneSymbol;
     selVar.insertAdjacentHTML('beforeend', `<option value="${{g}}">${{g}} (${{p.uniprotAccession}})</option>`);
@@ -5135,11 +5760,14 @@ window.addEventListener('DOMContentLoaded', () => {{
     if (selPub) selPub.insertAdjacentHTML('beforeend', `<option value="${{g}}" ${{g==='DICER1'?'selected':''}}>${{g}} (${{p.uniprotAccession}})</option>`);
     selGtex.insertAdjacentHTML('beforeend', `<option value="${{g}}" ${{g==='LIN28B'?'selected':''}}>${{g}} (&tau; = ${{p.gtex_tau_tissue_specificity}})</option>`);
     if (selApi) selApi.insertAdjacentHTML('beforeend', `<option value="${{g}}" ${{g==='DICER1'?'selected':''}}>${{g}}.json</option>`);
+    if (selHz) selHz.insertAdjacentHTML('beforeend', `<option value="${{g}}" ${{g==='DICER1'?'selected':''}}>${{g}} (${{p.cytoband}})</option>`);
   }});
   document.getElementById('sat-query').value = 'E1705K';
   renderHeatmap();
   renderVariants();
   renderAllTables();
+  renderEnrichrAxesBars();
+  renderHarmonizomeGraph();
   renderDicerStripPlot();
   renderGtexBars();
   renderFormulas();

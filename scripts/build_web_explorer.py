@@ -17,6 +17,7 @@ from explainer_content import (
     SOURCE_CONSORTIA,
     TERM_GLOSSARY,
 )
+from plot_precompute import build_interactive_plot_bundle
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parent.parent
 DATA_DIR = REPO_ROOT / "data"
@@ -388,6 +389,7 @@ def build_web_explorer():
         "glossary": TERM_GLOSSARY,
         "cds_genomic": cds_genomic,
         "id_lookup": id_lookup,
+        "plots": build_interactive_plot_bundle(),
     }
 
     # Build static REST-style JSON API v2 under docs/api/v2/
@@ -2065,8 +2067,10 @@ def build_web_explorer():
               <option value="Tolerated_Neutral">Neutral</option>
             </select>
             <input type="text" class="ctrl-input" id="var-q" placeholder="Filter variant, study, ClinVar..." oninput="renderVariants()">
+            <button class="btn-subtle" style="height:34px;" onclick="downloadContainerSVG('tcga-plm-if1-plot','miRBioGenAtlas_TCGA_PLM_vs_IF1.svg')">Plot SVG</button>
             <button class="btn-action" onclick="exportFilteredVariantsCSV()">Export CSV</button>
           </div>
+          <div id="tcga-plm-if1-plot" class="svg-track" style="margin-bottom:14px;"></div>
           <div class="table-guide">
             <span><strong>Reading Guide:</strong> <code>RNA / Metal (&Aring;)</code> = heavy-atom distance in Cryo-EM/X-ray PDB (<strong>&le;6.0 &Aring;</strong> = active pocket) &middot; <code>AlphaMissense &ge; 0.564</code> pathogenic &middot; <code>ESM-IF1 &gt; &minus;1.5</code> fold intact vs <code>&le; &minus;1.5</code> unfolding.</span>
             <span class="meta-note">Click <strong>View</strong> to load in 3D &middot; Click <code>&#8597;</code> headers to sort &middot; Hover dotted headers for LaTeX</span>
@@ -2184,9 +2188,13 @@ def build_web_explorer():
       <div id="pc-ranking" class="subpanel pc-sub">
         <div class="card">
           <div class="card-head">
-            <h2>Synteny-Aware Patient Pathway Burden (Excluding TP53)</h2>
-            <span class="meta-note">Collapses tandem 1p34.3 (AGO1/3/4) &amp; 18q21.1 (SMAD2/4) clusters</span>
+            <div>
+              <h2>Synteny-Aware Patient Pathway Burden (Excluding TP53)</h2>
+              <div class="meta-note" style="margin-top:2px;">Collapses tandem 1p34.3 (AGO1/3/4) &amp; 18q21.1 (SMAD2/4) clusters &middot; Contrasts broad GISTIC2 &ne; 0 inflation against strict focal &plusmn;2</div>
+            </div>
+            <button class="btn-subtle" onclick="downloadContainerSVG('pc-burden-plot','miRBioGenAtlas_32Study_Pathway_Burden.svg')">Export SVG</button>
           </div>
+          <div id="pc-burden-plot" class="svg-track" style="margin-bottom:14px;"></div>
           <div class="table-guide">
             <span><strong>Reading Guide:</strong> <strong>Core-10</strong> = dedicated maturation/RISC enzymes &middot; <strong>Extended-12</strong> = +<code>LIN28A/B</code> &middot; <strong>Panel-14</strong> = +<code>SMAD2/4</code> (<code>TP53</code> excluded so ubiquitous p53 loss does not mask miRNA-pathway specificity). Co-deleted <code>1p34.3</code> or <code>18q21.1</code> genes count once per patient.</span>
             <span class="meta-note"><code>*</code> = Low-N study (N &lt; 100) &middot; Click <code>&#8597;</code> to sort</span>
@@ -2248,9 +2256,13 @@ def build_web_explorer():
       <div id="mir-bench" class="subpanel mir-sub active">
         <div class="card">
           <div class="card-head">
-            <h2>Mature miRNA-seq &amp; RISC Target Benchmarks</h2>
-            <span class="meta-note">9,578 miRNA-seq &middot; 192 canonical duplexes</span>
+            <div>
+              <h2>Mature miRNA-seq &amp; RISC Target Benchmarks</h2>
+              <div class="meta-note" style="margin-top:2px;">9,578 miRNA-seq &middot; 192 canonical duplexes &middot; Paired Group-B control vs Group-A altered median shifts</div>
+            </div>
+            <button class="btn-subtle" onclick="downloadContainerSVG('mir-bench-plot','miRBioGenAtlas_SmallRNA_Benchmarks.svg')">Export SVG</button>
           </div>
+          <div id="mir-bench-plot" class="svg-track" style="margin-bottom:14px;"></div>
           <div class="table-guide">
             <span><strong>Reading Guide:</strong> <strong>Shift</strong> = <code>Median(Group A) &minus; Median(Group B)</code> evaluated by tie-corrected two-sided Wilcoxon&ndash;Mann&ndash;Whitney test &middot; Negative <code>Duplex 5p:3p</code> shift = selective 5p cleavage loss; positive <code>Target Z</code> shift = target mRNA derepression; <code>hsa-miR-451a</code> = DICER1-independent AGO2-Slicer control.</span>
             <span class="meta-note">Hover dotted headers for LaTeX equations &amp; citations</span>
@@ -2365,9 +2377,21 @@ def build_web_explorer():
       <div id="clin-roc" class="subpanel clin-sub active">
         <div class="card">
           <div class="card-head">
-            <h2>ClinVar Pathogenic vs Benign Missense Discrimination</h2>
-            <span class="meta-note">Non-circular clinical benchmark</span>
+            <div>
+              <h2>ClinVar Pathogenic vs Benign Missense Discrimination</h2>
+              <div class="meta-note" style="margin-top:2px;">Non-circular clinical benchmark &middot; Empirical multi-predictor ROC curves &amp; Hanley&ndash;McNeil 95% CIs</div>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+              <select id="roc-sub-sel" onchange="renderClinvarRocPlot()">
+                <option value="All15_Missense_AllStars">Subset: All-15 Missense (n = 612)</option>
+                <option value="All15_Missense_HighConf_ge2Stars">Subset: High-Confidence &ge;2-Star (n = 384)</option>
+                <option value="NonTP53_14Genes_Missense_AllStars">Subset: Non-TP53 14 Genes (n = 222)</option>
+                <option value="Core10_Biogenesis_Missense_AllStars">Subset: Core-10 Biogenesis (n = 170)</option>
+              </select>
+              <button class="btn-subtle" onclick="downloadContainerSVG('clinvar-roc-plot','miRBioGenAtlas_ClinVar_ROC.svg')">Export SVG</button>
+            </div>
           </div>
+          <div id="clinvar-roc-plot" class="svg-track" style="margin-bottom:14px;"></div>
           <div class="table-guide">
             <span><strong>Reading Guide:</strong> Evaluates zero-shot predictors on independent NCBI ClinVar Pathogenic/LP vs Benign/LB missense variants &middot; <strong>ROC-AUC</strong>: <code>0.50</code> = random, <code>1.00</code> = ideal separation [Hanley&ndash;McNeil 95% CI] &middot; <strong>PR-AUC (Base)</strong>: precision-recall area vs pathogenic prevalence baseline.</span>
             <span class="meta-note"><code>1star+</code> restricts to multi-submitter / expert-reviewed stars &ge;1</span>
@@ -2392,7 +2416,9 @@ def build_web_explorer():
         <div class="card" style="margin-bottom:16px;">
           <div class="card-head">
             <h2>MSK-IMPACT (N = 10,945) vs TCGA (N = 10,195) Replication</h2>
+            <button class="btn-subtle" onclick="downloadContainerSVG('msk-rep-plot','miRBioGenAtlas_MSK_IMPACT_Replication.svg')">Export SVG</button>
           </div>
+          <div id="msk-rep-plot" class="svg-track" style="margin-bottom:14px;"></div>
           <div class="table-guide">
             <span><strong>Reading Guide:</strong> Compares somatic coding mutation prevalence in prospective clinical sequencing (<strong>MSK-IMPACT</strong>, primary + metastatic) against <strong>TCGA</strong> primary tumours &middot; <strong>3D Pocket %</strong> = mutations hitting active-site residues (&le;6 &Aring;).</span>
             <span class="meta-note">Genes absent from earlier MSK-IMPACT bait sets show lower profiled N</span>
@@ -2430,7 +2456,9 @@ def build_web_explorer():
         <div class="card" style="margin-bottom:16px;">
           <div class="card-head">
             <h2>Germline Constraint (gnomAD v4), Localisation (HPA) &amp; Tractability</h2>
+            <button class="btn-subtle" onclick="downloadContainerSVG('gnomad-scatter-plot','miRBioGenAtlas_gnomAD_Constraint.svg')">Export SVG</button>
           </div>
+          <div id="gnomad-scatter-plot" class="svg-track" style="margin-bottom:14px;"></div>
           <div class="table-guide">
             <span><strong>Reading Guide:</strong> <code>LOEUF &lt; 0.35</code> &amp; <code>pLI &ge; 0.90</code> = severe human germline LoF intolerance (&gt;800k exomes/genomes) &middot; <code>Missense Z &ge; 3.09</code> = missense-depleted &middot; <strong>Specificity (&tau;)</strong>: <code>0</code> = ubiquitous housekeeping, <code>1</code> = tissue-restricted (e.g. testis <code>LIN28A/B &gt; 0.97</code>).</span>
             <span class="meta-note">Open Targets <code>Ligandable</code> = small-molecule binding pocket</span>
@@ -2465,7 +2493,9 @@ def build_web_explorer():
         <div class="card" style="margin-bottom:16px;">
           <div class="card-head">
             <h2>CPTAC Proteogenomics (N = 1,002) &amp; DepMap CRISPR Essentiality (N = 1,208)</h2>
+            <button class="btn-subtle" onclick="downloadContainerSVG('cptac-depmap-plot','miRBioGenAtlas_CPTAC_DepMap.svg')">Export SVG</button>
           </div>
+          <div id="cptac-depmap-plot" class="svg-track" style="margin-bottom:14px;"></div>
           <div class="table-guide">
             <span><strong>Reading Guide:</strong> <strong>Buffering &Delta;&rho;</strong> = <code>&rho;(CNA,mRNA) &minus; &rho;(CNA,Protein)</code> (&gt;+0.15 indicates post-transcriptional degradation of unbound complex partners) &middot; <strong>Chronos</strong>: <code>0</code> = neutral, <code>&le;&minus;0.5</code> = cell-line dependency, <code>&le;&minus;1.0</code> = pan-essential.</span>
             <span class="meta-note"><span class="leg-item"><i class="dot dot-crimson"></i>Essential</span> vs <span class="leg-item"><i class="dot dot-petrol"></i>Buffered paralog</span></span>
@@ -2506,10 +2536,18 @@ def build_web_explorer():
       <div id="clin-surv" class="subpanel clin-sub">
         <div class="card" style="margin-bottom:16px;">
           <div class="card-head">
-            <h2>Stratified Log-Rank &amp; Multivariable Breslow Cox Survival</h2>
+            <div>
+              <h2>Kaplan&ndash;Meier Survival Curves, Numbers at Risk &amp; Multivariable Breslow Cox Forest Plot</h2>
+              <div class="meta-note" style="margin-top:2px;">Exact step survival &amp; Greenwood 95% CIs paired with cancer-type-stratified log-rank &amp; multivariable Cox HRs</div>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+              <select id="km-select" onchange="renderSurvKmAndForestPlot()"></select>
+              <button class="btn-subtle" onclick="downloadContainerSVG('surv-km-forest-plot','miRBioGenAtlas_KaplanMeier_Cox.svg')">Export SVG</button>
+            </div>
           </div>
+          <div id="surv-km-forest-plot" class="svg-track" style="margin-bottom:14px;"></div>
           <div class="table-guide">
-            <span><strong>Reading Guide:</strong> <strong>HR &gt; 1.0</strong> = higher hazard (shorter survival) compared strictly within histological cancer-type strata (<code>OS</code> Overall, <code>DSS</code> Disease-Specific, <code>PFI</code> Progression-Free) &middot; <strong>Multivariable Cox HR</strong> adjusts simultaneously for Age, Sex, AJCC Stage &amp; TMB.</span>
+            <span><strong>Reading Guide:</strong> <strong>HR &gt; 1.0</strong> = higher hazard (shorter survival) compared strictly within histological cancer-type strata (<code>OS</code> Overall, <code>DSS</code> Disease-Specific, <code>PFI</code> Progression-Free) &middot; <strong>Multivariable Cox HR</strong> adjusts simultaneously for Age, Sex, AJCC Stage &amp; TMB. Click any benchmark in the forest plot to switch its Kaplan&ndash;Meier curve.</span>
           </div>
           <div class="table-wrap">
             <table id="surv-table">
@@ -2526,7 +2564,11 @@ def build_web_explorer():
           </div>
         </div>
         <div class="card">
-          <div class="card-head"><h2>Homologous Recombination Deficiency (HRD) &amp; Immune Benchmarks</h2></div>
+          <div class="card-head">
+            <h2>Homologous Recombination Deficiency (HRD) Across 8q24.3 AGO2 GISTIC2 States &amp; Immune Benchmarks</h2>
+            <button class="btn-subtle" onclick="downloadContainerSVG('hrd-gistic-plot','miRBioGenAtlas_AGO2_HRD_BoxPlot.svg')">Export SVG</button>
+          </div>
+          <div id="hrd-gistic-plot" class="svg-track" style="margin-bottom:14px;"></div>
           <div class="table-guide">
             <span><strong>Reading Guide:</strong> <strong>HRD Score</strong> = <code>LOH + LST + TAI</code> genomic scar sum across 9,899 tumours (<code>&ge;42</code> clinical HRD threshold; focal <code>8q24.3 AGO2 +2</code> co-amplifies with chromosomal instability, median 33 vs 7).</span>
           </div>
@@ -2551,7 +2593,9 @@ def build_web_explorer():
               <h2>Pediatric Oncology Validation Across 6 Cohorts (N = 3,511 Childhood Tumours)</h2>
               <div class="meta-note" style="margin-top:2px;">NCI TARGET (Wilms, Neuroblastoma, Osteosarcoma, Rhabdoid), DKFZ Pediatric Pan-Cancer &amp; European MAPPYACTS</div>
             </div>
+            <button class="btn-subtle" onclick="downloadContainerSVG('ped-overview-plot','miRBioGenAtlas_Pediatric_3D_Overview.svg')">Export SVG</button>
           </div>
+          <div id="ped-overview-plot" class="svg-track" style="margin-bottom:14px;"></div>
           <div class="table-guide">
             <span><strong>Reading Guide:</strong> Captures childhood nuclear Microprocessor (<code>DROSHA E1147K / D1151G</code>, <code>DGCR8 E518K</code>) and cytoplasmic <code>DICER1</code> hotspots plus chromosome <code>6q16.3 LIN28B</code> copy gains across Wilms&rsquo; tumour and osteosarcoma.</span>
           </div>
@@ -2598,14 +2642,19 @@ def build_web_explorer():
               <h2>Lineage-Deconfounded Small-Molecule Pharmacogenomics (266 Oncology Drugs &middot; 224,202 Curves)</h2>
               <div class="meta-note" style="margin-top:2px;">Broad CCLE / Sanger GDSC dose-response screens matched to 15-gene CNA, mRNA &amp; mutations &middot; Verified by Nutlin-3a&ndash;TP53 positive control (p = 4.4e-30)</div>
             </div>
-            <select id="pgx-filter" onchange="renderPharmacogenomicBars()">
-              <option value="ALL">Biomarker: All Sensitive Hits</option>
-              <option value="LIN28">LIN28A/B Oncofetal Reactivation</option>
-              <option value="1p34.3">1p34.3 AGO1/3/4 Depletion</option>
-              <option value="Core-10">Core-10 Pathogenic Mutants</option>
-              <option value="CTRL">Include Nutlin-3a Positive Control</option>
-            </select>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+              <select id="pgx-filter" onchange="renderPharmacogenomicBars()">
+                <option value="ALL">Biomarker: All Sensitive Hits</option>
+                <option value="LIN28">LIN28A/B Oncofetal Reactivation</option>
+                <option value="1p34.3">1p34.3 AGO1/3/4 Depletion</option>
+                <option value="Core-10">Core-10 Pathogenic Mutants</option>
+                <option value="CTRL">Include Nutlin-3a Positive Control</option>
+              </select>
+              <select id="pgx-compound-sel" onchange="renderPgxBoxPlot(this.value)"></select>
+              <button class="btn-subtle" onclick="downloadContainerSVG('pgx-box-plot','miRBioGenAtlas_Pharmacogenomics_IC50.svg')">Export SVG</button>
+            </div>
           </div>
+          <div id="pgx-box-plot" class="svg-track" style="margin-bottom:12px;"></div>
           <div id="pgx-bars-wrap" class="enrichr-bars"></div>
           <div class="table-guide">
             <span><strong>Reading Guide:</strong> <strong>Fold IC50 &lt; 1.0</strong> and <strong>&Delta;AUC &lt; 0</strong> indicate lower required drug concentration (higher sensitivity) in the altered group &middot; <strong>Lineage-Adj p</strong> tests tissue-centered <code>log10(IC50)</code> residuals (Eq. <code>F18</code>) so haematopoietic vs solid or SCLC vs NSCLC lineage differences are removed.</span>
@@ -2735,8 +2784,8 @@ def build_web_explorer():
       <div id="doc-datasets" class="subpanel doc-sub">
         <div class="card" style="margin-bottom:16px;">
           <div class="card-head">
-            <h2>10 Integrated Public Consortia</h2>
-            <span class="meta-note">46 SHA-256-verified raw archives</span>
+            <h2>12 Integrated Public Consortia</h2>
+            <span class="meta-note">47 SHA-256-verified raw archives</span>
           </div>
           <div class="table-wrap">
             <table id="consortia-sources-table">
@@ -2747,7 +2796,7 @@ def build_web_explorer():
         </div>
         <div class="card">
           <div class="card-head">
-            <h2>41 Derived CSV / CSV.GZ Datasets</h2>
+            <h2>44 Derived CSV / CSV.GZ Datasets</h2>
             <input type="text" class="ctrl-input" id="ds-q" placeholder="Filter datasets..." oninput="renderDatasetsCatalogue()" style="width:220px;">
           </div>
           <div class="table-wrap">
@@ -2795,7 +2844,7 @@ def build_web_explorer():
 
       <div id="doc-glossary" class="subpanel doc-sub">
         <div class="table-guide" style="margin-bottom:14px;">
-          <span><strong>Interactive Term Glossary:</strong> Every dotted metric header across the portal links to these 51 definitions, biological thresholds, LaTeX equations, and primary literature citations.</span>
+          <span><strong>Interactive Term Glossary:</strong> Every dotted metric header across the portal links to these 52 definitions, biological thresholds, LaTeX equations, and primary literature citations.</span>
         </div>
         <div class="controls" style="margin-bottom:16px;">
           <input type="text" class="ctrl-input" id="gloss-q" placeholder="Filter glossary terms (e.g. LOEUF, GISTIC2, ESM-IF1, Chronos, HRD)..." oninput="renderGlossaryCards()" style="width:360px;">
@@ -2834,7 +2883,7 @@ def build_web_explorer():
   <div id="gd-math" class="eq-math-box" style="margin-bottom:8px;"></div>
   <div id="gd-vars" class="eq-vars" style="margin-top:0;margin-bottom:16px;"></div>
   <ul id="gd-points" style="padding-left:18px;margin:0 0 20px;color:var(--ink-2);font-size:13px;line-height:1.6;"></ul>
-  <button class="btn-action" style="width:100%;" onclick="closeGuideDrawer();openFormulaTab();">Browse All 16 LaTeX Equations &rarr;</button>
+  <button class="btn-action" style="width:100%;" onclick="closeGuideDrawer();openFormulaTab();">Browse All 18 LaTeX Equations &rarr;</button>
 </aside>
 
 <!-- Clean Home-Page About, Authors, Citation & Access Section -->
@@ -2845,13 +2894,13 @@ def build_web_explorer():
         <div style="font-family:var(--mono);font-size:11px;color:var(--accent);font-weight:600;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:4px;">About the Resource</div>
         <h2 style="margin:0 0 8px;font-size:18px;font-weight:650;letter-spacing:-0.02em;">miRBioGenAtlas (v2.0.2)</h2>
         <p style="margin:0;color:var(--ink-2);font-size:13px;line-height:1.58;">
-          <strong>miRBioGenAtlas</strong> is an open-access, multi-consortium reference of the human microRNA biogenesis machinery integrating somatic coding mutations, chromosome-arm-deconfounded copy-number alterations, 213,940-variant 3D structural and language-model saturation scores, and endogenous mature <code>5p:3p</code> small-RNA readouts across 21,140 sequenced human tumours. All 3D side-chain modelling and queries execute locally in your browser with zero tracking or data upload.
+          <strong>miRBioGenAtlas</strong> is an open-access, multi-consortium reference of the human microRNA biogenesis machinery integrating somatic coding mutations, chromosome-arm-deconfounded copy-number alterations, 213,940-variant 3D structural and language-model saturation scores, endogenous mature <code>5p:3p</code> small-RNA readouts, pediatric oncogenomics, and 266-drug pharmacogenomics across 24,651 sequenced human tumours. All 3D side-chain modelling and queries execute locally in your browser with zero tracking or data upload.
         </p>
 
         <div class="pillars-row">
           <div class="pillar-tile">
             <div style="font-weight:600;font-size:12.5px;margin-bottom:2px;">Reproducible by Design</div>
-            <div style="font-size:11.5px;color:var(--ink-2);">Built deterministically from 46 SHA-256-verified raw snapshots with 7 automated integrity tests.</div>
+            <div style="font-size:11.5px;color:var(--ink-2);">Built deterministically from 47 SHA-256-verified raw snapshots with 8 automated integrity tests.</div>
           </div>
           <div class="pillar-tile">
             <div style="font-weight:600;font-size:12.5px;margin-bottom:2px;">Open Dual Licensing</div>
@@ -2859,7 +2908,7 @@ def build_web_explorer():
           </div>
           <div class="pillar-tile">
             <div style="font-weight:600;font-size:12.5px;margin-bottom:2px;">Instant CLI &amp; Bulk Data</div>
-            <div style="font-size:11.5px;color:var(--ink-2);">41 CSV/CSV.GZ tables on Zenodo plus offline Python CLI: <code>query_variant.py DICER1 E1705K</code>.</div>
+            <div style="font-size:11.5px;color:var(--ink-2);">44 CSV/CSV.GZ tables plus offline Python CLI: <code>query_variant.py DICER1 E1705K</code>.</div>
           </div>
         </div>
       </div>
@@ -4654,6 +4703,7 @@ function renderVariants() {{
       <td>${{v.cohorts}}</td>
     </tr>`;
   }}).join('');
+  renderTcgaScatterPlot();
 }}
 
 function renderGtexBars() {{
@@ -4875,7 +4925,7 @@ function renderAllTables() {{
   `).join('');
 
   document.querySelector('#surv-table tbody').innerHTML = ATLAS.surv_bench.map(s => `
-    <tr>
+    <tr style="cursor:pointer;" onclick="selectSurvBenchmark('${{s.test_id}}')" title="Click to plot Kaplan-Meier curve for ${{s.test_id}}">
       <td><strong>${{s.test_id.split('_').slice(0,2).join('_')}}</strong></td><td>${{s.cohort}}</td><td><code>${{s.endpoint}}</code></td>
       <td>${{s.events_altered}}/${{s.n_altered}}</td><td>${{s.events_control}}/${{s.n_control}}</td>
       <td><strong>${{Number(s.hazard_ratio_stratified).toFixed(2)}}</strong> [${{Number(s.hr_ci95_low).toFixed(2)}}–${{Number(s.hr_ci95_high).toFixed(2)}}]</td>
@@ -4963,7 +5013,7 @@ function renderPharmacogenomicBars() {{
       const foldSens = 1.0 / Math.max(0.08, Number(r.fold_ic50_ratio));
       const pct = Math.min(100, Math.max(16, (Math.log2(foldSens) / Math.log2(9.5)) * 100));
       const alpha = (0.28 - (i / 14) * 0.14).toFixed(2);
-      return `<div class="enrichr-row">
+      return `<div class="enrichr-row" style="cursor:pointer;" onclick="selectPgxCompound('${{r.benchmark_id}}')" title="Click to plot cell-line IC50 distribution for ${{r.compound}}">
         <div class="enrichr-fill" style="width:${{pct.toFixed(1)}}%;background:linear-gradient(90deg, rgba(0,112,155,${{alpha}}) 0%, rgba(19,115,51,0.10) 100%);"></div>
         <span class="enrichr-lbl"><strong>${{r.compound}}</strong> &middot; <span style="color:var(--ink-2);">${{r.molecular_target}}</span> <span class="meta-note">[${{r.biomarker_stratum.split(' ')[0]}}]</span></span>
         <span class="enrichr-val" style="font-family:var(--mono);font-size:11.5px;"><strong>${{foldSens.toFixed(1)}}&times;</strong> lower IC50 &middot; adj p = <strong>${{r.lineage_adj_p_value}}</strong></span>
@@ -4972,7 +5022,7 @@ function renderPharmacogenomicBars() {{
   }}
   const tb = document.querySelector('#pgx-table tbody');
   if (tb) {{
-    tb.innerHTML = rows.map(r => `<tr>
+    tb.innerHTML = rows.map(r => `<tr style="cursor:pointer;" onclick="selectPgxCompound('${{r.benchmark_id}}')" title="Click to plot cell-line IC50 distribution for ${{r.compound}}">
       <td><strong>${{r.biomarker_stratum}}</strong></td>
       <td><code>${{r.compound}}</code></td>
       <td>${{r.molecular_target}}</td>
@@ -4983,6 +5033,11 @@ function renderPharmacogenomicBars() {{
       <td>${{r.p_value_two_sided}}</td>
       <td><strong>${{r.lineage_adj_p_value}}</strong></td>
     </tr>`).join('');
+  }}
+  const selEl = document.getElementById('pgx-compound-sel');
+  if (selEl && rows.length && !rows.some(r => r.benchmark_id === selEl.value)) {{
+    selEl.value = rows[0].benchmark_id;
+    renderPgxBoxPlot(rows[0].benchmark_id);
   }}
 }}
 
@@ -5909,6 +5964,1021 @@ function renderDmsHeatmap() {{
   </svg>`;
 }}
 
+/* ==========================================================================
+   Direct Interactive SVG Plots & Vector Exports Across Analytical Sub-Tabs
+   ========================================================================== */
+function escSvg(s) {{
+  return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}}
+
+function downloadContainerSVG(elId, filename) {{
+  const box = document.getElementById(elId);
+  if (!box) return;
+  const svgEl = box.querySelector('svg');
+  if (!svgEl) return;
+  const clone = svgEl.cloneNode(true);
+  clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+  const vb = (clone.getAttribute('viewBox') || '0 0 1040 360').split(/\\s+/);
+  const bg = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+  bg.setAttribute('x', vb[0] || '0');
+  bg.setAttribute('y', vb[1] || '0');
+  bg.setAttribute('width', vb[2] || '1040');
+  bg.setAttribute('height', vb[3] || '360');
+  bg.setAttribute('fill', '#ffffff');
+  clone.insertBefore(bg, clone.firstChild);
+  const xml = '<?xml version="1.0" encoding="UTF-8"?>\\n' + new XMLSerializer().serializeToString(clone);
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([xml], {{type: 'image/svg+xml;charset=utf-8'}}));
+  a.download = filename || 'miRBioGenAtlas_plot.svg';
+  a.click();
+}}
+
+/* 1. Observed TCGA Variants: ESM-2 Evolutionary LLR vs ESM-IF1 3D Fold Stability Scatter */
+function renderTcgaScatterPlot() {{
+  const wrap = document.getElementById('tcga-plm-if1-plot');
+  if (!wrap) return;
+  const pts = (currentFilteredVars || []).filter(v => v.esm !== null && v.if1 !== null);
+  if (!pts.length) {{
+    wrap.innerHTML = '<div style="padding:18px;text-align:center;color:var(--ink-3);font-size:12.5px;">No missense variants with paired ESM-2 &amp; ESM-IF1 3D coordinates match the current filter (truncating variants lack missense fold scores).</div>';
+    return;
+  }}
+  const W = 1040, H = 295, padL = 64, padR = 28, padT = 28, padB = 42;
+  const pw = W - padL - padR, ph = H - padT - padB;
+  const xMin = -16.5, xMax = 2.0, yMin = -12.5, yMax = 4.0;
+  const sx = x => padL + ((Math.max(xMin, Math.min(xMax, x)) - xMin) / (xMax - xMin)) * pw;
+  const sy = y => padT + (1 - (Math.max(yMin, Math.min(yMax, y)) - yMin) / (yMax - yMin)) * ph;
+
+  const xThr = sx(-5.0), yThr = sy(-1.5);
+  let grid = '';
+  [-15, -12, -9, -6, -3, 0].forEach(xv => {{
+    const x = sx(xv);
+    grid += `<line x1="${{x.toFixed(1)}}" y1="${{padT}}" x2="${{x.toFixed(1)}}" y2="${{padT + ph}}" stroke="#eef1f5" stroke-width="1"/>`;
+    grid += `<text x="${{x.toFixed(1)}}" y="${{padT + ph + 15}}" font-size="10.5" font-family="monospace" fill="#5f6368" text-anchor="middle">${{xv}}</text>`;
+  }});
+  [-12, -9, -6, -3, 0, 3].forEach(yv => {{
+    const y = sy(yv);
+    grid += `<line x1="${{padL}}" y1="${{y.toFixed(1)}}" x2="${{padL + pw}}" y2="${{y.toFixed(1)}}" stroke="#eef1f5" stroke-width="1"/>`;
+    grid += `<text x="${{padL - 8}}" y="${{(y + 3.5).toFixed(1)}}" font-size="10.5" font-family="monospace" fill="#5f6368" text-anchor="end">${{yv > 0 ? '+' + yv : yv}}</text>`;
+  }});
+
+  const sortedPts = (pts.length > 800
+    ? [...pts.filter(v => v.n >= 2 || v.mech === 'Fold_Preserving_Catalytic_or_Interface' || v.cv), ...pts.filter(v => v.n < 2 && v.mech !== 'Fold_Preserving_Catalytic_or_Interface' && !v.cv).filter((_, i) => i % 2 === 0)]
+    : [...pts]
+  ).sort((a, b) => a.n - b.n);
+  let dots = '';
+  sortedPts.forEach(v => {{
+    const x = sx(v.esm), y = sy(v.if1);
+    const r = (2.8 + Math.min(5.8, Math.log2(v.n + 1) * 1.15)).toFixed(1);
+    const col = v.mech === 'Fold_Preserving_Catalytic_or_Interface' ? '#c5221f'
+      : (v.mech === 'Thermodynamic_Fold_Destabilizing' ? '#d97706' : '#00709b');
+    const op = v.n >= 3 ? '0.88' : '0.62';
+    const cleanP = v.p.replace(/^p\\./i, '');
+    const jumpArg = /^[A-Z]\\d+[A-Z]$/.test(cleanP) ? cleanP : (v.pos > 0 ? String(v.pos) : '');
+    const clickAttr = jumpArg ? `style="cursor:pointer" onclick="openVariantIn3D('${{v.g}}','${{jumpArg}}')"` : '';
+    dots += `<circle cx="${{x.toFixed(1)}}" cy="${{y.toFixed(1)}}" r="${{r}}" fill="${{col}}" fill-opacity="${{op}}" stroke="#ffffff" stroke-width="0.7" ${{clickAttr}}>
+      <title>${{escSvg(v.g + ' ' + v.p)}} (TCGA n=${{v.n}}) · ESM-2 Δℓ=${{v.esm.toFixed(2)}} · ESM-IF1 ΔlogP=${{v.if1.toFixed(2)}} · AM=${{v.am !== null ? v.am.toFixed(3) : '—'}} · Click to view in 3D</title>
+    </circle>`;
+  }});
+
+  const topHot = [...pts].sort((a, b) => (b.n - a.n) || ((b.am || 0) - (a.am || 0))).slice(0, 8);
+  const placed = [];
+  let lbls = '';
+  topHot.forEach(v => {{
+    const x = sx(v.esm), y = sy(v.if1);
+    let ly = y - 8;
+    for (let k = 0; k < placed.length; k++) {{
+      if (Math.abs(placed[k][0] - x) < 78 && Math.abs(placed[k][1] - ly) < 13) ly += 14;
+    }}
+    ly = Math.max(padT + 11, Math.min(padT + ph - 6, ly));
+    placed.push([x, ly]);
+    const anchor = x > padL + pw - 115 ? 'end' : 'start';
+    const lx = anchor === 'end' ? x - 7 : x + 7;
+    lbls += `<text x="${{lx.toFixed(1)}}" y="${{ly.toFixed(1)}}" font-size="10" font-family="monospace" font-weight="600" fill="#202124" text-anchor="${{anchor}}">${{escSvg(v.g + ' ' + v.p.replace(/^p\\./i, ''))}} (n=${{v.n}})</text>`;
+  }});
+
+  const nAct = pts.filter(v => v.mech === 'Fold_Preserving_Catalytic_or_Interface').length;
+  const nUnf = pts.filter(v => v.mech === 'Thermodynamic_Fold_Destabilizing').length;
+  const nNeu = pts.length - nAct - nUnf;
+
+  wrap.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${{W}} ${{H}}" width="100%" height="${{H}}">
+    <rect x="${{padL}}" y="${{padT}}" width="${{(xThr - padL).toFixed(1)}}" height="${{(yThr - padT).toFixed(1)}}" fill="rgba(197,34,31,0.045)"/>
+    <rect x="${{padL}}" y="${{yThr.toFixed(1)}}" width="${{(xThr - padL).toFixed(1)}}" height="${{(padT + ph - yThr).toFixed(1)}}" fill="rgba(217,119,6,0.045)"/>
+    ${{grid}}
+    <line x1="${{xThr.toFixed(1)}}" y1="${{padT}}" x2="${{xThr.toFixed(1)}}" y2="${{padT + ph}}" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="4,3"/>
+    <line x1="${{padL}}" y1="${{yThr.toFixed(1)}}" x2="${{padL + pw}}" y2="${{yThr.toFixed(1)}}" stroke="#c5221f" stroke-width="1.2" stroke-dasharray="5,3"/>
+    <rect x="${{padL}}" y="${{padT}}" width="${{pw}}" height="${{ph}}" fill="none" stroke="#dadce0" stroke-width="1"/>
+    <text x="${{padL + 8}}" y="${{padT + 14}}" font-size="10.5" font-weight="600" fill="#c5221f">Fold-Preserving Active-Site / Interface (&Delta;logP &gt; &minus;1.5, n = ${{nAct}})</text>
+    <text x="${{padL + 8}}" y="${{padT + ph - 8}}" font-size="10.5" font-weight="600" fill="#b06000">Thermodynamic Core-Unfolding (&Delta;logP &le; &minus;1.5, n = ${{nUnf}})</text>
+    <text x="${{padL + pw - 8}}" y="${{padT + 14}}" font-size="10.5" fill="#00709b" text-anchor="end">Tolerated / Neutral (n = ${{nNeu}})</text>
+    ${{dots}}${{lbls}}
+    <text x="${{padL + pw / 2}}" y="${{H - 7}}" font-size="11.5" font-weight="600" fill="#202124" text-anchor="middle">ESM-2 Evolutionary Sequence Log-Likelihood Ratio (&Delta;&ell; &middot; more negative = stronger evolutionary constraint)</text>
+    <text x="16" y="${{padT + ph / 2}}" font-size="11.5" font-weight="600" fill="#202124" text-anchor="middle" transform="rotate(-90 16 ${{padT + ph / 2}})">ESM-IF1 3D Fold &Delta;logP</text>
+  </svg>
+  <div class="plot-legend">
+    <span class="leg-item"><i class="dot dot-crimson"></i>Fold-preserving catalytic / interface (${{nAct}})</span>
+    <span class="leg-item"><i class="dot dot-amber"></i>Thermodynamic core-unfolding (${{nUnf}})</span>
+    <span class="leg-item"><i class="dot dot-petrol"></i>Tolerated / passenger (${{nNeu}})</span>
+    <span class="meta-note" style="margin-left:auto;">Circle size = somatic tumour count &middot; Click any dot to inspect 3D rotamer</span>
+  </div>`;
+}}
+
+/* 2. 32-Study Pan-Cancer Pathway Burden Dumbbell Plot (Strict vs Broad GISTIC2 Deconfounding) */
+function renderPathwayBurdenPlot() {{
+  const wrap = document.getElementById('pc-burden-plot');
+  if (!wrap || !ATLAS.top_tumours || !ATLAS.top_tumours.length) return;
+  const rows = ATLAS.top_tumours;
+  const rowH = 19.5, padL = 78, padR = 48, padT = 30, padB = 38;
+  const W = 1040, H = Math.round(padT + rows.length * rowH + padB);
+  const pw = W - padL - padR, ph = rows.length * rowH;
+  const sx = pct => padL + (Math.max(0, Math.min(100, pct)) / 100) * pw;
+
+  let grid = '';
+  [0, 20, 40, 60, 80, 100].forEach(tk => {{
+    const x = sx(tk);
+    grid += `<line x1="${{x.toFixed(1)}}" y1="${{padT}}" x2="${{x.toFixed(1)}}" y2="${{(padT + ph).toFixed(1)}}" stroke="#eef1f5" stroke-width="1"/>`;
+    grid += `<text x="${{x.toFixed(1)}}" y="${{(padT + ph + 15).toFixed(1)}}" font-size="10.5" font-family="monospace" fill="#5f6368" text-anchor="middle">${{tk}}%</text>`;
+  }});
+
+  let items = '';
+  rows.forEach((r, idx) => {{
+    const y = padT + idx * rowH + rowH * 0.52;
+    const c10 = Number(r.patient_prop_core10_strict) * 100;
+    const e12 = Number(r.patient_prop_extended12_strict) * 100;
+    const p14 = Number(r.patient_prop_panel14_strict) * 100;
+    const brd = Number(r.patient_prop_core10_any_alter) * 100;
+    const x10 = sx(c10), x12 = sx(e12), x14 = sx(p14), xBrd = sx(brd);
+    const lowFlag = r.low_coverage_N_lt_100 === '1' ? '*' : '';
+    if (idx % 2 === 1) {{
+      items += `<rect x="${{padL}}" y="${{(padT + idx * rowH).toFixed(1)}}" width="${{pw}}" height="${{rowH}}" fill="#fafbfc"/>`;
+    }}
+    items += `<line x1="${{x10.toFixed(1)}}" y1="${{y.toFixed(1)}}" x2="${{xBrd.toFixed(1)}}" y2="${{y.toFixed(1)}}" stroke="#cbd5e1" stroke-width="2"/>`;
+    items += `<line x1="${{x10.toFixed(1)}}" y1="${{y.toFixed(1)}}" x2="${{x14.toFixed(1)}}" y2="${{y.toFixed(1)}}" stroke="#00709b" stroke-width="2" stroke-opacity="0.55"/>`;
+    items += `<circle cx="${{xBrd.toFixed(1)}}" cy="${{y.toFixed(1)}}" r="3.6" fill="#ffffff" stroke="#64748b" stroke-width="1.6"><title>${{r.tumour_acronym}} (N=${{r.N}}) · Core-10 Broad (GISTIC2≠0 + Mut): ${{brd.toFixed(1)}}% (arm-level aneuploidy included)</title></circle>`;
+    items += `<circle cx="${{x14.toFixed(1)}}" cy="${{y.toFixed(1)}}" r="3.5" fill="#00709b"><title>${{r.tumour_acronym}} · Panel-14 Strict (+SMAD2/4): ${{p14.toFixed(1)}}%</title></circle>`;
+    items += `<circle cx="${{x12.toFixed(1)}}" cy="${{y.toFixed(1)}}" r="3.1" fill="#d97706"><title>${{r.tumour_acronym}} · Extended-12 Strict (+LIN28A/B): ${{e12.toFixed(1)}}%</title></circle>`;
+    items += `<circle cx="${{x10.toFixed(1)}}" cy="${{y.toFixed(1)}}" r="4.3" fill="#c5221f" stroke="#ffffff" stroke-width="0.9"><title>${{r.tumour_acronym}} (N=${{r.N}}) · Core-10 Strict (Mut or Focal ±2): ${{c10.toFixed(1)}}%</title></circle>`;
+    items += `<text x="${{padL - 8}}" y="${{(y + 3.5).toFixed(1)}}" font-size="10.5" font-family="monospace" font-weight="600" fill="#202124" text-anchor="end">${{r.tumour_acronym}}${{lowFlag}}</text>`;
+    items += `<text x="${{(Math.max(xBrd, x14) + 6).toFixed(1)}}" y="${{(y + 3.5).toFixed(1)}}" font-size="9.5" font-family="monospace" fill="#5f6368">${{c10.toFixed(1)}}%</text>`;
+  }});
+
+  wrap.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${{W}} ${{H}}" width="100%" height="${{H}}">
+    <text x="${{padL}}" y="18" font-size="11.5" font-weight="600" fill="#202124">32 TCGA Cohorts Ranked by Synteny-Aware Core-10 Strict Alteration Burden (N = 10,195 Matched Tumours)</text>
+    ${{grid}}${{items}}
+    <rect x="${{padL}}" y="${{padT}}" width="${{pw}}" height="${{ph.toFixed(1)}}" fill="none" stroke="#dadce0" stroke-width="1"/>
+    <text x="${{padL + pw / 2}}" y="${{H - 7}}" font-size="11.5" font-weight="600" fill="#202124" text-anchor="middle">Percentage of Sequenced + CNA-Profiled Patients Altered (%)</text>
+  </svg>
+  <div class="plot-legend">
+    <span class="leg-item"><i class="dot dot-crimson"></i>Core-10 Strict (Mut or Focal &plusmn;2)</span>
+    <span class="leg-item"><i class="dot dot-amber"></i>Extended-12 Strict (+LIN28A/B)</span>
+    <span class="leg-item"><i class="dot dot-petrol"></i>Panel-14 Strict (+SMAD2/4)</span>
+    <span class="leg-item"><span style="display:inline-block;width:9px;height:9px;border-radius:50%;border:1.6px solid #64748b;background:#fff;"></span>Core-10 Broad (any GISTIC2 &ne; 0)</span>
+    <span class="meta-note" style="margin-left:auto;">Gray connector = arm-level CNA inflation removed by strict GISTIC2 &plusmn;2 filtering</span>
+  </div>`;
+}}
+
+/* 3. Small-RNA & RISC Target Benchmarks: Rank-Biserial Forest + Median-Shift Dumbbell */
+function renderMirBenchPlot() {{
+  const wrap = document.getElementById('mir-bench-plot');
+  if (!wrap || !ATLAS.mir_bench || !ATLAS.mir_bench.length) return;
+  const rows = ATLAS.mir_bench;
+  const W = 1040, H = 338, padT = 34, padB = 38;
+  const L_x0 = 188, L_x1 = 528, L_w = L_x1 - L_x0;
+  const rowH = (H - padT - padB) / rows.length;
+  const sxR = r => L_x0 + ((Math.max(-1, Math.min(1, r)) + 1) / 2) * L_w;
+  const xZeroL = sxR(0);
+
+  const shortNames = {{
+    B1: 'B1 · DICER1 IIIb vs WT (5p:3p)',
+    B2: 'B2 · DICER1 IIIb vs VUS (5p:3p)',
+    B3: 'B3 · Benign VUS vs WT [Ctrl]',
+    B4: 'B4 · DICER1 IIIb 5p Linear Frac',
+    B5: 'B5 · AGO2 miR-451a Bypass [Ctrl]',
+    B6: 'B6 · LIN28A/B vs Silent (let-7)',
+    B7: 'B7 · TP53 Mut vs WT (miR-34)',
+    B8: 'B8 · AGO2 +2 vs Del Global RPM',
+    B9: 'B9 · DICER1 IIIb let-7 Target Z',
+    B10: 'B10 · DICER1 IIIb miR-200 3p [Ctrl]',
+    B11: 'B11 · LIN28A/B let-7 Target Z',
+    B12: 'B12 · miR-200 Q1 vs Q4 EMT Z'
+  }};
+
+  let leftSvg = '';
+  [-1.0, -0.5, 0.0, 0.5, 1.0].forEach(v => {{
+    const x = sxR(v);
+    leftSvg += `<line x1="${{x.toFixed(1)}}" y1="${{padT}}" x2="${{x.toFixed(1)}}" y2="${{H - padB}}" stroke="${{v===0?'#94a3b8':'#eef1f5'}}" stroke-width="${{v===0?1.3:1}}" ${{v===0?'stroke-dasharray="3,2"':''}}/>`;
+    leftSvg += `<text x="${{x.toFixed(1)}}" y="${{H - padB + 15}}" font-size="10" font-family="monospace" fill="#5f6368" text-anchor="middle">${{v > 0 ? '+' + v.toFixed(1) : v.toFixed(1)}}</text>`;
+  }});
+
+  rows.forEach((b, i) => {{
+    const code = b.benchmark_id.split('_')[0];
+    const rb = Number(b.rank_biserial_r || 0);
+    const pNum = parseFloat(b.p_value_two_sided);
+    const y = padT + (i + 0.5) * rowH;
+    const x = sxR(rb);
+    const sig = pNum < 0.01;
+    const col = !sig ? '#94a3b8' : (rb < 0 ? '#c5221f' : '#00709b');
+    const bx = Math.min(xZeroL, x), bw = Math.max(1.5, Math.abs(x - xZeroL));
+    leftSvg += `<rect x="${{bx.toFixed(1)}}" y="${{(y - 4.5).toFixed(1)}}" width="${{bw.toFixed(1)}}" height="9" rx="2" fill="${{col}}" fill-opacity="0.24"/>`;
+    leftSvg += `<line x1="${{xZeroL.toFixed(1)}}" y1="${{y.toFixed(1)}}" x2="${{x.toFixed(1)}}" y2="${{y.toFixed(1)}}" stroke="${{col}}" stroke-width="2.2"/>`;
+    leftSvg += `<circle cx="${{x.toFixed(1)}}" cy="${{y.toFixed(1)}}" r="4" fill="${{col}}">
+      <title>${{escSvg(b.benchmark_id)}} · r_rb=${{rb.toFixed(3)}} · Shift=${{Number(b.median_shift_A_minus_B).toFixed(3)}} · p=${{b.p_value_two_sided}}</title>
+    </circle>`;
+    leftSvg += `<text x="${{L_x0 - 8}}" y="${{(y + 3.5).toFixed(1)}}" font-size="10" font-family="monospace" font-weight="${{sig?'600':'400'}}" fill="#202124" text-anchor="end">${{shortNames[code] || code}}</text>`;
+    const pTxt = pNum < 0.001 ? b.p_value_two_sided : pNum.toFixed(2);
+    leftSvg += `<text x="${{L_x1 + 6}}" y="${{(y + 3.5).toFixed(1)}}" font-size="9.5" font-family="monospace" fill="${{sig?'#202124':'#80868b'}}">p=${{pTxt}}</text>`;
+  }});
+
+  const subCodes = ['B1', 'B2', 'B3', 'B9', 'B10', 'B11', 'B12'];
+  const subRows = rows.filter(b => subCodes.includes(b.benchmark_id.split('_')[0]));
+  const R_x0 = 678, R_x1 = 1008, R_w = R_x1 - R_x0;
+  const rRowH = (H - padT - padB) / subRows.length;
+  const sxM = v => R_x0 + ((Math.max(-0.45, Math.min(0.60, v)) + 0.45) / 1.05) * R_w;
+
+  let rightSvg = '';
+  [-0.4, -0.2, 0.0, 0.2, 0.4, 0.6].forEach(v => {{
+    const x = sxM(v);
+    rightSvg += `<line x1="${{x.toFixed(1)}}" y1="${{padT}}" x2="${{x.toFixed(1)}}" y2="${{H - padB}}" stroke="${{Math.abs(v)<1e-6?'#94a3b8':'#eef1f5'}}" stroke-width="${{Math.abs(v)<1e-6?1.3:1}}" ${{Math.abs(v)<1e-6?'stroke-dasharray="3,2"':''}}/>`;
+    rightSvg += `<text x="${{x.toFixed(1)}}" y="${{H - padB + 15}}" font-size="10" font-family="monospace" fill="#5f6368" text-anchor="middle">${{v > 0 ? '+' + v.toFixed(1) : v.toFixed(1)}}</text>`;
+  }});
+
+  subRows.forEach((b, i) => {{
+    const code = b.benchmark_id.split('_')[0];
+    const mA = Number(b.median_group_A), mB = Number(b.median_group_B);
+    const sh = Number(b.median_shift_A_minus_B);
+    const pNum = parseFloat(b.p_value_two_sided);
+    const y = padT + (i + 0.5) * rRowH;
+    const xA = sxM(mA), xB = sxM(mB);
+    const col = pNum >= 0.01 ? '#94a3b8' : (sh < 0 ? '#c5221f' : '#00709b');
+    rightSvg += `<line x1="${{xB.toFixed(1)}}" y1="${{y.toFixed(1)}}" x2="${{xA.toFixed(1)}}" y2="${{y.toFixed(1)}}" stroke="${{col}}" stroke-width="2.4"/>`;
+    rightSvg += `<circle cx="${{xB.toFixed(1)}}" cy="${{y.toFixed(1)}}" r="4.2" fill="#ffffff" stroke="#64748b" stroke-width="1.8"><title>${{code}} Control (${{b.group_B}}, n=${{b.n_group_B}}): Median = ${{mB.toFixed(3)}}</title></circle>`;
+    rightSvg += `<circle cx="${{xA.toFixed(1)}}" cy="${{y.toFixed(1)}}" r="4.6" fill="${{col}}"><title>${{code}} Altered (${{b.group_A}}, n=${{b.n_group_A}}): Median = ${{mA.toFixed(3)}} (Δ = ${{sh>=0?'+':''}}${{sh.toFixed(3)}})</title></circle>`;
+    rightSvg += `<text x="${{R_x0 - 8}}" y="${{(y + 3.5).toFixed(1)}}" font-size="10" font-family="monospace" font-weight="600" fill="#202124" text-anchor="end">${{code}}</text>`;
+  }});
+
+  wrap.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${{W}} ${{H}}" width="100%" height="${{H}}">
+    <text x="${{L_x0}}" y="20" font-size="11.5" font-weight="600" fill="#202124">A. Effect Size Across All 12 Benchmarks (Rank-Biserial r)</text>
+    <text x="${{R_x0}}" y="20" font-size="11.5" font-weight="600" fill="#202124">B. Group-B Control &rarr; Group-A Altered Median Shift (5p:3p &amp; Target Z)</text>
+    ${{leftSvg}}${{rightSvg}}
+    <rect x="${{L_x0}}" y="${{padT}}" width="${{L_w}}" height="${{H - padT - padB}}" fill="none" stroke="#dadce0"/>
+    <rect x="${{R_x0}}" y="${{padT}}" width="${{R_w}}" height="${{H - padT - padB}}" fill="none" stroke="#dadce0"/>
+    <text x="${{L_x0 + L_w / 2}}" y="${{H - 6}}" font-size="11" font-weight="600" fill="#202124" text-anchor="middle">Rank-Biserial Correlation (r_rb)</text>
+    <text x="${{R_x0 + R_w / 2}}" y="${{H - 6}}" font-size="11" font-weight="600" fill="#202124" text-anchor="middle">Group Median (Duplex log2 5p:3p or Target mRNA Z)</text>
+  </svg>
+  <div class="plot-legend">
+    <span class="leg-item"><i class="dot dot-crimson"></i>Significant loss / 5p strand collapse (p &lt; 0.01)</span>
+    <span class="leg-item"><i class="dot dot-petrol"></i>Significant target mRNA derepression (p &lt; 0.01)</span>
+    <span class="leg-item"><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#94a3b8;"></span>Specificity / negative control (NS)</span>
+    <span class="leg-item"><span style="display:inline-block;width:9px;height:9px;border-radius:50%;border:1.8px solid #64748b;background:#fff;"></span>Group B control median</span>
+  </div>`;
+}}
+
+/* 4. ClinVar Empirical Multi-Predictor ROC Curves + Hanley-McNeil AUC Forest Plot */
+function renderClinvarRocPlot() {{
+  const wrap = document.getElementById('clinvar-roc-plot');
+  if (!wrap || !ATLAS.plots || !ATLAS.plots.roc) return;
+  const subKey = (document.getElementById('roc-sub-sel') || {{}}).value || 'All15_Missense_AllStars';
+  const rocObj = ATLAS.plots.roc[subKey];
+  if (!rocObj) return;
+
+  const W = 1040, H = 352, padT = 34, padB = 42;
+  const sq = 276, x0 = 64, y0 = padT;
+  const sx = fpr => x0 + fpr * sq;
+  const sy = tpr => y0 + (1 - tpr) * sq;
+
+  const preds = [
+    {{ curveKey: 'AlphaMissense', csvName: 'AlphaMissense', label: 'AlphaMissense', col: '#c5221f', dash: '', sw: 2.6 }},
+    {{ curveKey: 'Joint_Composite', csvName: 'Joint_Evolutionary_3D_Composite', label: 'Joint Evo+3D Composite', col: '#00709b', dash: '6,3', sw: 2.3 }},
+    {{ curveKey: 'ESM1v_650M', csvName: 'neg_ESM1v_650M_LLR', label: '−ESM-1v (650M)', col: '#137333', dash: '', sw: 2.0 }},
+    {{ curveKey: 'ESM2_3B', csvName: 'neg_ESM2_3B_LLR', label: '−ESM-2 (3B)', col: '#d97706', dash: '', sw: 1.9 }},
+    {{ curveKey: 'ESM_IF1_3D', csvName: 'neg_ESM_IF1_3D_LLR', label: '−ESM-IF1 (3D Fold Only)', col: '#6366f1', dash: '3,2.5', sw: 1.9 }}
+  ];
+
+  let grid = '';
+  [0, 0.25, 0.5, 0.75, 1.0].forEach(v => {{
+    const gx = sx(v), gy = sy(v);
+    grid += `<line x1="${{gx.toFixed(1)}}" y1="${{y0}}" x2="${{gx.toFixed(1)}}" y2="${{y0 + sq}}" stroke="#eef1f5"/>`;
+    grid += `<line x1="${{x0}}" y1="${{gy.toFixed(1)}}" x2="${{x0 + sq}}" y2="${{gy.toFixed(1)}}" stroke="#eef1f5"/>`;
+    grid += `<text x="${{gx.toFixed(1)}}" y="${{y0 + sq + 15}}" font-size="10" font-family="monospace" fill="#5f6368" text-anchor="middle">${{v.toFixed(2)}}</text>`;
+    grid += `<text x="${{x0 - 8}}" y="${{(gy + 3.5).toFixed(1)}}" font-size="10" font-family="monospace" fill="#5f6368" text-anchor="end">${{v.toFixed(2)}}</text>`;
+  }});
+
+  let paths = `<line x1="${{x0}}" y1="${{y0 + sq}}" x2="${{x0 + sq}}" y2="${{y0}}" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="4,4"/>`;
+  preds.slice().reverse().forEach(pr => {{
+    const pts = rocObj[pr.curveKey] || [];
+    if (!pts.length) return;
+    const d = pts.map((pt, i) => `${{i === 0 ? 'M' : 'L'}}${{sx(pt[0]).toFixed(1)}},${{sy(pt[1]).toFixed(1)}}`).join(' ');
+    paths += `<path d="${{d}}" fill="none" stroke="${{pr.col}}" stroke-width="${{pr.sw}}" ${{pr.dash ? `stroke-dasharray="${{pr.dash}}"` : ''}}>
+      <title>${{pr.label}} empirical ROC curve (${{rocObj.n_pos}} Pathogenic vs ${{rocObj.n_neg}} Benign)</title>
+    </path>`;
+  }});
+
+  const csvSub = 'ClinVar_' + subKey;
+  const subStats = (ATLAS.clinvar_roc || []).filter(r => r.benchmark_subset === csvSub);
+  const fx0 = 560, fx1 = 915, fw = fx1 - fx0;
+  const sxA = a => fx0 + ((Math.max(0.45, Math.min(1.0, a)) - 0.45) / 0.55) * fw;
+  let forest = '';
+  [0.5, 0.6, 0.7, 0.8, 0.9, 1.0].forEach(v => {{
+    const x = sxA(v);
+    forest += `<line x1="${{x.toFixed(1)}}" y1="${{y0}}" x2="${{x.toFixed(1)}}" y2="${{y0 + sq}}" stroke="${{v===0.5?'#94a3b8':'#eef1f5'}}" stroke-width="1" ${{v===0.5?'stroke-dasharray="3,3"':''}}/>`;
+    forest += `<text x="${{x.toFixed(1)}}" y="${{y0 + sq + 15}}" font-size="10" font-family="monospace" fill="#5f6368" text-anchor="middle">${{v.toFixed(2)}}</text>`;
+  }});
+
+  const fRowH = sq / preds.length;
+  preds.forEach((pr, idx) => {{
+    const st = subStats.find(r => r.predictor === pr.csvName);
+    if (!st) return;
+    const auc = Number(st.roc_auc), lo = Number(st.roc_ci95_low), hi = Number(st.roc_ci95_high), prAuc = Number(st.pr_auc);
+    const y = y0 + (idx + 0.5) * fRowH;
+    forest += `<text x="${{fx0 - 10}}" y="${{(y + 4).toFixed(1)}}" font-size="10.5" font-weight="600" fill="#202124" text-anchor="end">${{pr.label}}</text>`;
+    forest += `<line x1="${{sxA(lo).toFixed(1)}}" y1="${{(y - 5).toFixed(1)}}" x2="${{sxA(hi).toFixed(1)}}" y2="${{(y - 5).toFixed(1)}}" stroke="${{pr.col}}" stroke-width="2.4"/>`;
+    forest += `<line x1="${{sxA(lo).toFixed(1)}}" y1="${{(y - 9).toFixed(1)}}" x2="${{sxA(lo).toFixed(1)}}" y2="${{(y - 1).toFixed(1)}}" stroke="${{pr.col}}" stroke-width="1.6"/>`;
+    forest += `<line x1="${{sxA(hi).toFixed(1)}}" y1="${{(y - 9).toFixed(1)}}" x2="${{sxA(hi).toFixed(1)}}" y2="${{(y - 1).toFixed(1)}}" stroke="${{pr.col}}" stroke-width="1.6"/>`;
+    forest += `<circle cx="${{sxA(auc).toFixed(1)}}" cy="${{(y - 5).toFixed(1)}}" r="4.8" fill="${{pr.col}}">
+      <title>${{pr.label}} · ROC-AUC = ${{auc.toFixed(4)}} [${{lo.toFixed(3)}}–${{hi.toFixed(3)}}] · p = ${{st.mann_whitney_p}}</title>
+    </circle>`;
+    forest += `<rect x="${{fx0}}" y="${{(y + 4).toFixed(1)}}" width="${{Math.max(2, sxA(prAuc) - fx0).toFixed(1)}}" height="6" rx="3" fill="${{pr.col}}" fill-opacity="0.28">
+      <title>${{pr.label}} · PR-AUC = ${{prAuc.toFixed(4)}} (baseline = ${{Number(st.pr_baseline).toFixed(3)}})</title>
+    </rect>`;
+    forest += `<text x="${{fx1 + 8}}" y="${{(y - 1).toFixed(1)}}" font-size="10" font-family="monospace" font-weight="600" fill="#202124">${{auc.toFixed(3)}} [${{lo.toFixed(2)}}–${{hi.toFixed(2)}}]</text>`;
+    forest += `<text x="${{fx1 + 8}}" y="${{(y + 11).toFixed(1)}}" font-size="9.5" font-family="monospace" fill="#5f6368">PR-AUC ${{prAuc.toFixed(3)}}</text>`;
+  }});
+
+  wrap.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${{W}} ${{H}}" width="100%" height="${{H}}">
+    <text x="${{x0}}" y="20" font-size="11.5" font-weight="600" fill="#202124">A. Empirical ROC Curves (${{rocObj.n_pos}} Pathogenic vs ${{rocObj.n_neg}} Benign)</text>
+    <text x="${{fx0}}" y="20" font-size="11.5" font-weight="600" fill="#202124">B. ROC-AUC (95% CI Whiskers) &amp; PR-AUC Bars</text>
+    ${{grid}}${{paths}}
+    <rect x="${{x0}}" y="${{y0}}" width="${{sq}}" height="${{sq}}" fill="none" stroke="#dadce0"/>
+    ${{forest}}
+    <rect x="${{fx0}}" y="${{y0}}" width="${{fw}}" height="${{sq}}" fill="none" stroke="#dadce0"/>
+    <text x="${{x0 + sq / 2}}" y="${{H - 7}}" font-size="11" font-weight="600" fill="#202124" text-anchor="middle">False Positive Rate (1 &minus; Specificity)</text>
+    <text x="18" y="${{y0 + sq / 2}}" font-size="11" font-weight="600" fill="#202124" text-anchor="middle" transform="rotate(-90 18 ${{y0 + sq / 2}})">True Positive Rate (Sensitivity)</text>
+    <text x="${{fx0 + fw / 2}}" y="${{H - 7}}" font-size="11" font-weight="600" fill="#202124" text-anchor="middle">Discrimination Area (ROC-AUC Circle &amp; 95% CI / Translucent PR-AUC Bar)</text>
+  </svg>
+  <div class="plot-legend">
+    <span class="leg-item"><span class="leg-line" style="background:#c5221f;"></span>AlphaMissense</span>
+    <span class="leg-item"><span class="leg-line" style="background:#00709b;"></span>Joint Evo+3D Composite</span>
+    <span class="leg-item"><span class="leg-line" style="background:#137333;"></span>&minus;ESM-1v (650M)</span>
+    <span class="leg-item"><span class="leg-line" style="background:#d97706;"></span>&minus;ESM-2 (3B)</span>
+    <span class="leg-item"><span class="leg-line" style="background:#6366f1;"></span>&minus;ESM-IF1 (3D Fold Only &mdash; lower on active-site drivers because fold stays intact)</span>
+  </div>`;
+}}
+
+/* 5. MSK-IMPACT (N = 10,945) vs TCGA (N = 10,195) Clinical Replication & DICER1 Hotspots */
+function renderMskPlot() {{
+  const wrap = document.getElementById('msk-rep-plot');
+  if (!wrap || !ATLAS.msk_rep || !ATLAS.msk_rep.length) return;
+  const W = 1040, H = 346, padT = 34, padB = 40;
+  const nonTp53 = ATLAS.msk_rep.filter(m => m.geneSymbol !== 'TP53');
+  const tp53Row = ATLAS.msk_rep.find(m => m.geneSymbol === 'TP53');
+
+  const L_x0 = 78, L_x1 = 492, L_w = L_x1 - L_x0;
+  const maxFreq = Math.max(4.8, Math.max(0, ...nonTp53.map(m => Math.max(Number(m.msk_mut_freq) * 100, Number(m.tcga_mut_freq_N10195) * 100))) * 1.12);
+  const sxL = pct => L_x0 + (pct / maxFreq) * L_w;
+  const rH = (H - padT - padB) / nonTp53.length;
+
+  let left = '';
+  [0, 1, 2, 3, 4, 5].filter(v => v <= maxFreq).forEach(v => {{
+    const x = sxL(v);
+    left += `<line x1="${{x.toFixed(1)}}" y1="${{padT}}" x2="${{x.toFixed(1)}}" y2="${{H - padB}}" stroke="#eef1f5"/>`;
+    left += `<text x="${{x.toFixed(1)}}" y="${{H - padB + 15}}" font-size="10" font-family="monospace" fill="#5f6368" text-anchor="middle">${{v}}%</text>`;
+  }});
+
+  nonTp53.forEach((m, i) => {{
+    const yTop = padT + i * rH;
+    const mskP = Number(m.msk_mut_freq) * 100;
+    const tcgaP = Number(m.tcga_mut_freq_N10195) * 100;
+    const pktP = Number(m.msk_3dpocket_or_hotspot_freq) * 100;
+    const profN = Number(m.msk_N_profiled);
+    left += `<text x="${{L_x0 - 7}}" y="${{(yTop + rH * 0.66).toFixed(1)}}" font-size="10" font-family="monospace" font-weight="600" fill="${{profN > 0 ? '#202124' : '#9aa0a6'}}" text-anchor="end">${{m.geneSymbol}}</text>`;
+    if (profN > 0) {{
+      left += `<rect x="${{L_x0}}" y="${{(yTop + 2).toFixed(1)}}" width="${{Math.max(1.5, sxL(mskP) - L_x0).toFixed(1)}}" height="${{(rH * 0.40).toFixed(1)}}" rx="1.5" fill="#00709b">
+        <title>${{m.geneSymbol}} · MSK-IMPACT (N=${{profN.toLocaleString()}}): ${{mskP.toFixed(2)}}% (${{m.msk_mut_samples_n}} tumours)</title>
+      </rect>`;
+      if (pktP > 0) {{
+        left += `<rect x="${{L_x0}}" y="${{(yTop + 2).toFixed(1)}}" width="${{Math.max(1.5, sxL(pktP) - L_x0).toFixed(1)}}" height="${{(rH * 0.40).toFixed(1)}}" rx="1.5" fill="#c5221f">
+          <title>${{m.geneSymbol}} · MSK 3D Active-Pocket (≤6 Å) Mutations: ${{pktP.toFixed(2)}}%</title>
+        </rect>`;
+      }}
+    }}
+    left += `<rect x="${{L_x0}}" y="${{(yTop + 2 + rH * 0.44).toFixed(1)}}" width="${{Math.max(1.5, sxL(tcgaP) - L_x0).toFixed(1)}}" height="${{(rH * 0.36).toFixed(1)}}" rx="1.5" fill="#94a3b8">
+      <title>${{m.geneSymbol}} · TCGA PanCancer Atlas (N=10,195): ${{tcgaP.toFixed(2)}}%</title>
+    </rect>`;
+  }});
+
+  const topDicer = (ATLAS.msk_dicer || []).slice(0, 10);
+  const R_x0 = 678, R_x1 = 1006, R_w = R_x1 - R_x0;
+  const maxD = Math.max(5.0, Math.max(0, ...topDicer.map(d => Number(d.dicer1_mut_freq) * 100)) * 1.15);
+  const sxR = pct => R_x0 + (pct / maxD) * R_w;
+  const dH = (H - padT - padB) / Math.max(1, topDicer.length);
+
+  let right = '';
+  const stepD = maxD > 12 ? 5 : 2;
+  for (let v = 0; v <= maxD; v += stepD) {{
+    const x = sxR(v);
+    right += `<line x1="${{x.toFixed(1)}}" y1="${{padT}}" x2="${{x.toFixed(1)}}" y2="${{H - padB}}" stroke="#eef1f5"/>`;
+    right += `<text x="${{x.toFixed(1)}}" y="${{H - padB + 15}}" font-size="10" font-family="monospace" fill="#5f6368" text-anchor="middle">${{v}}%</text>`;
+  }}
+
+  topDicer.forEach((d, i) => {{
+    const y = padT + (i + 0.5) * dH;
+    const totP = Number(d.dicer1_mut_freq) * 100;
+    const hotP = Number(d.dicer1_rnase3b_hotspot_freq) * 100;
+    const lbl = d.msk_cancer_type.length > 24 ? d.msk_cancer_type.slice(0, 23) + '…' : d.msk_cancer_type;
+    right += `<text x="${{R_x0 - 8}}" y="${{(y + 3.5).toFixed(1)}}" font-size="10" fill="#202124" text-anchor="end">${{escSvg(lbl)}}</text>`;
+    right += `<rect x="${{R_x0}}" y="${{(y - 6).toFixed(1)}}" width="${{Math.max(2, sxR(totP) - R_x0).toFixed(1)}}" height="12" rx="2.5" fill="#cbd5e1">
+      <title>${{escSvg(d.msk_cancer_type)}} (N=${{d.N_samples}}) · Total DICER1 Mut: ${{d.dicer1_mut_n}} (${{totP.toFixed(2)}}%)</title>
+    </rect>`;
+    if (hotP > 0) {{
+      right += `<rect x="${{R_x0}}" y="${{(y - 6).toFixed(1)}}" width="${{Math.max(2, sxR(hotP) - R_x0).toFixed(1)}}" height="12" rx="2.5" fill="#c5221f">
+        <title>${{escSvg(d.msk_cancer_type)}} · RNase IIIb Catalytic Hotspot (E1705/D1709/G1809/D1810/E1813): ${{d.dicer1_rnase3b_hotspot_n}} (${{hotP.toFixed(2)}}%)</title>
+      </rect>`;
+    }}
+    right += `<text x="${{(sxR(totP) + 5).toFixed(1)}}" y="${{(y + 3.5).toFixed(1)}}" font-size="9.5" font-family="monospace" fill="#5f6368">${{totP.toFixed(1)}}% (${{d.dicer1_rnase3b_hotspot_n}} IIIb)</text>`;
+  }});
+
+  const tp53Note = tp53Row ? `TP53 positive control: MSK ${{(Number(tp53Row.msk_mut_freq)*100).toFixed(1)}}% vs TCGA ${{(Number(tp53Row.tcga_mut_freq_N10195)*100).toFixed(1)}}%` : '';
+
+  wrap.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${{W}} ${{H}}" width="100%" height="${{H}}">
+    <text x="${{L_x0}}" y="20" font-size="11.5" font-weight="600" fill="#202124">A. 14-Gene Biogenesis Somatic Mutation % (MSK vs TCGA)</text>
+    <text x="${{R_x0}}" y="20" font-size="11.5" font-weight="600" fill="#202124">B. MSK-IMPACT Cancer Types Enriched for DICER1 &amp; RNase IIIb</text>
+    ${{left}}${{right}}
+    <rect x="${{L_x0}}" y="${{padT}}" width="${{L_w}}" height="${{H - padT - padB}}" fill="none" stroke="#dadce0"/>
+    <rect x="${{R_x0}}" y="${{padT}}" width="${{R_w}}" height="${{H - padT - padB}}" fill="none" stroke="#dadce0"/>
+    <text x="${{L_x0 + L_w / 2}}" y="${{H - 7}}" font-size="11" font-weight="600" fill="#202124" text-anchor="middle">Mutated Patients (%)</text>
+    <text x="${{R_x0 + R_w / 2}}" y="${{H - 7}}" font-size="11" font-weight="600" fill="#202124" text-anchor="middle">DICER1 Mutated Patients (%)</text>
+  </svg>
+  <div class="plot-legend">
+    <span class="leg-item"><span class="leg-box" style="background:#00709b;"></span>MSK-IMPACT total mut %</span>
+    <span class="leg-item"><span class="leg-box" style="background:#c5221f;"></span>MSK 3D active-pocket / RNase IIIb hotspot %</span>
+    <span class="leg-item"><span class="leg-box" style="background:#94a3b8;"></span>TCGA PanCancer mut %</span>
+    <span class="meta-note" style="margin-left:auto;">${{tp53Note}}</span>
+  </div>`;
+}}
+
+/* 6. gnomAD v4 Germline Constraint Scatter + GTEx v10 Specificity (Tau) Lollipop */
+function renderGnomadScatterPlot() {{
+  const wrap = document.getElementById('gnomad-scatter-plot');
+  if (!wrap || !ATLAS.panel || !ATLAS.panel.length) return;
+  const W = 1040, H = 328, padT = 34, padB = 42;
+  const L_x0 = 66, L_x1 = 562, L_w = L_x1 - L_x0, ph = H - padT - padB;
+  const xMax = 1.05, yMin = -0.8, yMax = 7.2;
+  const sx = v => L_x0 + (Math.max(0, Math.min(xMax, v)) / xMax) * L_w;
+  const sy = v => padT + (1 - (Math.max(yMin, Math.min(yMax, v)) - yMin) / (yMax - yMin)) * ph;
+
+  let left = `<rect x="${{L_x0}}" y="${{padT}}" width="${{(sx(0.35) - L_x0).toFixed(1)}}" height="${{ph}}" fill="rgba(197,34,31,0.05)"/>`;
+  [0, 0.2, 0.35, 0.6, 0.8, 1.0].forEach(v => {{
+    const x = sx(v);
+    left += `<line x1="${{x.toFixed(1)}}" y1="${{padT}}" x2="${{x.toFixed(1)}}" y2="${{padT + ph}}" stroke="${{v===0.35?'#c5221f':'#eef1f5'}}" stroke-width="${{v===0.35?1.2:1}}" ${{v===0.35?'stroke-dasharray="4,3"':''}}/>`;
+    left += `<text x="${{x.toFixed(1)}}" y="${{padT + ph + 15}}" font-size="10" font-family="monospace" fill="${{v===0.35?'#c5221f':'#5f6368'}}" text-anchor="middle">${{v.toFixed(2)}}</text>`;
+  }});
+  [0, 2, 3.09, 5, 7].forEach(v => {{
+    const y = sy(v);
+    left += `<line x1="${{L_x0}}" y1="${{y.toFixed(1)}}" x2="${{L_x1}}" y2="${{y.toFixed(1)}}" stroke="${{v===3.09?'#00709b':'#eef1f5'}}" stroke-width="${{v===3.09?1.2:1}}" ${{v===3.09?'stroke-dasharray="4,3"':''}}/>`;
+    left += `<text x="${{L_x0 - 8}}" y="${{(y + 3.5).toFixed(1)}}" font-size="10" font-family="monospace" fill="${{v===3.09?'#00709b':'#5f6368'}}" text-anchor="end">${{v}}</text>`;
+  }});
+
+  const placed = [];
+  ATLAS.panel.forEach(p => {{
+    if (p.gnomad_LOEUF === '' || p.gnomad_mis_z === '') return;
+    const loeuf = Number(p.gnomad_LOEUF), mz = Number(p.gnomad_mis_z), pli = Number(p.gnomad_pLI || 0);
+    const x = sx(loeuf), y = sy(mz);
+    const r = (4.2 + pli * 3.0).toFixed(1);
+    const col = loeuf < 0.35 ? '#c5221f' : (mz >= 3.09 ? '#00709b' : '#64748b');
+    left += `<circle cx="${{x.toFixed(1)}}" cy="${{y.toFixed(1)}}" r="${{r}}" fill="${{col}}" fill-opacity="0.86" stroke="#ffffff" stroke-width="1" style="cursor:pointer" onclick="document.getElementById('gtex-gene').value='${{p.geneSymbol}}';renderGtexBars();">
+      <title>${{p.geneSymbol}} · LOEUF=${{loeuf.toFixed(3)}} · pLI=${{pli.toFixed(2)}} · Missense Z=${{mz.toFixed(2)}} · Click to load 54-tissue GTEx profile below</title>
+    </circle>`;
+    let ly = y - 7;
+    for (let k = 0; k < placed.length; k++) {{
+      if (Math.abs(placed[k][0] - x) < 52 && Math.abs(placed[k][1] - ly) < 12) ly += 13;
+    }}
+    placed.push([x, ly]);
+    left += `<text x="${{(x + 7).toFixed(1)}}" y="${{ly.toFixed(1)}}" font-size="10" font-family="monospace" font-weight="600" fill="#202124">${{p.geneSymbol}}</text>`;
+  }});
+
+  const R_x0 = 654, R_x1 = 1006, R_w = R_x1 - R_x0;
+  const sxT = t => R_x0 + Math.max(0, Math.min(1, t)) * R_w;
+  const sortedTau = [...ATLAS.panel].sort((a, b) => Number(b.gtex_tau_tissue_specificity) - Number(a.gtex_tau_tissue_specificity));
+  const rH = ph / sortedTau.length;
+
+  let right = '';
+  [0, 0.25, 0.5, 0.75, 1.0].forEach(v => {{
+    const x = sxT(v);
+    right += `<line x1="${{x.toFixed(1)}}" y1="${{padT}}" x2="${{x.toFixed(1)}}" y2="${{padT + ph}}" stroke="#eef1f5"/>`;
+    right += `<text x="${{x.toFixed(1)}}" y="${{padT + ph + 15}}" font-size="10" font-family="monospace" fill="#5f6368" text-anchor="middle">${{v.toFixed(2)}}</text>`;
+  }});
+
+  sortedTau.forEach((p, i) => {{
+    const tau = Number(p.gtex_tau_tissue_specificity || 0);
+    const y = padT + (i + 0.5) * rH;
+    const x = sxT(tau);
+    const col = tau > 0.8 ? '#c5221f' : '#00709b';
+    right += `<line x1="${{R_x0}}" y1="${{y.toFixed(1)}}" x2="${{x.toFixed(1)}}" y2="${{y.toFixed(1)}}" stroke="${{col}}" stroke-width="2.2" style="cursor:pointer" onclick="document.getElementById('gtex-gene').value='${{p.geneSymbol}}';renderGtexBars();"/>`;
+    right += `<circle cx="${{x.toFixed(1)}}" cy="${{y.toFixed(1)}}" r="4" fill="${{col}}" style="cursor:pointer" onclick="document.getElementById('gtex-gene').value='${{p.geneSymbol}}';renderGtexBars();">
+      <title>${{p.geneSymbol}} · GTEx Specificity τ = ${{tau.toFixed(3)}} · Peak: ${{p.gtex_top_tissue}} (${{p.gtex_top_tissue_tpm}} TPM)</title>
+    </circle>`;
+    right += `<text x="${{R_x0 - 8}}" y="${{(y + 3.5).toFixed(1)}}" font-size="10" font-family="monospace" font-weight="600" fill="#202124" text-anchor="end">${{p.geneSymbol}}</text>`;
+    right += `<text x="${{(x + 6).toFixed(1)}}" y="${{(y + 3.5).toFixed(1)}}" font-size="9.5" font-family="monospace" fill="#5f6368">${{tau.toFixed(2)}}</text>`;
+  }});
+
+  wrap.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${{W}} ${{H}}" width="100%" height="${{H}}">
+    <text x="${{L_x0}}" y="20" font-size="11.5" font-weight="600" fill="#202124">A. Human Germline Constraint (gnomAD v4 LOEUF vs Missense Z)</text>
+    <text x="${{R_x0}}" y="20" font-size="11.5" font-weight="600" fill="#202124">B. Adult Tissue Specificity (&tau; Across 54 GTEx Tissues)</text>
+    ${{left}}${{right}}
+    <rect x="${{L_x0}}" y="${{padT}}" width="${{L_w}}" height="${{ph}}" fill="none" stroke="#dadce0"/>
+    <rect x="${{R_x0}}" y="${{padT}}" width="${{R_w}}" height="${{ph}}" fill="none" stroke="#dadce0"/>
+    <text x="${{L_x0 + L_w / 2}}" y="${{H - 7}}" font-size="11" font-weight="600" fill="#202124" text-anchor="middle">gnomAD v4 LOEUF (&lt;0.35 = Severe Germline LoF Intolerance)</text>
+    <text x="18" y="${{padT + ph / 2}}" font-size="11" font-weight="600" fill="#202124" text-anchor="middle" transform="rotate(-90 18 ${{padT + ph / 2}})">Missense Z-Score (&ge;3.09 Depleted)</text>
+    <text x="${{R_x0 + R_w / 2}}" y="${{H - 7}}" font-size="11" font-weight="600" fill="#202124" text-anchor="middle">Yanai Tissue Specificity Index (&tau;: 0 Ubiquitous &rarr; 1 Restricted)</text>
+  </svg>
+  <div class="plot-legend">
+    <span class="leg-item"><i class="dot dot-crimson"></i>Severe LoF intolerance (LOEUF &lt; 0.35) / Oncofetal restricted (&tau; &gt; 0.97)</span>
+    <span class="leg-item"><i class="dot dot-petrol"></i>Missense-constrained / Ubiquitous housekeeping</span>
+    <span class="meta-note" style="margin-left:auto;">Click any gene dot to switch the 54-tissue GTEx expression chart below</span>
+  </div>`;
+}}
+
+/* 7. CPTAC Stoichiometric Buffering Dumbbell + Broad DepMap CRISPR Chronos Lollipop */
+function renderCptacDepmapPlot() {{
+  const wrap = document.getElementById('cptac-depmap-plot');
+  if (!wrap || !ATLAS.cptac || !ATLAS.depmap) return;
+  const W = 1040, H = 360, padT = 34, padB = 42, ph = H - padT - padB;
+  const cpMap = {{}}; ATLAS.cptac.forEach(c => {{ cpMap[c.geneSymbol] = c; }});
+  const dmMap = {{}}; ATLAS.depmap.forEach(d => {{ dmMap[d.geneSymbol] = d; }});
+  const genes = ATLAS.panel.map(p => p.geneSymbol);
+  const rH = ph / genes.length;
+
+  const L_x0 = 76, L_x1 = 485, L_w = L_x1 - L_x0;
+  const sxC = v => L_x0 + ((Math.max(-0.20, Math.min(0.55, v)) + 0.20) / 0.75) * L_w;
+
+  let left = '';
+  [-0.2, 0.0, 0.2, 0.4].forEach(v => {{
+    const x = sxC(v);
+    left += `<line x1="${{x.toFixed(1)}}" y1="${{padT}}" x2="${{x.toFixed(1)}}" y2="${{padT + ph}}" stroke="${{Math.abs(v)<1e-6?'#94a3b8':'#eef1f5'}}" ${{Math.abs(v)<1e-6?'stroke-dasharray="3,2"':''}}/>`;
+    left += `<text x="${{x.toFixed(1)}}" y="${{padT + ph + 15}}" font-size="10" font-family="monospace" fill="#5f6368" text-anchor="middle">${{v > 0 ? '+' + v.toFixed(1) : v.toFixed(1)}}</text>`;
+  }});
+
+  genes.forEach((g, i) => {{
+    const c = cpMap[g] || {{}};
+    const y = padT + (i + 0.5) * rH;
+    const rM = Number(c.spearman_CNA_to_mRNA || 0);
+    const rP = Number(c.spearman_CNA_to_Protein || 0);
+    const att = Number(c.post_transcriptional_CNA_attenuation || 0);
+    const nPair = Number(c.n_cptac_cna_protein_paired || 0);
+    const xM = sxC(rM), xP = sxC(rP);
+    const lowN = nPair < 30;
+    left += `<text x="${{L_x0 - 8}}" y="${{(y + 3.5).toFixed(1)}}" font-size="10" font-family="monospace" font-weight="600" fill="#202124" text-anchor="end">${{g}}</text>`;
+    left += `<line x1="${{xM.toFixed(1)}}" y1="${{y.toFixed(1)}}" x2="${{xP.toFixed(1)}}" y2="${{y.toFixed(1)}}" stroke="${{att >= 0.15 && !lowN ? '#c5221f' : '#94a3b8'}}" stroke-width="2.2" ${{lowN ? 'stroke-dasharray="2,2"' : ''}}/>`;
+    left += `<circle cx="${{xM.toFixed(1)}}" cy="${{y.toFixed(1)}}" r="4" fill="${{lowN ? '#ffffff' : '#00709b'}}" stroke="#00709b" stroke-width="1.5"><title>${{g}} (CPTAC n=${{nPair}}) · Spearman ρ(CNA→mRNA) = ${{rM.toFixed(3)}}</title></circle>`;
+    left += `<circle cx="${{xP.toFixed(1)}}" cy="${{y.toFixed(1)}}" r="4.2" fill="${{lowN ? '#ffffff' : '#c5221f'}}" stroke="#c5221f" stroke-width="1.5"><title>${{g}} (CPTAC n=${{nPair}}) · Spearman ρ(CNA→Protein) = ${{rP.toFixed(3)}} · Buffering Δρ = ${{att.toFixed(3)}}</title></circle>`;
+  }});
+
+  const R_x0 = 602, R_x1 = 998, R_w = R_x1 - R_x0;
+  const sxD = v => R_x0 + ((Math.max(-1.15, Math.min(0.50, v)) + 1.15) / 1.65) * R_w;
+  const xZeroD = sxD(0);
+
+  let right = `<rect x="${{R_x0}}" y="${{padT}}" width="${{(sxD(-0.5) - R_x0).toFixed(1)}}" height="${{ph}}" fill="rgba(197,34,31,0.045)"/>`;
+  [-1.0, -0.5, 0.0, 0.4].forEach(v => {{
+    const x = sxD(v);
+    const strokeCol = v === -0.5 ? '#c5221f' : (v === 0 ? '#94a3b8' : '#eef1f5');
+    right += `<line x1="${{x.toFixed(1)}}" y1="${{padT}}" x2="${{x.toFixed(1)}}" y2="${{padT + ph}}" stroke="${{strokeCol}}" stroke-width="${{v===-0.5||v===0?1.2:1}}" ${{v===-0.5||v===0?'stroke-dasharray="4,3"':''}}/>`;
+    right += `<text x="${{x.toFixed(1)}}" y="${{padT + ph + 15}}" font-size="10" font-family="monospace" fill="${{v===-0.5?'#c5221f':'#5f6368'}}" text-anchor="middle">${{v > 0 ? '+' + v.toFixed(1) : v.toFixed(1)}}</text>`;
+  }});
+
+  genes.forEach((g, i) => {{
+    const d = dmMap[g] || {{}};
+    const med = Number(d.median_chronos_gene_effect || 0);
+    const iqr = Number(d.iqr_chronos_gene_effect || 0);
+    const depPct = (Number(d.prop_dependent_le_m05 || 0) * 100).toFixed(1);
+    const y = padT + (i + 0.5) * rH;
+    const xm = sxD(med), xLo = sxD(med - iqr / 2), xHi = sxD(med + iqr / 2);
+    const isEss = med <= -0.40;
+    const col = isEss ? '#c5221f' : (med > 0.1 ? '#137333' : '#00709b');
+    right += `<text x="${{R_x0 - 8}}" y="${{(y + 3.5).toFixed(1)}}" font-size="10" font-family="monospace" font-weight="600" fill="#202124" text-anchor="end">${{g}}</text>`;
+    right += `<line x1="${{xZeroD.toFixed(1)}}" y1="${{y.toFixed(1)}}" x2="${{xm.toFixed(1)}}" y2="${{y.toFixed(1)}}" stroke="${{col}}" stroke-width="1.6" stroke-opacity="0.45"/>`;
+    right += `<line x1="${{xLo.toFixed(1)}}" y1="${{y.toFixed(1)}}" x2="${{xHi.toFixed(1)}}" y2="${{y.toFixed(1)}}" stroke="${{col}}" stroke-width="3.2" stroke-opacity="0.32"/>`;
+    right += `<circle cx="${{xm.toFixed(1)}}" cy="${{y.toFixed(1)}}" r="4.3" fill="${{col}}">
+      <title>${{g}} (1,208 DepMap CRISPR lines) · Median Chronos = ${{med.toFixed(3)}} (IQR ${{iqr.toFixed(3)}}) · ${{depPct}}% cell lines dependent (≤−0.5)</title>
+    </circle>`;
+  }});
+
+  wrap.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${{W}} ${{H}}" width="100%" height="${{H}}">
+    <text x="${{L_x0}}" y="20" font-size="11.5" font-weight="600" fill="#202124">A. CPTAC CNA&rarr;mRNA vs CNA&rarr;Protein Buffering (N = 1,002)</text>
+    <text x="${{R_x0}}" y="20" font-size="11.5" font-weight="600" fill="#202124">B. Broad DepMap CRISPR-Cas9 Chronos Gene Effect (N = 1,208)</text>
+    ${{left}}${{right}}
+    <rect x="${{L_x0}}" y="${{padT}}" width="${{L_w}}" height="${{ph}}" fill="none" stroke="#dadce0"/>
+    <rect x="${{R_x0}}" y="${{padT}}" width="${{R_w}}" height="${{ph}}" fill="none" stroke="#dadce0"/>
+    <text x="${{L_x0 + L_w / 2}}" y="${{H - 7}}" font-size="11" font-weight="600" fill="#202124" text-anchor="middle">Spearman Rank Correlation (&rho;)</text>
+    <text x="${{R_x0 + R_w / 2}}" y="${{H - 7}}" font-size="11" font-weight="600" fill="#202124" text-anchor="middle">Median Chronos Score (&plusmn; IQR/2 Bar &middot; &le;&minus;0.5 Essential)</text>
+  </svg>
+  <div class="plot-legend">
+    <span class="leg-item"><i class="dot dot-petrol"></i>CNA&rarr;mRNA &rho; / Paralog-buffered Argonautes</span>
+    <span class="leg-item"><i class="dot dot-crimson"></i>CNA&rarr;Protein &rho; / Essential singleton enzymes (DROSHA, DGCR8, XPO5, DICER1, PRKRA)</span>
+    <span class="leg-item"><i class="dot dot-emerald"></i>TP53 growth-suppressor (+0.24 knockout proliferation boost)</span>
+  </div>`;
+}}
+
+/* 8. Kaplan-Meier Step Curves + Greenwood 95% CIs + Numbers-at-Risk + Paired Cox Forest Plot */
+function selectSurvBenchmark(testId) {{
+  const sel = document.getElementById('km-select');
+  if (sel && ATLAS.plots && ATLAS.plots.km && ATLAS.plots.km[testId]) {{
+    sel.value = testId;
+    renderSurvKmAndForestPlot();
+  }}
+}}
+
+function renderSurvKmAndForestPlot() {{
+  const wrap = document.getElementById('surv-km-forest-plot');
+  if (!wrap || !ATLAS.plots || !ATLAS.plots.km) return;
+  const selEl = document.getElementById('km-select');
+  const selId = (selEl && selEl.value) || 'S6_LIN28AB_Oncofetal_Reactivation_Stratified_OS';
+  const km = ATLAS.plots.km[selId];
+  const metaRow = (ATLAS.surv_bench || []).find(s => s.test_id === selId) || {{}};
+  if (!km) return;
+
+  const W = 1040, H = 416;
+  const kmX0 = 58, kmX1 = 496, kmW = kmX1 - kmX0, kmY0 = 36, kmH = 252;
+  const maxT = km.maxT || 120;
+  const sxT = t => kmX0 + (Math.max(0, Math.min(maxT, t)) / maxT) * kmW;
+  const syS = s => kmY0 + (1 - Math.max(0, Math.min(1, s))) * kmH;
+
+  const buildStepPath = (pts, idxVal) => {{
+    if (!pts || !pts.length) return '';
+    let d = `M${{sxT(pts[0][0]).toFixed(1)}},${{syS(pts[0][idxVal]).toFixed(1)}}`;
+    for (let i = 1; i < pts.length; i++) {{
+      const x = sxT(pts[i][0]).toFixed(1);
+      const yPrev = syS(pts[i - 1][idxVal]).toFixed(1);
+      const yCur = syS(pts[i][idxVal]).toFixed(1);
+      d += ` H${{x}} V${{yCur}}`;
+    }}
+    return d;
+  }};
+
+  const buildCiPolygon = pts => {{
+    if (!pts || pts.length < 2) return '';
+    let fwd = `M${{sxT(pts[0][0]).toFixed(1)}},${{syS(pts[0][3]).toFixed(1)}}`;
+    for (let i = 1; i < pts.length; i++) {{
+      fwd += ` H${{sxT(pts[i][0]).toFixed(1)}} V${{syS(pts[i][3]).toFixed(1)}}`;
+    }}
+    let rev = `L${{sxT(pts[pts.length - 1][0]).toFixed(1)}},${{syS(pts[pts.length - 1][2]).toFixed(1)}}`;
+    for (let i = pts.length - 1; i >= 1; i--) {{
+      rev += ` H${{sxT(pts[i - 1][0]).toFixed(1)}} V${{syS(pts[i - 1][2]).toFixed(1)}}`;
+    }}
+    return fwd + ' ' + rev + ' Z';
+  }};
+
+  const timeTicks = maxT === 72 ? [0, 24, 48, 72] : [0, 24, 48, 72, 96, 120];
+  let kmGrid = '';
+  timeTicks.forEach(t => {{
+    const x = sxT(t);
+    kmGrid += `<line x1="${{x.toFixed(1)}}" y1="${{kmY0}}" x2="${{x.toFixed(1)}}" y2="${{kmY0 + kmH}}" stroke="#eef1f5"/>`;
+    kmGrid += `<text x="${{x.toFixed(1)}}" y="${{kmY0 + kmH + 15}}" font-size="10" font-family="monospace" fill="#5f6368" text-anchor="middle">${{t}}m</text>`;
+  }});
+  [0, 0.25, 0.5, 0.75, 1.0].forEach(s => {{
+    const y = syS(s);
+    kmGrid += `<line x1="${{kmX0}}" y1="${{y.toFixed(1)}}" x2="${{kmX1}}" y2="${{y.toFixed(1)}}" stroke="${{s===0.5?'#cbd5e1':'#eef1f5'}}" ${{s===0.5?'stroke-dasharray="4,3"':''}}/>`;
+    kmGrid += `<text x="${{kmX0 - 8}}" y="${{(y + 3.5).toFixed(1)}}" font-size="10" font-family="monospace" fill="#5f6368" text-anchor="end">${{(s * 100).toFixed(0)}}%</text>`;
+  }});
+
+  let riskSvg = `<text x="${{kmX0}}" y="${{kmY0 + kmH + 46}}" font-size="10" font-weight="600" fill="#5f6368">Number at risk</text>`;
+  riskSvg += `<text x="${{kmX0 - 6}}" y="${{kmY0 + kmH + 63}}" font-size="10" font-family="monospace" font-weight="600" fill="#c5221f" text-anchor="end">Altered</text>`;
+  riskSvg += `<text x="${{kmX0 - 6}}" y="${{kmY0 + kmH + 80}}" font-size="10" font-family="monospace" font-weight="600" fill="#00709b" text-anchor="end">Control</text>`;
+  timeTicks.forEach((t, ti) => {{
+    const x = sxT(t);
+    riskSvg += `<text x="${{x.toFixed(1)}}" y="${{kmY0 + kmH + 63}}" font-size="10" font-family="monospace" fill="#c5221f" text-anchor="middle">${{km.A.risk[ti] ?? ''}}</text>`;
+    riskSvg += `<text x="${{x.toFixed(1)}}" y="${{kmY0 + kmH + 80}}" font-size="10" font-family="monospace" fill="#00709b" text-anchor="middle">${{km.B.risk[ti] ?? ''}}</text>`;
+  }});
+
+  const medA = km.A.med !== null ? `${{km.A.med}}m` : 'NR';
+  const medB = km.B.med !== null ? `${{km.B.med}}m` : 'NR';
+  const hrStr = metaRow.hazard_ratio_stratified ? Number(metaRow.hazard_ratio_stratified).toFixed(2) : '—';
+  const coxStr = metaRow.multivar_cox_hr ? Number(metaRow.multivar_cox_hr).toFixed(2) : '—';
+
+  /* Right panel: Paired Forest Plot across all 12 survival benchmarks */
+  const fx0 = 665, fx1 = 955, fw = fx1 - fx0, fy0 = 36, fH = 342;
+  const allS = ATLAS.surv_bench || [];
+  const fRowH = fH / Math.max(1, allS.length);
+  const logMin = Math.log(0.75), logMax = Math.log(2.05);
+  const sxHR = hr => fx0 + ((Math.log(Math.max(0.75, Math.min(2.05, hr))) - logMin) / (logMax - logMin)) * fw;
+  const xOne = sxHR(1.0);
+
+  let forest = '';
+  [0.8, 1.0, 1.25, 1.5, 2.0].forEach(v => {{
+    const x = sxHR(v);
+    forest += `<line x1="${{x.toFixed(1)}}" y1="${{fy0}}" x2="${{x.toFixed(1)}}" y2="${{fy0 + fH}}" stroke="${{v===1.0?'#202124':'#eef1f5'}}" stroke-width="${{v===1.0?1.2:1}}" ${{v===1.0?'stroke-dasharray="4,3"':''}}/>`;
+    forest += `<text x="${{x.toFixed(1)}}" y="${{fy0 + fH + 15}}" font-size="10" font-family="monospace" fill="#5f6368" text-anchor="middle">${{v.toFixed(2).replace(/\\.00$/, '.0')}}</text>`;
+  }});
+
+  const shortSurv = {{
+    S1_Core10_StrictAlter_Stratified_OS: 'S1 · Core-10 Strict (OS)',
+    S2_Core10_StrictAlter_Stratified_PFI: 'S2 · Core-10 Strict (PFI)',
+    S3_Core10_StrictAlter_Stratified_DSS: 'S3 · Core-10 Strict (DSS)',
+    S4_AGO2_FocalAmp_p2_Stratified_OS: 'S4 · AGO2 +2 Focal (OS)',
+    S5_AGO2_FocalAmp_p2_Stratified_PFI: 'S5 · AGO2 +2 Focal (PFI)',
+    S6_LIN28AB_Oncofetal_Reactivation_Stratified_OS: 'S6 · LIN28A/B Z≥2 (OS)',
+    S7_1p34_AGO1_3_4_CoDeletion_Stratified_OS: 'S7 · 1p34.3 Co-Del (OS)',
+    S8_SMAD4_HighConf_Inactivation_Stratified_OS: 'S8 · SMAD4 Inact (OS)',
+    S9_TP53_PositiveControl_Stratified_OS: 'S9 · TP53 Control (OS)',
+    S_MSK_IMPACT_DICER1_Pathogenic_Stratified_OS: 'MSK · DICER1 Path (OS)',
+    S_MSK_IMPACT_SMAD4_Pathogenic_Stratified_OS: 'MSK · SMAD4 Path (OS)',
+    S_MSK_IMPACT_TP53_Pathogenic_Stratified_OS: 'MSK · TP53 Control (OS)'
+  }};
+
+  allS.forEach((s, idx) => {{
+    const y = fy0 + (idx + 0.5) * fRowH;
+    const isSel = s.test_id === selId;
+    const hr = Number(s.hazard_ratio_stratified), lo = Number(s.hr_ci95_low), hi = Number(s.hr_ci95_high);
+    const mHr = s.multivar_cox_hr ? Number(s.multivar_cox_hr) : null;
+    const mLo = s.multivar_ci95_low ? Number(s.multivar_ci95_low) : null;
+    const mHi = s.multivar_ci95_high ? Number(s.multivar_ci95_high) : null;
+    if (isSel) {{
+      forest += `<rect x="${{fx0 - 152}}" y="${{(fy0 + idx * fRowH + 1).toFixed(1)}}" width="${{fw + 228}}" height="${{(fRowH - 2).toFixed(1)}}" rx="4" fill="rgba(0,112,155,0.085)"/>`;
+    }}
+    forest += `<g style="cursor:pointer" onclick="selectSurvBenchmark('${{s.test_id}}')">
+      <title>Click to plot Kaplan-Meier curve for ${{s.test_id}} · Stratified HR=${{hr.toFixed(2)}} (p=${{s.p_value_two_sided}})${{mHr ? ' · Multivar Cox HR=' + mHr.toFixed(2) + ' (p=' + s.multivar_p_value + ')' : ''}}</title>
+      <text x="${{fx0 - 8}}" y="${{(y + 3.5).toFixed(1)}}" font-size="10" font-family="monospace" font-weight="${{isSel ? '700' : '500'}}" fill="${{isSel ? '#00709b' : '#202124'}}" text-anchor="end">${{shortSurv[s.test_id] || s.test_id.slice(0, 20)}}</text>
+      <line x1="${{sxHR(lo).toFixed(1)}}" y1="${{(y - 3.2).toFixed(1)}}" x2="${{sxHR(hi).toFixed(1)}}" y2="${{(y - 3.2).toFixed(1)}}" stroke="#00709b" stroke-width="1.8"/>
+      <circle cx="${{sxHR(hr).toFixed(1)}}" cy="${{(y - 3.2).toFixed(1)}}" r="3.4" fill="#00709b"/>
+      ${{mHr !== null ? `<line x1="${{sxHR(mLo).toFixed(1)}}" y1="${{(y + 3.5).toFixed(1)}}" x2="${{sxHR(mHi).toFixed(1)}}" y2="${{(y + 3.5).toFixed(1)}}" stroke="#c5221f" stroke-width="1.8"/>
+      <rect x="${{(sxHR(mHr) - 3).toFixed(1)}}" y="${{(y + 0.5).toFixed(1)}}" width="6" height="6" rx="1" fill="#c5221f"/>` : ''}}
+      <text x="${{fx1 + 7}}" y="${{(y + 3.5).toFixed(1)}}" font-size="9.5" font-family="monospace" fill="${{mHr && parseFloat(s.multivar_p_value) < 0.05 ? '#c5221f' : '#5f6368'}}">${{(mHr ?? hr).toFixed(2)}}</text>
+    </g>`;
+  }});
+
+  wrap.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${{W}} ${{H}}" width="100%" height="${{H}}">
+    <text x="${{kmX0}}" y="21" font-size="11.5" font-weight="600" fill="#202124">A. Kaplan&ndash;Meier (${{escSvg(metaRow.endpoint || 'OS')}}): ${{escSvg(km.lblA)}} vs ${{escSvg(km.lblB)}}</text>
+    <text x="${{fx0}}" y="21" font-size="11.5" font-weight="600" fill="#202124">B. Stratified vs Multivariable Cox Forest (Click Row)</text>
+    ${{kmGrid}}
+    <path d="${{buildCiPolygon(km.B.pts)}}" fill="rgba(0,112,155,0.11)"/>
+    <path d="${{buildCiPolygon(km.A.pts)}}" fill="rgba(197,34,31,0.13)"/>
+    <path d="${{buildStepPath(km.B.pts, 1)}}" fill="none" stroke="#00709b" stroke-width="2.3">
+      <title>${{escSvg(km.lblB)}} (n=${{km.B.n}}, events=${{km.B.ev}}, median=${{medB}})</title>
+    </path>
+    <path d="${{buildStepPath(km.A.pts, 1)}}" fill="none" stroke="#c5221f" stroke-width="2.5">
+      <title>${{escSvg(km.lblA)}} (n=${{km.A.n}}, events=${{km.A.ev}}, median=${{medA}})</title>
+    </path>
+    <rect x="${{kmX0}}" y="${{kmY0}}" width="${{kmW}}" height="${{kmH}}" fill="none" stroke="#dadce0"/>
+    <rect x="${{kmX1 - 214}}" y="${{kmY0 + 8}}" width="206" height="58" rx="6" fill="rgba(255,255,255,0.92)" stroke="#e2e8f0"/>
+    <text x="${{kmX1 - 205}}" y="${{kmY0 + 23}}" font-size="10" font-family="monospace" font-weight="600" fill="#c5221f">Altered: med ${{medA}} (${{km.A.ev}}/${{km.A.n}})</text>
+    <text x="${{kmX1 - 205}}" y="${{kmY0 + 38}}" font-size="10" font-family="monospace" font-weight="600" fill="#00709b">Control: med ${{medB}} (${{km.B.ev}}/${{km.B.n}})</text>
+    <text x="${{kmX1 - 205}}" y="${{kmY0 + 54}}" font-size="10" font-family="monospace" fill="#202124">Strat HR ${{hrStr}} &middot; Cox HR ${{coxStr}} (p=${{metaRow.multivar_p_value || metaRow.p_value_two_sided || '—'}})</text>
+    <text x="${{kmX0 + kmW / 2}}" y="${{kmY0 + kmH + 31}}" font-size="11" font-weight="600" fill="#202124" text-anchor="middle">Follow-Up Time (Months)</text>
+    <text x="16" y="${{kmY0 + kmH / 2}}" font-size="11" font-weight="600" fill="#202124" text-anchor="middle" transform="rotate(-90 16 ${{kmY0 + kmH / 2}})">Survival Probability S(t)</text>
+    ${{riskSvg}}
+    ${{forest}}
+    <rect x="${{fx0}}" y="${{fy0}}" width="${{fw}}" height="${{fH}}" fill="none" stroke="#dadce0"/>
+    <text x="${{fx0 + fw / 2}}" y="${{H - 7}}" font-size="11" font-weight="600" fill="#202124" text-anchor="middle">Hazard Ratio (Log Scale &middot; 95% CI)</text>
+  </svg>
+  <div class="plot-legend">
+    <span class="leg-item"><span class="leg-line" style="background:#c5221f;"></span>Altered KM curve (&plusmn; Greenwood 95% CI)</span>
+    <span class="leg-item"><span class="leg-line" style="background:#00709b;"></span>Control KM curve (&plusmn; Greenwood 95% CI)</span>
+    <span class="leg-item"><i class="dot dot-petrol"></i>Stratified Log-Rank HR</span>
+    <span class="leg-item"><span class="leg-box" style="background:#c5221f;"></span>Multivariable Breslow Cox HR (Age + Sex + Stage + TMB)</span>
+  </div>`;
+}}
+
+/* 9. 8q24.3 AGO2 GISTIC2 Copy-Number States vs HRD Score Box/Jitter + Pan-Immune Shifts */
+function renderHrdBoxPlot() {{
+  const wrap = document.getElementById('hrd-gistic-plot');
+  if (!wrap || !ATLAS.plots || !ATLAS.plots.hrd_boxes) return;
+  const boxes = ATLAS.plots.hrd_boxes;
+  const W = 1040, H = 310, padT = 34, padB = 44;
+  const L_x0 = 62, L_x1 = 590, L_w = L_x1 - L_x0, ph = H - padT - padB;
+  const yMax = 96;
+  const sy = v => padT + (1 - Math.max(0, Math.min(yMax, v)) / yMax) * ph;
+
+  let left = '';
+  [0, 20, 42, 60, 80].forEach(v => {{
+    const y = sy(v);
+    left += `<line x1="${{L_x0}}" y1="${{y.toFixed(1)}}" x2="${{L_x1}}" y2="${{y.toFixed(1)}}" stroke="${{v===42?'#c5221f':'#eef1f5'}}" stroke-width="${{v===42?1.3:1}}" ${{v===42?'stroke-dasharray="5,3"':''}}/>`;
+    left += `<text x="${{L_x0 - 8}}" y="${{(y + 3.5).toFixed(1)}}" font-size="10" font-family="monospace" fill="${{v===42?'#c5221f':'#5f6368'}}" text-anchor="end">${{v}}</text>`;
+  }});
+  left += `<text x="${{L_x1 - 6}}" y="${{(sy(42) - 5).toFixed(1)}}" font-size="9.5" font-weight="600" fill="#c5221f" text-anchor="end">Clinical HRD Cutoff (&ge;42)</text>`;
+
+  const colW = L_w / boxes.length;
+  boxes.forEach((b, i) => {{
+    const cx = L_x0 + (i + 0.5) * colW;
+    const bw = 42;
+    const col = b.state === 2 ? '#c5221f' : (b.state === 1 ? '#d97706' : (b.state === 0 ? '#00709b' : '#6366f1'));
+    const y10 = sy(b.q10), y25 = sy(b.q25), yMed = sy(b.med), y75 = sy(b.q75), y90 = sy(b.q90);
+    (b.pts || []).forEach((pt, pi) => {{
+      const jx = cx + ((pi * 37) % 29 - 14);
+      left += `<circle cx="${{jx.toFixed(1)}}" cy="${{sy(pt).toFixed(1)}}" r="2.2" fill="${{col}}" fill-opacity="0.32"/>`;
+    }});
+    left += `<line x1="${{cx.toFixed(1)}}" y1="${{y90.toFixed(1)}}" x2="${{cx.toFixed(1)}}" y2="${{y75.toFixed(1)}}" stroke="${{col}}" stroke-width="1.5"/>`;
+    left += `<line x1="${{cx.toFixed(1)}}" y1="${{y25.toFixed(1)}}" x2="${{cx.toFixed(1)}}" y2="${{y10.toFixed(1)}}" stroke="${{col}}" stroke-width="1.5"/>`;
+    left += `<line x1="${{(cx - 10).toFixed(1)}}" y1="${{y90.toFixed(1)}}" x2="${{(cx + 10).toFixed(1)}}" y2="${{y90.toFixed(1)}}" stroke="${{col}}" stroke-width="1.5"/>`;
+    left += `<line x1="${{(cx - 10).toFixed(1)}}" y1="${{y10.toFixed(1)}}" x2="${{(cx + 10).toFixed(1)}}" y2="${{y10.toFixed(1)}}" stroke="${{col}}" stroke-width="1.5"/>`;
+    left += `<rect x="${{(cx - bw / 2).toFixed(1)}}" y="${{y75.toFixed(1)}}" width="${{bw}}" height="${{Math.max(2, y25 - y75).toFixed(1)}}" rx="3" fill="${{col}}" fill-opacity="0.18" stroke="${{col}}" stroke-width="1.8">
+      <title>AGO2 ${{b.label}} (n=${{b.n.toLocaleString()}}) · Median HRD = ${{b.med}} [IQR ${{b.q25}}–${{b.q75}}, P10–P90 ${{b.q10}}–${{b.q90}}]</title>
+    </rect>`;
+    left += `<line x1="${{(cx - bw / 2).toFixed(1)}}" y1="${{yMed.toFixed(1)}}" x2="${{(cx + bw / 2).toFixed(1)}}" y2="${{yMed.toFixed(1)}}" stroke="${{col}}" stroke-width="2.8"/>`;
+    left += `<text x="${{cx.toFixed(1)}}" y="${{(y75 - 6).toFixed(1)}}" font-size="10" font-family="monospace" font-weight="700" fill="${{col}}" text-anchor="middle">${{b.med}}</text>`;
+    left += `<text x="${{cx.toFixed(1)}}" y="${{padT + ph + 15}}" font-size="10" font-weight="600" fill="#202124" text-anchor="middle">${{b.label}}</text>`;
+    left += `<text x="${{cx.toFixed(1)}}" y="${{padT + ph + 28}}" font-size="9.5" font-family="monospace" fill="#5f6368" text-anchor="middle">n=${{b.n.toLocaleString()}}</text>`;
+  }});
+
+  /* Right panel: Pan-Immune & HRD Benchmark Effect Summary Cards */
+  const immRows = (ATLAS.imm_bench || []).slice(0, 6);
+  const R_x0 = 635, R_w = 380;
+  const cardH = ph / Math.max(1, immRows.length);
+  let right = '';
+  immRows.forEach((im, idx) => {{
+    const y = padT + idx * cardH;
+    const sh = Number(im.median_shift_A_minus_B);
+    const pNum = parseFloat(im.p_value_two_sided);
+    const col = pNum < 0.001 ? (sh > 0 ? '#c5221f' : '#00709b') : '#64748b';
+    right += `<rect x="${{R_x0}}" y="${{(y + 2).toFixed(1)}}" width="${{R_w}}" height="${{(cardH - 5).toFixed(1)}}" rx="6" fill="#f8fafc" stroke="#e2e8f0"/>`;
+    right += `<text x="${{R_x0 + 10}}" y="${{(y + 16).toFixed(1)}}" font-size="10.5" font-weight="600" fill="#202124">${{escSvg(im.benchmark_id.split('_').slice(0, 3).join(' '))}} &middot; <tspan font-family="monospace" fill="#5f6368">${{escSvg(im.immune_or_instability_metric)}}</tspan></text>`;
+    right += `<text x="${{R_x0 + 10}}" y="${{(y + 30).toFixed(1)}}" font-size="10" font-family="monospace" fill="#5f6368">Med ${{Number(im.median_group_B).toFixed(2)}} &rarr; <tspan font-weight="700" fill="${{col}}">${{Number(im.median_group_A).toFixed(2)}} (${{sh>=0?'+':''}}${{sh.toFixed(2)}})</tspan> &middot; p = ${{im.p_value_two_sided}}</text>`;
+  }});
+
+  wrap.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${{W}} ${{H}}" width="100%" height="${{H}}">
+    <text x="${{L_x0}}" y="20" font-size="11.5" font-weight="600" fill="#202124">A. HRD Score (LOH + LST + TAI) by 8q24.3 AGO2 GISTIC2 State (n = 9,899; p = 1.4e-183)</text>
+    <text x="${{R_x0}}" y="20" font-size="11.5" font-weight="600" fill="#202124">B. Pan-Immune &amp; Genomic Scar Shifts</text>
+    ${{left}}${{right}}
+    <rect x="${{L_x0}}" y="${{padT}}" width="${{L_w}}" height="${{ph}}" fill="none" stroke="#dadce0"/>
+    <text x="16" y="${{padT + ph / 2}}" font-size="11" font-weight="600" fill="#202124" text-anchor="middle" transform="rotate(-90 16 ${{padT + ph / 2}})">HRD Genomic Scar Score</text>
+  </svg>
+  <div class="plot-legend">
+    <span class="leg-item"><i class="dot dot-petrol"></i>AGO2 Diploid (Median HRD = 7)</span>
+    <span class="leg-item"><i class="dot dot-amber"></i>+1 Arm Gain (Median = 23)</span>
+    <span class="leg-item"><i class="dot dot-crimson"></i>+2 Focal 8q24.3 Amp (Median = 33; IQR 19&ndash;52)</span>
+    <span class="meta-note" style="margin-left:auto;">Boxes = IQR (Q25&ndash;Q75) with median bar &middot; Whiskers = P10&ndash;P90</span>
+  </div>`;
+}}
+
+/* 10. Pediatric Oncology Overview: 6-Cohort Burden Bars + Childhood 3D Fold-Preserving Scatter */
+function renderPediatricPlots() {{
+  const wrap = document.getElementById('ped-overview-plot');
+  if (!wrap || !ATLAS.ped_cohorts || !ATLAS.ped_cohorts.length) return;
+  const W = 1040, H = 326, padT = 34, padB = 42, ph = H - padT - padB;
+
+  const L_x0 = 186, L_x1 = 505, L_w = L_x1 - L_x0;
+  const cohorts = ATLAS.ped_cohorts;
+  const maxPct = 28;
+  const sxL = p => L_x0 + (Math.max(0, Math.min(maxPct, p)) / maxPct) * L_w;
+  const cH = ph / cohorts.length;
+
+  let left = '';
+  [0, 5, 10, 15, 20, 25].forEach(v => {{
+    const x = sxL(v);
+    left += `<line x1="${{x.toFixed(1)}}" y1="${{padT}}" x2="${{x.toFixed(1)}}" y2="${{padT + ph}}" stroke="#eef1f5"/>`;
+    left += `<text x="${{x.toFixed(1)}}" y="${{padT + ph + 15}}" font-size="10" font-family="monospace" fill="#5f6368" text-anchor="middle">${{v}}%</text>`;
+  }});
+
+  cohorts.forEach((c, i) => {{
+    const yTop = padT + i * cH;
+    const mutP = Number(c.core10_mut_pct || 0);
+    const linP = c.lin28b_6q_gain_pct !== '' ? Number(c.lin28b_6q_gain_pct) : null;
+    const shortLbl = c.cohortName.replace(/^NCI TARGET /, 'TARGET ').replace(/ \\(.*\\)$/, '').slice(0, 25);
+    left += `<text x="${{L_x0 - 8}}" y="${{(yTop + cH * 0.56).toFixed(1)}}" font-size="10" font-weight="600" fill="#202124" text-anchor="end">${{escSvg(shortLbl)}}</text>`;
+    left += `<rect x="${{L_x0}}" y="${{(yTop + 5).toFixed(1)}}" width="${{Math.max(2, sxL(mutP) - L_x0).toFixed(1)}}" height="${{(cH * 0.34).toFixed(1)}}" rx="2" fill="#00709b">
+      <title>${{escSvg(c.cohortName)}} (N=${{c.n_sequenced}}) · Core-10 Somatic Mut: ${{mutP.toFixed(2)}}% (${{c.core10_mut_n}}; DROSHA/DGCR8=${{c.microprocessor_DROSHA_DGCR8_mut_n}}, DICER1=${{c.dicer1_mut_n}})</title>
+    </rect>`;
+    left += `<text x="${{(sxL(mutP) + 5).toFixed(1)}}" y="${{(yTop + 5 + cH * 0.27).toFixed(1)}}" font-size="9.5" font-family="monospace" fill="#00709b">${{mutP.toFixed(1)}}% mut</text>`;
+    if (linP !== null) {{
+      left += `<rect x="${{L_x0}}" y="${{(yTop + 7 + cH * 0.36).toFixed(1)}}" width="${{Math.max(2, sxL(linP) - L_x0).toFixed(1)}}" height="${{(cH * 0.32).toFixed(1)}}" rx="2" fill="#c5221f">
+        <title>${{escSvg(c.cohortName)}} (CNA N=${{c.n_cna_profiled}}) · 6q16.3 LIN28B Gain: ${{linP.toFixed(1)}}% (${{c.lin28b_6q_gain_n}})</title>
+      </rect>`;
+      left += `<text x="${{(sxL(linP) + 5).toFixed(1)}}" y="${{(yTop + 7 + cH * 0.62).toFixed(1)}}" font-size="9.5" font-family="monospace" fill="#c5221f">${{linP.toFixed(1)}}% 6q gain</text>`;
+    }}
+  }});
+
+  /* Right panel: Pediatric 3D Variant Biophysics Scatter */
+  const R_x0 = 592, R_x1 = 1008, R_w = R_x1 - R_x0;
+  const xMin = -15, xMax = 1, yMin = -11.5, yMax = 3.5;
+  const sxV = v => R_x0 + ((Math.max(xMin, Math.min(xMax, v)) - xMin) / (xMax - xMin)) * R_w;
+  const syV = v => padT + (1 - (Math.max(yMin, Math.min(yMax, v)) - yMin) / (yMax - yMin)) * ph;
+  const yFold = syV(-1.5), xEvo = sxV(-5.0);
+
+  let right = `<rect x="${{R_x0}}" y="${{padT}}" width="${{(xEvo - R_x0).toFixed(1)}}" height="${{(yFold - padT).toFixed(1)}}" fill="rgba(197,34,31,0.05)"/>`;
+  [-14, -10, -6, -2].forEach(v => {{
+    const x = sxV(v);
+    right += `<line x1="${{x.toFixed(1)}}" y1="${{padT}}" x2="${{x.toFixed(1)}}" y2="${{padT + ph}}" stroke="#eef1f5"/>`;
+    right += `<text x="${{x.toFixed(1)}}" y="${{padT + ph + 15}}" font-size="10" font-family="monospace" fill="#5f6368" text-anchor="middle">${{v}}</text>`;
+  }});
+  [-10, -6, -1.5, 2].forEach(v => {{
+    const y = syV(v);
+    right += `<line x1="${{R_x0}}" y1="${{y.toFixed(1)}}" x2="${{R_x1}}" y2="${{y.toFixed(1)}}" stroke="${{v===-1.5?'#c5221f':'#eef1f5'}}" stroke-width="${{v===-1.5?1.2:1}}" ${{v===-1.5?'stroke-dasharray="4,3"':''}}/>`;
+    right += `<text x="${{R_x0 - 6}}" y="${{(y + 3.5).toFixed(1)}}" font-size="10" font-family="monospace" fill="${{v===-1.5?'#c5221f':'#5f6368'}}" text-anchor="end">${{v}}</text>`;
+  }});
+  right += `<text x="${{R_x0 + 8}}" y="${{padT + 14}}" font-size="10" font-weight="600" fill="#c5221f">Fold-Preserving Active Pocket (&Delta;logP &gt; &minus;1.5)</text>`;
+
+  const pVars = (ATLAS.ped_vars || []).filter(v => v.esm2_3b_llr !== '' && v.esm_if1_3d_dlogp !== '');
+  const placed = [];
+  pVars.forEach(v => {{
+    const e2 = Number(v.esm2_3b_llr), if1 = Number(v.esm_if1_3d_dlogp), cnt = Number(v.pediatricCount_N3511 || 1);
+    const x = sxV(e2), y = syV(if1);
+    const r = (3.6 + Math.min(5, Math.sqrt(cnt) * 1.8)).toFixed(1);
+    const col = v.mechanismClass === 'Fold_Preserving_Catalytic_or_Interface' ? '#c5221f'
+      : (v.mechanismClass === 'Thermodynamic_Fold_Destabilizing' ? '#d97706' : '#00709b');
+    const jump = /^[A-Z]\\d+[A-Z]$/.test(v.proteinChange) ? v.proteinChange : '';
+    right += `<circle cx="${{x.toFixed(1)}}" cy="${{y.toFixed(1)}}" r="${{r}}" fill="${{col}}" fill-opacity="0.88" stroke="#ffffff" stroke-width="0.9" ${{jump ? `style="cursor:pointer" onclick="openVariantIn3D('${{v.geneSymbol}}','${{jump}}')"` : ''}}>
+      <title>${{v.geneSymbol}} ${{v.proteinChange}} (Pediatric n=${{cnt}}) · ESM-2=${{e2.toFixed(2)}} · ESM-IF1 ΔlogP=${{if1.toFixed(2)}} · ${{escSvg(v.topHistologies)}} · Click for 3D</title>
+    </circle>`;
+    if (cnt >= 2 || v.proteinChange === 'D1151G' || v.proteinChange === 'D1151A') {{
+      let ly = y - 7;
+      for (let k = 0; k < placed.length; k++) {{
+        if (Math.abs(placed[k][0] - x) < 72 && Math.abs(placed[k][1] - ly) < 12) ly += 13;
+      }}
+      placed.push([x, ly]);
+      const anc = x > R_x1 - 95 ? 'end' : 'start';
+      right += `<text x="${{(anc === 'end' ? x - 7 : x + 7).toFixed(1)}}" y="${{ly.toFixed(1)}}" font-size="9.5" font-family="monospace" font-weight="600" fill="#202124" text-anchor="${{anc}}">${{v.geneSymbol}} ${{v.proteinChange}}</text>`;
+    }}
+  }});
+
+  wrap.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${{W}} ${{H}}" width="100%" height="${{H}}">
+    <text x="${{L_x0}}" y="20" font-size="11.5" font-weight="600" fill="#202124">A. Pediatric Cohort Biogenesis Mut % &amp; 6q16 LIN28B Gain %</text>
+    <text x="${{R_x0}}" y="20" font-size="11.5" font-weight="600" fill="#202124">B. Childhood Microprocessor &amp; DICER1 3D Fold Landscape</text>
+    ${{left}}${{right}}
+    <rect x="${{L_x0}}" y="${{padT}}" width="${{L_w}}" height="${{ph}}" fill="none" stroke="#dadce0"/>
+    <rect x="${{R_x0}}" y="${{padT}}" width="${{R_w}}" height="${{ph}}" fill="none" stroke="#dadce0"/>
+    <text x="${{L_x0 + L_w / 2}}" y="${{H - 7}}" font-size="11" font-weight="600" fill="#202124" text-anchor="middle">Childhood Tumour Prevalence (%)</text>
+    <text x="${{R_x0 + R_w / 2}}" y="${{H - 7}}" font-size="11" font-weight="600" fill="#202124" text-anchor="middle">ESM-2 Sequence &Delta;&ell; (vs ESM-IF1 3D Fold &Delta;logP on Y)</text>
+  </svg>
+  <div class="plot-legend">
+    <span class="leg-item"><span class="leg-box" style="background:#00709b;"></span>Core-10 somatic coding mut %</span>
+    <span class="leg-item"><span class="leg-box" style="background:#c5221f;"></span>6q16.3 LIN28B copy gain % / Fold-preserving active-site hotspot</span>
+    <span class="meta-note" style="margin-left:auto;">Click any childhood missense dot on the right to inspect its 3D atomic pocket</span>
+  </div>`;
+}}
+
+/* 11. Pharmacogenomic Cell-Line Log10(IC50) Box + Strip Plot Across 18 Benchmarks */
+function selectPgxCompound(benchId) {{
+  const sel = document.getElementById('pgx-compound-sel');
+  if (sel && ATLAS.plots && ATLAS.plots.pgx_dist && ATLAS.plots.pgx_dist[benchId]) {{
+    sel.value = benchId;
+    renderPgxBoxPlot(benchId);
+  }}
+}}
+
+function renderPgxBoxPlot(benchId) {{
+  const wrap = document.getElementById('pgx-box-plot');
+  if (!wrap || !ATLAS.plots || !ATLAS.plots.pgx_dist) return;
+  const bid = benchId || (document.getElementById('pgx-compound-sel') || {{}}).value || 'PGX_LIN28_SB505124';
+  const dist = ATLAS.plots.pgx_dist[bid];
+  const row = (ATLAS.pgx_bench || []).find(r => r.benchmark_id === bid) || {{}};
+  if (!dist) return;
+
+  const W = 1040, H = 205, padL = 175, padR = 320, padT = 34, padB = 40;
+  const pw = W - padL - padR, ph = H - padT - padB;
+  const allVals = [...(dist.A.pts || []), ...(dist.B.pts || []), dist.A.q10, dist.A.q90, dist.B.q10, dist.B.q90].filter(v => v > 0);
+  const minLog = Math.floor(Math.min(...allVals.map(v => Math.log10(v))) * 2) / 2 - 0.25;
+  const maxLog = Math.ceil(Math.max(...allVals.map(v => Math.log10(v))) * 2) / 2 + 0.25;
+  const sx = ic => padL + ((Math.log10(Math.max(1e-4, ic)) - minLog) / Math.max(0.5, maxLog - minLog)) * pw;
+
+  let grid = '';
+  for (let p = Math.ceil(minLog); p <= Math.floor(maxLog); p++) {{
+    const val = Math.pow(10, p);
+    const x = sx(val);
+    const lbl = p < 0 ? val.toFixed(-p) : String(Math.round(val));
+    grid += `<line x1="${{x.toFixed(1)}}" y1="${{padT}}" x2="${{x.toFixed(1)}}" y2="${{padT + ph}}" stroke="#eef1f5"/>`;
+    grid += `<text x="${{x.toFixed(1)}}" y="${{padT + ph + 15}}" font-size="10" font-family="monospace" fill="#5f6368" text-anchor="middle">${{lbl}} &mu;M</text>`;
+  }}
+
+  const isSens = Number(row.fold_ic50_ratio || 1) < 1.0;
+  const colA = isSens ? '#137333' : '#c5221f';
+  const drawHorizBox = (grp, y, col, label) => {{
+    let g = `<text x="${{padL - 10}}" y="${{(y + 4).toFixed(1)}}" font-size="10.5" font-weight="600" fill="#202124" text-anchor="end">${{escSvg(label)}} (n=${{grp.n}})</text>`;
+    (grp.pts || []).forEach((v, idx) => {{
+      const jy = y + ((idx * 29) % 19 - 9);
+      g += `<circle cx="${{sx(v).toFixed(1)}}" cy="${{jy.toFixed(1)}}" r="2.7" fill="${{col}}" fill-opacity="0.42"><title>${{escSvg(label)}} cell line · IC50 = ${{v.toFixed(3)}} µM</title></circle>`;
+    }});
+    const x10 = sx(grp.q10), x25 = sx(grp.q25), xMed = sx(grp.med), x75 = sx(grp.q75), x90 = sx(grp.q90);
+    g += `<line x1="${{x10.toFixed(1)}}" y1="${{y.toFixed(1)}}" x2="${{x25.toFixed(1)}}" y2="${{y.toFixed(1)}}" stroke="${{col}}" stroke-width="1.6"/>`;
+    g += `<line x1="${{x75.toFixed(1)}}" y1="${{y.toFixed(1)}}" x2="${{x90.toFixed(1)}}" y2="${{y.toFixed(1)}}" stroke="${{col}}" stroke-width="1.6"/>`;
+    g += `<rect x="${{x25.toFixed(1)}}" y="${{(y - 14).toFixed(1)}}" width="${{Math.max(2, x75 - x25).toFixed(1)}}" height="28" rx="3" fill="${{col}}" fill-opacity="0.18" stroke="${{col}}" stroke-width="1.8">
+      <title>${{escSvg(label)}} (n=${{grp.n}}) · Median IC50 = ${{grp.med.toFixed(2)}} µM [IQR ${{grp.q25.toFixed(2)}}–${{grp.q75.toFixed(2)}} µM]</title>
+    </rect>`;
+    g += `<line x1="${{xMed.toFixed(1)}}" y1="${{(y - 14).toFixed(1)}}" x2="${{xMed.toFixed(1)}}" y2="${{(y + 14).toFixed(1)}}" stroke="${{col}}" stroke-width="2.8"/>`;
+    return g;
+  }};
+
+  const shortStrat = (dist.stratum || '').split('(')[0].trim();
+  const yA = padT + ph * 0.30, yB = padT + ph * 0.73;
+  const rx = W - padR + 16;
+  const foldVal = Number(row.fold_ic50_ratio || 1);
+  const dirBadge = foldVal < 1
+    ? `${{(1 / foldVal).toFixed(2)}}x more sensitive (${{foldVal.toFixed(2)}}x IC50)`
+    : `${{foldVal.toFixed(2)}}x more resistant`;
+
+  wrap.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${{W}} ${{H}}" width="100%" height="${{H}}">
+    <text x="${{padL}}" y="20" font-size="11.5" font-weight="600" fill="#202124">${{escSvg(dist.drug)}} (${{escSvg(dist.target)}}) &mdash; Cell-Line Dose-Response by ${{escSvg(shortStrat)}}</text>
+    ${{grid}}
+    ${{drawHorizBox(dist.A, yA, colA, 'Altered')}}
+    ${{drawHorizBox(dist.B, yB, '#64748b', 'Control')}}
+    <rect x="${{padL}}" y="${{padT}}" width="${{pw}}" height="${{ph}}" fill="none" stroke="#dadce0"/>
+    <text x="${{padL + pw / 2}}" y="${{H - 7}}" font-size="11" font-weight="600" fill="#202124" text-anchor="middle">Cell-Line Half-Maximal Inhibitory Concentration IC50 (&mu;M, Log10 Scale &middot; Left = Higher Sensitivity)</text>
+    <rect x="${{rx}}" y="${{padT}}" width="${{padR - 24}}" height="${{ph}}" rx="8" fill="#f8fafc" stroke="#e2e8f0"/>
+    <text x="${{rx + 12}}" y="${{padT + 22}}" font-size="11.5" font-weight="700" fill="#202124">${{escSvg(dist.drug)}} &middot; ${{escSvg(dist.target)}}</text>
+    <text x="${{rx + 12}}" y="${{padT + 42}}" font-size="10.5" font-family="monospace" font-weight="600" fill="${{colA}}">${{escSvg(dirBadge)}}</text>
+    <text x="${{rx + 12}}" y="${{padT + 61}}" font-size="10" font-family="monospace" fill="#202124">Altered med: ${{dist.A.med.toFixed(2)}} &mu;M vs Control: ${{dist.B.med.toFixed(2)}} &mu;M</text>
+    <text x="${{rx + 12}}" y="${{padT + 79}}" font-size="10" font-family="monospace" fill="#5f6368">&Delta;AUC = ${{row.delta_auc ? (Number(row.delta_auc)>=0?'+':'')+Number(row.delta_auc).toFixed(3) : '—'}} &middot; Raw p = ${{row.p_value_two_sided || '—'}}</text>
+    <text x="${{rx + 12}}" y="${{padT + 97}}" font-size="10" font-family="monospace" font-weight="600" fill="#00709b">Lineage-Deconfounded p = ${{row.lineage_adj_p_value || '—'}} (Eq. F18)</text>
+    <text x="${{rx + 12}}" y="${{padT + 116}}" font-size="9.5" fill="#80868b">Click any bar or table row below to switch compound</text>
+  </svg>`;
+}}
+
 function downloadCSV(filename, rows) {{
   if (!rows.length) return;
   const keys = Object.keys(rows[0]);
@@ -5950,12 +7020,37 @@ window.addEventListener('DOMContentLoaded', () => {{
     if (selHz) selHz.insertAdjacentHTML('beforeend', `<option value="${{g}}" ${{g==='DICER1'?'selected':''}}>${{g}} (${{p.cytoband}})</option>`);
   }});
   document.getElementById('sat-query').value = 'E1705K';
+  const kmSel = document.getElementById('km-select');
+  if (kmSel && ATLAS.surv_bench) {{
+    ATLAS.surv_bench.forEach(s => {{
+      const isDef = s.test_id === 'S6_LIN28AB_Oncofetal_Reactivation_Stratified_OS';
+      const lbl = s.test_id.replace(/_Stratified_/g, ' · ').replace(/^S_MSK_IMPACT_/, 'MSK · ').replace(/_/g, ' ');
+      kmSel.insertAdjacentHTML('beforeend', `<option value="${{s.test_id}}" ${{isDef ? 'selected' : ''}}>${{lbl}} (HR=${{Number(s.hazard_ratio_stratified).toFixed(2)}})</option>`);
+    }});
+  }}
+  const pgxSel = document.getElementById('pgx-compound-sel');
+  if (pgxSel && ATLAS.pgx_bench) {{
+    ATLAS.pgx_bench.forEach(r => {{
+      const isDef = r.benchmark_id === 'PGX_LIN28_SB505124';
+      pgxSel.insertAdjacentHTML('beforeend', `<option value="${{r.benchmark_id}}" ${{isDef ? 'selected' : ''}}>${{r.compound}} · ${{r.biomarker_stratum.split('(')[0].trim()}} (${{Number(r.fold_ic50_ratio).toFixed(2)}}× IC50)</option>`);
+    }});
+  }}
   renderHeatmap();
+  renderPathwayBurdenPlot();
   renderVariants();
   renderAllTables();
+  renderMirBenchPlot();
   renderEnrichrAxesBars();
   renderHarmonizomeGraph();
   renderDicerStripPlot();
+  renderClinvarRocPlot();
+  renderMskPlot();
+  renderGnomadScatterPlot();
+  renderCptacDepmapPlot();
+  renderSurvKmAndForestPlot();
+  renderHrdBoxPlot();
+  renderPediatricPlots();
+  renderPgxBoxPlot('PGX_LIN28_SB505124');
   renderGtexBars();
   renderFormulas();
   renderDatasetsCatalogue();

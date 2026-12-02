@@ -11,3 +11,8 @@ hsa_miR_200c_5p_Top_Repressed_TCGA_Targets	Top inversely coupled mRNA targets of
 hsa_miR_124_3p_Top_Repressed_TCGA_Targets	Top inversely coupled mRNA targets of hsa-miR-124-3p across 9,353 TCGA tumours	CLIC1	MYL12A	LTBR	TES	STAT6
 hsa_miR_10a_5p_Top_Repressed_TCGA_Targets	Top inversely coupled mRNA targets of hsa-miR-10a-5p across 9,353 TCGA tumours	C21orf131	C2orf80	MMD2	FAM123A
 hsa_miR_141_5p_Top_Repressed_TCGA_Targets	Top inversely coupled mRNA targets of hsa-miR-141-5p across 9,353 TCGA tumours	C8orf46	CD99L2	POU3F3	IFFO1
+miRBioGenAtlas_5p_miR34_p53_Targets	Canonical p53-activated 5p miR-34 family cell-cycle & survival target mRNAs	BCL2	CCND1	CCNE2	CDK4	CDK6	MET	MYC	NOTCH1	SIRT1	SNAI1	E2F3
+miRBioGenAtlas_5p_miR15_16_Apoptosis_Targets	Canonical 5p miR-15a/16-1 anti-apoptotic & G1/S target mRNAs	BCL2	CCND1	CCND3	CCNE1	CDK6	MCL1	WNT3A	BMI1	YAP1
+miRBioGenAtlas_miR17_92_OncomiR_Targets	MYC-driven miR-17~92 cluster tumour-suppressor target mRNAs	PTEN	BCL2L11	CDKN1A	E2F1	RB1	TGFBR2	THBS1
+miRBioGenAtlas_miR21_Suppressor_Targets	Canonical hsa-miR-21-5p tumour-suppressor target mRNAs	PDCD4	PTEN	SPRY2	RECK	TPM1	TIMP3	BTG2
+miRBioGenAtlas_8q24_AGO2_HRD_Context_Genes	Homologous recombination & DNA double-strand break repair factors	BRCA1	BRCA2	PALB2	RAD51	RAD51C	RAD51D	ATM	ATR	CHEK1	CHEK2	PARP1

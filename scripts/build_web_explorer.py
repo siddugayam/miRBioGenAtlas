@@ -420,7 +420,38 @@ def build_web_explorer():
         if len(tgs) >= 4:
             safe_id = mir_name.replace("-", "_") + "_Top_Repressed_TCGA_Targets"
             gmt_lines.append(f"{safe_id}\tTop inversely coupled mRNA targets of {mir_name} across 9,353 TCGA tumours\t" + "\t".join(tgs))
+    gmt_lines.extend([
+        "miRBioGenAtlas_5p_miR34_p53_Targets\tCanonical p53-activated 5p miR-34 family cell-cycle & survival target mRNAs\t"
+        + "\t".join(["BCL2", "CCND1", "CCNE2", "CDK4", "CDK6", "MET", "MYC", "NOTCH1", "SIRT1", "SNAI1", "E2F3"]),
+        "miRBioGenAtlas_5p_miR15_16_Apoptosis_Targets\tCanonical 5p miR-15a/16-1 anti-apoptotic & G1/S target mRNAs\t"
+        + "\t".join(["BCL2", "CCND1", "CCND3", "CCNE1", "CDK6", "MCL1", "WNT3A", "BMI1", "YAP1"]),
+        "miRBioGenAtlas_miR17_92_OncomiR_Targets\tMYC-driven miR-17~92 cluster tumour-suppressor target mRNAs\t"
+        + "\t".join(["PTEN", "BCL2L11", "CDKN1A", "E2F1", "RB1", "TGFBR2", "THBS1"]),
+        "miRBioGenAtlas_miR21_Suppressor_Targets\tCanonical hsa-miR-21-5p tumour-suppressor target mRNAs\t"
+        + "\t".join(["PDCD4", "PTEN", "SPRY2", "RECK", "TPM1", "TIMP3", "BTG2"]),
+        "miRBioGenAtlas_8q24_AGO2_HRD_Context_Genes\tHomologous recombination & DNA double-strand break repair factors\t"
+        + "\t".join(["BRCA1", "BRCA2", "PALB2", "RAD51", "RAD51C", "RAD51D", "ATM", "ATR", "CHEK1", "CHEK2", "PARP1"]),
+    ])
     (api_dir / "miRBioGenAtlas_gene_sets.gmt").write_text("\n".join(gmt_lines) + "\n", encoding="utf-8")
+    bundle["ora_sets"] = [
+        {"id": ln.split("\t")[0], "desc": ln.split("\t")[1], "genes": ln.split("\t")[2:]}
+        for ln in gmt_lines
+    ]
+
+    (DOCS_DIR / "manifest.webmanifest").write_text(json.dumps({
+        "name": "miRBioGenAtlas (v2.0.2) — Standalone miRNA Biogenesis Workbench",
+        "short_name": "miRBioGenAtlas",
+        "start_url": "./index.html",
+        "display": "standalone",
+        "background_color": "#ffffff",
+        "theme_color": "#00709b",
+        "description": "Client-side 3D mutant rotamer viewer, .VCF ClinGen ACMG triage, cohort CNA deconfounder, 5p:3p small-RNA scorer, local hypergeometric ORA, and pharmacogenomics reference.",
+        "icons": [{
+            "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23111315'/%3E%3Ccircle cx='23' cy='32' r='10' fill='%23009f4d'/%3E%3Ccircle cx='41' cy='32' r='10' fill='%2300709b'/%3E%3C/svg%3E",
+            "sizes": "64x64",
+            "type": "image/svg+xml",
+        }],
+    }, indent=2), encoding="utf-8")
 
     (api_dir / "pediatric_and_drugs.json").write_text(json.dumps({
         "version": "2.0.2",
@@ -509,6 +540,7 @@ def build_web_explorer():
 <meta property="og:url" content="https://siddugayam.github.io/miRBioGenAtlas/">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://siddugayam.github.io/miRBioGenAtlas/">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23111315'/%3E%3Ccircle cx='11.5' cy='16' r='5' fill='%23009f4d'/%3E%3Ccircle cx='20.5' cy='16' r='5' fill='%2300709b'/%3E%3C/svg%3E">
 <script type="application/ld+json">
 {{
@@ -2118,6 +2150,7 @@ def build_web_explorer():
             </label>
             <button class="btn-subtle" style="height:34px;" onclick="loadBatchExample('twohit')" title="Germline DICER1 Q84* + somatic RNase IIIb E1705K + benign passenger K868R">Two-Hit DICER1 .VCF</button>
             <button class="btn-subtle" style="height:34px;" onclick="loadBatchExample('pathway')" title="Multi-gene GRCh38 VCF across DICER1, DROSHA E1147K, and TP53 R175H">Pan-Pathway .VCF</button>
+            <button class="btn-subtle" style="height:34px;font-weight:600;color:var(--emerald);border-color:rgba(19,115,51,0.35);" onclick="runLocalOraFromVcfGenes()" title="Run built-in standalone hypergeometric ORA offline without external servers">Local ORA (.VCF)</button>
             <button class="btn-enrichr" style="height:34px;" onclick="sendBatchGenesToEnrichr()" title="Send altered genes from this .VCF directly to Ma'ayan Lab Enrichr">Enrichr (.VCF Genes) &#8599;</button>
             <button class="btn-subtle" style="height:34px;" onclick="downloadAnalysisNotebook('batch')" title="Export executable Jupyter Notebook (.ipynb) reproducing this .VCF triage">Export .ipynb</button>
             <button class="btn-subtle" style="height:34px;" onclick="exportBatchTriageCSV()">Export CSV</button>
@@ -2157,6 +2190,7 @@ def build_web_explorer():
           <button class="seg-btn active" onclick="switchSub('pc-sub', 'pc-matrix', this)">15 &times; 32 Gene Matrix</button>
           <button class="seg-btn" onclick="switchSub('pc-sub', 'pc-ranking', this)">32-Study Pathway Burden</button>
           <button class="seg-btn" onclick="switchSub('pc-sub', 'pc-codes', this)">Study Denominators (N = 10,195)</button>
+          <button class="seg-btn" id="seg-pc-custom" onclick="switchSub('pc-sub', 'pc-custom', this)">Deconfound Your Cohort</button>
         </div>
         <button class="guide-btn" onclick="openGuideDrawer('pancancer')">&#9432; How this works</button>
       </div>
@@ -2240,6 +2274,45 @@ def build_web_explorer():
           </div>
         </div>
       </div>
+
+      <div id="pc-custom" class="subpanel pc-sub">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2>Standalone Cohort Copy-Number &amp; Hypermutator Deconfounder (Eq. F1&ndash;F3)</h2>
+              <div class="meta-note" style="margin-top:2px;">Run synteny-aware (1p34.3 / 18q21.1), focal GISTIC2 (&plusmn;2 vs &plusmn;1 arm aneuploidy) &amp; hypermutator filtering on your own TSV/CSV cohort locally in browser</div>
+            </div>
+            <span class="meta-note" id="user-cohort-summary"></span>
+          </div>
+          <textarea id="user-cohort-input" class="batch-area" style="min-height:115px;" placeholder="Sample_ID&#9;Gene&#9;GISTIC2_CNA&#9;Nonsyn_Mut&#9;TMB&#10;TUMOUR_01&#9;AGO2&#9;1&#9;0&#9;2.4&#10;TUMOUR_02&#9;AGO1&#9;-2&#9;0&#9;3.1"></textarea>
+          <div class="controls" style="margin-top:10px;">
+            <button class="btn-action" onclick="runUserCohortDeconfounder()">Deconfound Cohort</button>
+            <label class="btn-subtle" style="height:34px;display:inline-flex;align-items:center;cursor:pointer;font-weight:600;color:var(--accent);border-color:rgba(0,112,155,0.35);">
+              Upload Cohort (.tsv / .csv)
+              <input type="file" accept=".tsv,.csv,.txt" style="display:none;" onchange="handleCohortFileSelect(this.files)">
+            </label>
+            <button class="btn-subtle" style="height:34px;" onclick="loadCustomCohortDemo()">Demo: Unfiltered 24-Sample Cohort</button>
+            <button class="btn-subtle" style="height:34px;" onclick="downloadContainerSVG('user-cohort-svg','miRBioGenAtlas_Cohort_Deconfounding.svg')">Export SVG</button>
+            <button class="btn-subtle" style="height:34px;" onclick="exportUserCohortCSV()">Export Clean CSV</button>
+          </div>
+          <div id="user-cohort-svg" class="svg-track" style="margin-bottom:12px;"></div>
+          <div class="table-guide">
+            <span><strong>Standalone Method Engine:</strong> Filters shallow whole-arm <code>GISTIC2 &plusmn;1</code> aneuploidy, collapses co-deleted <code>1p34.3 (AGO1/3/4)</code> and <code>18q21.1 (SMAD2/4)</code> clusters to 1 event per patient, and flags <code>TMB &ge; 10 mut/Mb</code> hypermutator passengers without transmitting data off your machine.</span>
+          </div>
+          <div class="table-wrap" style="max-height:320px;">
+            <table id="user-cohort-table">
+              <thead>
+                <tr>
+                  <th>Sample ID</th><th data-term="hypermutator">Hypermutator</th><th data-term="broad_any">Core-10 Broad</th>
+                  <th data-term="tier_core10">Core-10 Strict</th><th data-term="tier_ext12">Extended-12 Strict</th>
+                  <th data-term="tier_panel14">Panel-14 Strict</th><th>Deconfounded Non-Hypermut</th><th>Filtered Artifacts</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
     </section>
 
     <!-- TAB 3: SMALL-RNA & TARGETS -->
@@ -2249,6 +2322,7 @@ def build_web_explorer():
           <button class="seg-btn active" onclick="switchSub('mir-sub', 'mir-bench', this)">Enzymatic Benchmarks</button>
           <button class="seg-btn" onclick="switchSub('mir-sub', 'mir-dicer', this)">DICER1 5p:3p Tumours</button>
           <button class="seg-btn" onclick="switchSub('mir-sub', 'mir-pairs', this)">Top miRNA &times; mRNA Pairs</button>
+          <button class="seg-btn" id="seg-mir-custom" onclick="switchSub('mir-sub', 'mir-custom', this)">Score Your miRNA-seq &amp; Local ORA</button>
         </div>
         <button class="guide-btn" onclick="openGuideDrawer('mirna')">&#9432; How this works</button>
       </div>
@@ -2357,6 +2431,75 @@ def build_web_explorer():
           </div>
         </div>
       </div>
+
+      <div id="mir-custom" class="subpanel mir-sub">
+        <div class="card" style="margin-bottom:16px;">
+          <div class="card-head">
+            <div>
+              <h2>Standalone Small-RNA 5p:3p Cleavage &amp; AGO2-Slicer Scorer (vs N = 9,578 TCGA Reference)</h2>
+              <div class="meta-note" style="margin-top:2px;">Upload or paste your own mature miRNA RPM / count matrix (<code>miRNA_ID &times; Sample_1..N</code>) to diagnose RNase IIIb 5p cleavage loss locally</div>
+            </div>
+            <span class="meta-note" id="user-mirna-summary"></span>
+          </div>
+          <textarea id="user-mirna-input" class="batch-area" style="min-height:115px;" placeholder="miRNA_ID&#9;Patient_PPB_01&#9;Patient_WT_Control&#10;hsa-let-7a-5p&#9;12&#9;2600&#10;hsa-let-7a-3p&#9;54&#9;62"></textarea>
+          <div class="controls" style="margin-top:10px;">
+            <button class="btn-action" onclick="runUserMirnaScorer()">Score Small-RNA Matrix</button>
+            <label class="btn-subtle" style="height:34px;display:inline-flex;align-items:center;cursor:pointer;font-weight:600;color:var(--accent);border-color:rgba(0,112,155,0.35);">
+              Upload miRNA (.tsv / .csv)
+              <input type="file" accept=".tsv,.csv,.txt" style="display:none;" onchange="handleMirnaFileSelect(this.files)">
+            </label>
+            <button class="btn-subtle" style="height:34px;" onclick="loadCustomMirnaDemo('dicer')">Demo: DICER1 IIIb vs WT Cohort</button>
+            <button class="btn-subtle" style="height:34px;" onclick="loadCustomMirnaDemo('lin28')">Demo: LIN28B-Reactivated Wilms</button>
+            <button class="btn-subtle" style="height:34px;" onclick="downloadContainerSVG('user-mirna-svg','miRBioGenAtlas_User_SmallRNA_5p3p.svg')">Export SVG</button>
+            <button class="btn-subtle" style="height:34px;" onclick="exportUserMirnaCSV()">Export CSV</button>
+          </div>
+          <div id="user-mirna-svg" class="svg-track" style="margin-bottom:12px;"></div>
+          <div class="table-wrap" style="max-height:280px;">
+            <table id="user-mirna-table">
+              <thead>
+                <tr>
+                  <th>Sample</th><th>Duplexes</th><th data-term="duplex_5p3p">Duplex log2(5p:3p)</th>
+                  <th>TCGA Percentile (n=9,578)</th><th data-term="frac_5p">5p Linear Frac</th>
+                  <th>let-7 log2 RPM</th><th>miR-200 log2 RPM</th><th>miR-451a &minus; 144 (Slicer)</th><th>Enzymatic Diagnosis</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2>Built-In Standalone Hypergeometric miRNA-Regulon Enrichment (Eq. F19 &middot; 100% Offline)</h2>
+              <div class="meta-note" style="margin-top:2px;">Exact log-gamma Fisher/hypergeometric over-representation &amp; Benjamini&ndash;Hochberg FDR across 18 curated 5p/3p target regulons without external API calls</div>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <button class="btn-subtle" onclick="downloadContainerSVG('user-ora-svg','miRBioGenAtlas_Standalone_ORA.svg')">Export SVG</button>
+              <button class="btn-subtle" onclick="exportUserOraCSV()">Export CSV</button>
+            </div>
+          </div>
+          <textarea id="user-ora-input" class="batch-area" style="min-height:76px;" placeholder="Paste differentially expressed or mutated human gene symbols (comma, space, or newline separated)..."></textarea>
+          <div class="controls" style="margin-top:10px;">
+            <button class="btn-action" onclick="runStandaloneOraBrowser()">Run Local ORA</button>
+            <button class="btn-subtle" style="height:34px;" onclick="loadOraPreset('let7')">Preset: Derepressed 5p let-7 Targets</button>
+            <button class="btn-subtle" style="height:34px;" onclick="loadOraPreset('mir200')">Preset: 3p miR-200 EMT Targets</button>
+            <button class="btn-subtle" style="height:34px;" onclick="loadOraPreset('p53hrd')">Preset: miR-34 / 8q24 HRD Signature</button>
+          </div>
+          <div id="user-ora-svg" class="svg-track" style="margin-bottom:12px;"></div>
+          <div class="table-wrap" style="max-height:280px;">
+            <table id="user-ora-table">
+              <thead>
+                <tr>
+                  <th>Regulon / Gene Set</th><th>Overlap (k / K)</th><th data-term="standalone_ora">Odds Ratio</th>
+                  <th data-term="standalone_ora">Exact Hypergeom p</th><th data-term="standalone_ora">BH-FDR q</th><th>Matched Genes</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
     </section>
 
     <!-- TAB 4: CLINICAL & BIOLOGY (CONSOLIDATED CLEANLY) -->
@@ -2370,6 +2513,7 @@ def build_web_explorer():
           <button class="seg-btn" onclick="switchSub('clin-sub', 'clin-gtex', this)">Germline &amp; GTEx</button>
           <button class="seg-btn" onclick="switchSub('clin-sub', 'clin-cptac', this)">Proteomics &amp; CRISPR</button>
           <button class="seg-btn" onclick="switchSub('clin-sub', 'clin-surv', this)">Survival &amp; HRD</button>
+          <button class="seg-btn" id="seg-clin-mtb" onclick="switchSub('clin-sub', 'clin-mtb', this); runPatientActionability();">Patient Actionability</button>
         </div>
         <button class="guide-btn" onclick="openGuideDrawer('clinical')">&#9432; How this works</button>
       </div>
@@ -2674,28 +2818,68 @@ def build_web_explorer():
           </div>
         </div>
       </div>
+
+      <div id="clin-mtb" class="subpanel clin-sub">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2>Standalone Single-Patient Molecular Tumour Board &amp; Drug Actionability Simulator</h2>
+              <div class="meta-note" style="margin-top:2px;">Integrates coding variants (.VCF/HGVS), focal CNAs, 5p:3p small-RNA cleavage, HRD, and 266-compound lineage-deconfounded drug sensitivity locally in browser</div>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+              <button class="btn-subtle" onclick="loadMtbPreset('wilms')">Case 1: Wilms&rsquo; Tumour</button>
+              <button class="btn-subtle" onclick="loadMtbPreset('ppb')">Case 2: Two-Hit DICER1 PPB</button>
+              <button class="btn-subtle" onclick="loadMtbPreset('hgsoc')">Case 3: 8q24/1p34 Ovarian</button>
+              <button class="btn-subtle" onclick="downloadContainerSVG('mtb-drug-svg','miRBioGenAtlas_Patient_Actionability.svg')">Export SVG</button>
+              <button class="btn-action" onclick="exportMtbJson()">Export JSON Report</button>
+            </div>
+          </div>
+          <div class="controls" style="margin-bottom:14px;padding:12px;background:var(--canvas);border:1px solid var(--line-soft);border-radius:10px;">
+            <input type="text" class="ctrl-input" id="mtb-vars" style="width:290px;" placeholder="Variants (e.g. DROSHA E1147K; DICER1 Q84*, DICER1 E1705K)" oninput="runPatientActionability()">
+            <select id="mtb-cna" onchange="runPatientActionability()">
+              <option value="NONE">CNA: Diploid / No Focal Driver</option>
+              <option value="LIN28B_GAIN">6q16.3 LIN28B Gain (Pediatric Wilms/OS)</option>
+              <option value="AGO2_AMP_1P34_DEL">8q24.3 AGO2 +2 Amp + 1p34.3 AGO1/3/4 Co-Del</option>
+              <option value="AGO2_AMP">8q24.3 AGO2 +2 Focal Amplification</option>
+              <option value="1P34_DEL">1p34.3 AGO1/3/4 Syntenic Co-Deletion</option>
+              <option value="DICER1_DEL">14q32.13 DICER1 Deep Deletion (−2)</option>
+            </select>
+            <label style="font-size:12px;color:var(--ink-2);display:inline-flex;align-items:center;gap:5px;">LIN28 Z:
+              <input type="number" step="0.2" id="mtb-lin28z" value="2.8" class="ctrl-input" style="width:74px;" oninput="runPatientActionability()">
+            </label>
+            <label style="font-size:12px;color:var(--ink-2);display:inline-flex;align-items:center;gap:5px;">5p:3p log2:
+              <input type="number" step="0.05" id="mtb-d53" value="0.28" class="ctrl-input" style="width:78px;" oninput="runPatientActionability()">
+            </label>
+            <label style="font-size:12px;color:var(--ink-2);display:inline-flex;align-items:center;gap:5px;">HRD:
+              <input type="number" step="1" id="mtb-hrd" value="12" class="ctrl-input" style="width:68px;" oninput="runPatientActionability()">
+            </label>
+          </div>
+          <div id="mtb-cards-grid" class="eq-grid" style="margin-bottom:14px;"></div>
+          <div id="mtb-drug-svg" class="svg-track"></div>
+        </div>
+      </div>
     </section>
 
     <!-- TAB 5: FORMULAS (LATEX), PATHWAY, DATASETS, API & GLOSSARY -->
     <section id="tab-docs" class="panel">
       <div class="view-bar">
         <div class="seg-group">
-          <button class="seg-btn active" id="seg-eq" onclick="switchSub('doc-sub', 'doc-formulas', this)">Equations (18)</button>
+          <button class="seg-btn active" id="seg-eq" onclick="switchSub('doc-sub', 'doc-formulas', this)">Equations (19)</button>
           <button class="seg-btn" id="seg-path" onclick="switchSub('doc-sub', 'doc-pathway', this); renderHarmonizomeGraph();">Pathway &amp; Knowledge Graph</button>
           <button class="seg-btn" id="seg-ds" onclick="switchSub('doc-sub', 'doc-datasets', this)">Datasets (44)</button>
           <button class="seg-btn" id="seg-api" onclick="switchSub('doc-sub', 'doc-api', this); renderApiSnippet();">API, .ipynb &amp; .GMT</button>
-          <button class="seg-btn" id="seg-gl" onclick="switchSub('doc-sub', 'doc-glossary', this)">Glossary (52)</button>
+          <button class="seg-btn" id="seg-gl" onclick="switchSub('doc-sub', 'doc-glossary', this)">Glossary (53)</button>
         </div>
       </div>
 
       <div id="doc-formulas" class="subpanel doc-sub active">
         <div class="table-guide" style="margin-bottom:14px;">
-          <span><strong>Mathematical Methods &amp; Primary Literature Citations:</strong> All 18 equations powering cohort denominators, GISTIC2 filtering, 3D rotamers, AI language models, 5p:3p enzymology, proteomics, survival models, ClinGen ACMG calibration, and pharmacogenomics, rendered in KaTeX with clickable DOIs.</span>
-          <span class="meta-note">Direct links: <code>#eq=F1</code> &ndash; <code>#eq=F18</code></span>
+          <span><strong>Mathematical Methods &amp; Primary Literature Citations:</strong> All 19 equations powering cohort denominators, GISTIC2 filtering, 3D rotamers, AI language models, 5p:3p enzymology, standalone hypergeometric ORA, proteomics, survival models, ClinGen ACMG calibration, and pharmacogenomics, rendered in KaTeX with clickable DOIs.</span>
+          <span class="meta-note">Direct links: <code>#eq=F1</code> &ndash; <code>#eq=F19</code></span>
         </div>
         <div class="controls" style="margin-bottom:16px;">
           <select id="formula-cat" onchange="renderFormulas()">
-            <option value="ALL">All 18 Equations</option>
+            <option value="ALL">All 19 Equations</option>
             <option value="Genomics">Genomics &amp; Cohorts</option>
             <option value="3D Structure">3D Structure &amp; Rotamers</option>
             <option value="AI & Biophysics">AI Language Models &amp; Inverse Folding</option>
@@ -2844,7 +3028,7 @@ def build_web_explorer():
 
       <div id="doc-glossary" class="subpanel doc-sub">
         <div class="table-guide" style="margin-bottom:14px;">
-          <span><strong>Interactive Term Glossary:</strong> Every dotted metric header across the portal links to these 52 definitions, biological thresholds, LaTeX equations, and primary literature citations.</span>
+          <span><strong>Interactive Term Glossary:</strong> Every dotted metric header across the portal links to these 53 definitions, biological thresholds, LaTeX equations, and primary literature citations.</span>
         </div>
         <div class="controls" style="margin-bottom:16px;">
           <input type="text" class="ctrl-input" id="gloss-q" placeholder="Filter glossary terms (e.g. LOEUF, GISTIC2, ESM-IF1, Chronos, HRD)..." oninput="renderGlossaryCards()" style="width:360px;">
@@ -2883,7 +3067,7 @@ def build_web_explorer():
   <div id="gd-math" class="eq-math-box" style="margin-bottom:8px;"></div>
   <div id="gd-vars" class="eq-vars" style="margin-top:0;margin-bottom:16px;"></div>
   <ul id="gd-points" style="padding-left:18px;margin:0 0 20px;color:var(--ink-2);font-size:13px;line-height:1.6;"></ul>
-  <button class="btn-action" style="width:100%;" onclick="closeGuideDrawer();openFormulaTab();">Browse All 18 LaTeX Equations &rarr;</button>
+  <button class="btn-action" style="width:100%;" onclick="closeGuideDrawer();openFormulaTab();">Browse All 19 LaTeX Equations &rarr;</button>
 </aside>
 
 <!-- Clean Home-Page About, Authors, Citation & Access Section -->
@@ -5822,9 +6006,12 @@ function renderApiSnippet() {{
     `data = json.load(urllib.request.urlopen("${{baseUrl}}/${{relPath}}"))`,
     `print(data["geneSymbol"], len(data["tcga_somatic_variants"]), "observed TCGA variants")`,
     ``,
-    `# 3. Local CLI — query by protein, GRCh38/GRCh37 VCF coordinate, or cDNA HGVS`,
+    `# 3. Standalone Offline CLI — variant query, cohort deconfounder, 5p:3p miRNA scorer & local ORA`,
     `python3 scripts/query_variant.py DICER1 E1705K`,
-    `python3 scripts/query_variant.py chr14:95094139:C>T --json`
+    `python3 scripts/query_variant.py chr14:95094139:C>T --json`,
+    `python3 scripts/standalone_profiler.py deconfound --input my_cohort.tsv`,
+    `python3 scripts/standalone_profiler.py mirna --input my_smallrna_rpm.tsv`,
+    `python3 scripts/standalone_profiler.py enrich --genes HMGA2,IGF2BP1,IGF2BP2,MYCN,LIN28B`
   ].join('\\n');
 }}
 
@@ -6979,6 +7166,688 @@ function renderPgxBoxPlot(benchId) {{
   </svg>`;
 }}
 
+/* ==========================================================================
+   Standalone Client-Side User-Data Engines (Cohort, Small-RNA, Local ORA, MTB)
+   ========================================================================== */
+const ST_CORE10 = new Set(['DROSHA','DGCR8','XPO5','DICER1','TARBP2','PRKRA','AGO1','AGO2','AGO3','AGO4']);
+const ST_EXT12 = new Set([...ST_CORE10, 'LIN28A', 'LIN28B']);
+const ST_PANEL14 = new Set([...ST_EXT12, 'SMAD2', 'SMAD4']);
+let lastUserCohortRows = [];
+let lastUserMirnaRows = [];
+let lastUserOraRows = [];
+let lastMtbReport = null;
+
+/* Standalone Engine A: Cohort CNA & Hypermutator Deconfounder */
+function loadCustomCohortDemo(silent) {{
+  const demo = [
+    'Sample_ID\tGene\tGISTIC2_CNA\tNonsyn_Mut\tTMB',
+    'PT_01_OV\tAGO2\t2\t0\t3.2',
+    'PT_02_OV\tAGO2\t1\t0\t2.8',
+    'PT_03_OV\tAGO1\t-2\t0\t3.5',
+    'PT_03_OV\tAGO3\t-2\t0\t3.5',
+    'PT_03_OV\tAGO4\t-2\t0\t3.5',
+    'PT_04_BRCA\tAGO2\t1\t0\t1.9',
+    'PT_05_BRCA\tDROSHA\t1\t0\t2.1',
+    'PT_06_UCEC_POLE\tDICER1\t0\t1\t68.4',
+    'PT_06_UCEC_POLE\tXPO5\t0\t1\t68.4',
+    'PT_07_UCEC_IIIb\tDICER1\t0\t1\t4.6',
+    'PT_08_COAD_MSI\tTARBP2\t0\t1\t34.2',
+    'PT_09_PAAD\tSMAD2\t-2\t0\t2.7',
+    'PT_09_PAAD\tSMAD4\t-2\t1\t2.7',
+    'PT_10_LUAD\tDGCR8\t-1\t0\t5.4',
+    'PT_11_WILMS\tDROSHA\t0\t1\t0.8',
+    'PT_12_WILMS\tLIN28B\t2\t0\t0.9',
+    'PT_13_LUSC\tXPO5\t2\t0\t6.1',
+    'PT_14_HNSC\tAGO2\t1\t0\t4.0',
+    'PT_15_BLCA\tPRKRA\t1\t0\t5.2',
+    'PT_16_SKCM\tAGO1\t-1\t0\t8.8',
+    'PT_16_SKCM\tAGO3\t-1\t0\t8.8',
+    'PT_17_STAD_MSI\tXPO5\t0\t1\t29.5',
+    'PT_18_KIRC\tDICER1\t0\t0\t1.4',
+    'PT_19_THCA\tDICER1\t0\t1\t0.7',
+    'PT_20_GBM\tAGO2\t0\t0\t1.8',
+    'PT_21_PRAD\tSMAD4\t-1\t0\t1.5',
+    'PT_22_LIHC\tAGO2\t2\t0\t3.1',
+    'PT_23_SARC\tLIN28A\t2\t0\t2.2',
+    'PT_24_LUAD\tDROSHA\t0\t0\t3.9'
+  ].join('\\n');
+  const box = document.getElementById('user-cohort-input');
+  if (box) box.value = demo;
+  if (!silent) runUserCohortDeconfounder();
+}}
+
+function handleCohortFileSelect(files) {{
+  if (!files || !files.length) return;
+  const rdr = new FileReader();
+  rdr.onload = e => {{
+    document.getElementById('user-cohort-input').value = String(e.target.result || '');
+    runUserCohortDeconfounder();
+  }};
+  rdr.readAsText(files[0]);
+}}
+
+function runUserCohortDeconfounder() {{
+  const raw = (document.getElementById('user-cohort-input') || {{}}).value || '';
+  const lines = raw.split(/\\r?\\n/).map(s => s.trim()).filter(s => s && !s.startsWith('#'));
+  if (lines.length < 2) return;
+  const delim = lines[0].includes('\\t') ? '\\t' : ',';
+  const hdr = lines[0].split(delim).map(h => h.trim().toLowerCase());
+  const idxS = Math.max(0, hdr.findIndex(h => /sample|patient|id/.test(h)));
+  const idxG = Math.max(1, hdr.findIndex(h => /gene|hugo|symbol/.test(h)));
+  const idxC = hdr.findIndex(h => /gistic|cna|copy/.test(h));
+  const idxM = hdr.findIndex(h => /mut|nonsyn|variant/.test(h));
+  const idxT = hdr.findIndex(h => /tmb|hyper/.test(h));
+
+  const samples = {{}};
+  let shallowFiltered = 0, hyperMutCalls = 0;
+
+  for (let i = 1; i < lines.length; i++) {{
+    const cols = lines[i].split(delim).map(c => c.trim());
+    const sid = cols[idxS] || '';
+    const gene = (cols[idxG] || '').toUpperCase();
+    if (!sid || !gene) continue;
+    const cna = idxC >= 0 ? (parseInt(cols[idxC], 10) || 0) : 0;
+    const mStr = idxM >= 0 ? cols[idxM] : '0';
+    const mut = (mStr && mStr !== '0' && !/^(wt|none|false)$/i.test(mStr)) ? (parseInt(mStr, 10) || 1) : 0;
+    const tmb = idxT >= 0 ? (parseFloat(cols[idxT]) || 0) : 0;
+    const isHyp = tmb >= 10.0;
+
+    if (!samples[sid]) samples[sid] = {{ genes: {{}}, hyper: false, tmb: 0, notes: [] }};
+    if (isHyp) samples[sid].hyper = true;
+    samples[sid].tmb = Math.max(samples[sid].tmb, tmb);
+    if (Math.abs(cna) === 1 && ST_PANEL14.has(gene)) {{
+      shallowFiltered++;
+      samples[sid].notes.push(`${{gene}} ±1 arm CNA`);
+    }}
+    if (mut > 0 && isHyp && ST_PANEL14.has(gene)) {{
+      hyperMutCalls++;
+      samples[sid].notes.push(`${{gene}} hypermut`);
+    }}
+    const prev = samples[sid].genes[gene] || [0, 0];
+    samples[sid].genes[gene] = [Math.abs(cna) >= Math.abs(prev[0]) ? cna : prev[0], Math.max(prev[1], mut)];
+  }}
+
+  const sids = Object.keys(samples);
+  const N = sids.length;
+  if (!N) return;
+  let c10B = 0, e12B = 0, p14B = 0, c10S = 0, e12S = 0, p14S = 0, c10Nhm = 0, nhmDen = 0, synSaved = 0;
+  lastUserCohortRows = [];
+
+  sids.forEach(sid => {{
+    const s = samples[sid];
+    const gm = s.genes;
+    const hasBroad = set => [...set].some(g => gm[g] && (gm[g][1] > 0 || gm[g][0] !== 0));
+    const hasStrict = set => [...set].some(g => gm[g] && (gm[g][1] > 0 || Math.abs(gm[g][0]) === 2));
+    const b10 = hasBroad(ST_CORE10), b12 = hasBroad(ST_EXT12), b14 = hasBroad(ST_PANEL14);
+    const s10 = hasStrict(ST_CORE10), s12 = hasStrict(ST_EXT12), s14 = hasStrict(ST_PANEL14);
+    const agoHits = ['AGO1','AGO3','AGO4'].filter(g => gm[g] && (gm[g][1] > 0 || Math.abs(gm[g][0]) === 2)).length;
+    const smdHits = ['SMAD2','SMAD4'].filter(g => gm[g] && (gm[g][1] > 0 || Math.abs(gm[g][0]) === 2)).length;
+    if (agoHits > 1) {{ synSaved += (agoHits - 1); s.notes.push(`1p34.3 (${{agoHits}}→1)`); }}
+    if (smdHits > 1) {{ synSaved += (smdHits - 1); s.notes.push(`18q21 (${{smdHits}}→1)`); }}
+    if (!s.hyper) {{ nhmDen++; if (s10) c10Nhm++; }}
+    c10B += b10 ? 1 : 0; e12B += b12 ? 1 : 0; p14B += b14 ? 1 : 0;
+    c10S += s10 ? 1 : 0; e12S += s12 ? 1 : 0; p14S += s14 ? 1 : 0;
+    lastUserCohortRows.push({{
+      sampleId: sid,
+      isHypermutated: s.hyper ? 1 : 0,
+      tmb: s.tmb,
+      core10_broad: b10 ? 1 : 0,
+      core10_strict: s10 ? 1 : 0,
+      extended12_strict: s12 ? 1 : 0,
+      panel14_strict: s14 ? 1 : 0,
+      core10_nonhypermut_strict: (!s.hyper && s10) ? 1 : 0,
+      artifacts_handled: s.notes.join('; ') || 'Clean'
+    }});
+  }});
+
+  const pB10 = (100 * c10B / N), pS10 = (100 * c10S / N), pNhm10 = (100 * c10Nhm / Math.max(1, nhmDen));
+  const pB12 = (100 * e12B / N), pS12 = (100 * e12S / N);
+  const pB14 = (100 * p14B / N), pS14 = (100 * p14S / N);
+  document.getElementById('user-cohort-summary').textContent = `${{N}} samples · Broad ${{pB10.toFixed(1)}}% → Strict ${{pS10.toFixed(1)}}% (Non-Hypermut ${{pNhm10.toFixed(1)}}%)`;
+
+  const W = 1040, H = 212, Lx0 = 135, Lx1 = 555, Lw = Lx1 - Lx0;
+  const sx = pct => Lx0 + (Math.max(0, Math.min(100, pct)) / 100) * Lw;
+  const tiers = [
+    ['Core-10', pB10, pS10, '#c5221f'],
+    ['Extended-12', pB12, pS12, '#d97706'],
+    ['Panel-14', pB14, pS14, '#00709b']
+  ];
+  let svgL = '';
+  [0, 25, 50, 75, 100].forEach(v => {{
+    const x = sx(v);
+    svgL += `<line x1="${{x.toFixed(1)}}" y1="36" x2="${{x.toFixed(1)}}" y2="168" stroke="#eef1f5"/>`;
+    svgL += `<text x="${{x.toFixed(1)}}" y="184" font-size="10" font-family="monospace" fill="#5f6368" text-anchor="middle">${{v}}%</text>`;
+  }});
+  tiers.forEach(([nm, bPct, sPct, col], i) => {{
+    const y = 58 + i * 42;
+    svgL += `<text x="${{Lx0 - 10}}" y="${{y + 4}}" font-size="11" font-weight="600" fill="#202124" text-anchor="end">${{nm}}</text>`;
+    svgL += `<line x1="${{sx(sPct).toFixed(1)}}" y1="${{y}}" x2="${{sx(bPct).toFixed(1)}}" y2="${{y}}" stroke="#cbd5e1" stroke-width="3.2"/>`;
+    svgL += `<circle cx="${{sx(bPct).toFixed(1)}}" cy="${{y}}" r="5.5" fill="#ffffff" stroke="#64748b" stroke-width="2"><title>${{nm}} Naive Broad Rate: ${{bPct.toFixed(1)}}%</title></circle>`;
+    svgL += `<circle cx="${{sx(sPct).toFixed(1)}}" cy="${{y}}" r="6" fill="${{col}}"><title>${{nm}} Deconfounded Strict Rate: ${{sPct.toFixed(1)}}%</title></circle>`;
+    svgL += `<text x="${{(Math.max(sx(bPct), sx(sPct)) + 9).toFixed(1)}}" y="${{y + 4}}" font-size="10" font-family="monospace" font-weight="600" fill="${{col}}">${{sPct.toFixed(1)}}% strict (vs ${{bPct.toFixed(1)}}% broad)</text>`;
+  }});
+
+  const Rx = 635;
+  document.getElementById('user-cohort-svg').innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${{W}} ${{H}}" width="100%" height="${{H}}">
+    <text x="${{Lx0}}" y="22" font-size="11.5" font-weight="600" fill="#202124">A. Naive Broad vs Deconfounded Strict Pathway Burden (N = ${{N}})</text>
+    <text x="${{Rx}}" y="22" font-size="11.5" font-weight="600" fill="#202124">B. False-Positive Confounders Removed</text>
+    ${{svgL}}
+    <rect x="${{Lx0}}" y="36" width="${{Lw}}" height="132" fill="none" stroke="#dadce0"/>
+    <text x="${{Lx0 + Lw / 2}}" y="204" font-size="11" font-weight="600" fill="#202124" text-anchor="middle">Altered Patients (%)</text>
+    <rect x="${{Rx}}" y="36" width="382" height="132" rx="8" fill="#f8fafc" stroke="#e2e8f0"/>
+    <text x="${{Rx + 14}}" y="62" font-size="11" font-family="monospace" fill="#c5221f" font-weight="600">&bull; Shallow &plusmn;1 Arm Aneuploidy Filtered: ${{shallowFiltered}} calls</text>
+    <text x="${{Rx + 14}}" y="88" font-size="11" font-family="monospace" fill="#00709b" font-weight="600">&bull; Syntenic 1p34.3 / 18q21 Duplicates Collapsed: ${{synSaved}} calls</text>
+    <text x="${{Rx + 14}}" y="114" font-size="11" font-family="monospace" fill="#b06000" font-weight="600">&bull; Hypermutator (TMB &ge; 10) Calls Stratified: ${{hyperMutCalls}} calls</text>
+    <text x="${{Rx + 14}}" y="144" font-size="11" font-family="monospace" fill="#137333" font-weight="700">&rarr; Clean Non-Hypermut Core-10 Driver Rate: ${{pNhm10.toFixed(1)}}% (${{c10Nhm}}/${{nhmDen}})</text>
+  </svg>`;
+
+  const tb = document.querySelector('#user-cohort-table tbody');
+  if (tb) {{
+    tb.innerHTML = lastUserCohortRows.map(r => `<tr>
+      <td><code>${{escSvg(r.sampleId)}}</code></td>
+      <td>${{r.isHypermutated ? tagDot('dot-amber', 'Hypermut (' + r.tmb + ')') : 'No (' + r.tmb + ')'}}</td>
+      <td>${{r.core10_broad ? '1' : '0'}}</td>
+      <td><strong>${{r.core10_strict ? tagDot('dot-crimson','Altered') : '0'}}</strong></td>
+      <td>${{r.extended12_strict ? '1' : '0'}}</td>
+      <td>${{r.panel14_strict ? '1' : '0'}}</td>
+      <td>${{r.core10_nonhypermut_strict ? tagDot('dot-emerald','Driver (1)') : '0'}}</td>
+      <td style="font-size:11.5px;color:var(--ink-2);">${{escSvg(r.artifacts_handled)}}</td>
+    </tr>`).join('');
+  }}
+}}
+function exportUserCohortCSV() {{ downloadCSV('miRBioGenAtlas_Deconfounded_User_Cohort.csv', lastUserCohortRows); }}
+
+/* Standalone Engine B1: Small-RNA 5p:3p Cleavage & AGO2-Slicer Scorer */
+function loadCustomMirnaDemo(mode, silent) {{
+  const dicerDemo = [
+    'miRNA_ID\tPPB_DICER1_E1705K\tSLCT_DICER1_D1709N\tUCEC_Passenger_VUS\tHealthy_WT_Ctrl',
+    'hsa-let-7a-5p\t11\t16\t2150\t2650',
+    'hsa-let-7a-3p\t58\t64\t52\t55',
+    'hsa-let-7b-5p\t9\t14\t1680\t1920',
+    'hsa-let-7b-3p\t44\t49\t38\t41',
+    'hsa-let-7f-5p\t15\t19\t1420\t1750',
+    'hsa-let-7f-3p\t51\t46\t34\t36',
+    'hsa-miR-200c-5p\t6\t8\t38\t42',
+    'hsa-miR-200c-3p\t590\t540\t560\t610',
+    'hsa-miR-200b-5p\t5\t7\t32\t35',
+    'hsa-miR-200b-3p\t430\t410\t445\t470',
+    'hsa-miR-21-5p\t85\t110\t4100\t3800',
+    'hsa-miR-21-3p\t130\t145\t105\t98',
+    'hsa-miR-30a-5p\t28\t34\t890\t960',
+    'hsa-miR-30a-3p\t190\t205\t180\t195',
+    'hsa-miR-34a-5p\t18\t22\t140\t165',
+    'hsa-miR-34a-3p\t24\t26\t19\t21',
+    'hsa-miR-451a\t340\t315\t330\t355',
+    'hsa-miR-144-5p\t15\t16\t14\t16'
+  ].join('\\n');
+  const lin28Demo = [
+    'miRNA_ID\tWilms_LIN28B_Gain\tNBL_MYCN_LIN28B\tKidney_WT_Ctrl',
+    'hsa-let-7a-5p\t18\t14\t2500',
+    'hsa-let-7a-3p\t6\t5\t52',
+    'hsa-let-7b-5p\t12\t10\t1880',
+    'hsa-let-7b-3p\t5\t4\t40',
+    'hsa-miR-200c-5p\t42\t36\t44',
+    'hsa-miR-200c-3p\t520\t490\t580',
+    'hsa-miR-21-5p\t3900\t3600\t3700',
+    'hsa-miR-21-3p\t95\t88\t92',
+    'hsa-miR-30a-5p\t940\t880\t950',
+    'hsa-miR-30a-3p\t180\t175\t185',
+    'hsa-miR-10a-5p\t1250\t1180\t1210',
+    'hsa-miR-10a-3p\t45\t42\t44',
+    'hsa-miR-451a\t290\t275\t310',
+    'hsa-miR-144-5p\t14\t13\t15'
+  ].join('\\n');
+  const box = document.getElementById('user-mirna-input');
+  if (box) box.value = mode === 'lin28' ? lin28Demo : dicerDemo;
+  if (!silent) runUserMirnaScorer();
+}}
+
+function handleMirnaFileSelect(files) {{
+  if (!files || !files.length) return;
+  const rdr = new FileReader();
+  rdr.onload = e => {{
+    document.getElementById('user-mirna-input').value = String(e.target.result || '');
+    runUserMirnaScorer();
+  }};
+  rdr.readAsText(files[0]);
+}}
+
+function empiricalPercentileFromGrid(val, pctArr) {{
+  if (!pctArr || pctArr.length < 101) return 50;
+  if (val <= pctArr[0]) return 0.5;
+  if (val >= pctArr[100]) return 99.9;
+  for (let p = 1; p <= 100; p++) {{
+    if (val <= pctArr[p]) {{
+      const span = Math.max(1e-6, pctArr[p] - pctArr[p - 1]);
+      return Math.max(0.1, Math.min(99.9, (p - 1) + (val - pctArr[p - 1]) / span));
+    }}
+  }}
+  return 50;
+}}
+
+function runUserMirnaScorer() {{
+  const raw = (document.getElementById('user-mirna-input') || {{}}).value || '';
+  const lines = raw.split(/\\r?\\n/).map(s => s.trim()).filter(s => s && !s.startsWith('#'));
+  if (lines.length < 2) return;
+  const delim = lines[0].includes('\\t') ? '\\t' : ',';
+  const hdr = lines[0].split(delim).map(s => s.trim());
+  const sNames = hdr.slice(1);
+  if (!sNames.length) return;
+
+  const rawProfs = sNames.map(() => ({{}}));
+  for (let i = 1; i < lines.length; i++) {{
+    const cols = lines[i].split(delim).map(s => s.trim());
+    const mid = (cols[0] || '').toLowerCase();
+    if (!mid) continue;
+    for (let si = 0; si < sNames.length && si + 1 < cols.length; si++) {{
+      const v = parseFloat(cols[si + 1]);
+      if (!Number.isNaN(v) && v >= 0) rawProfs[si][mid] = (rawProfs[si][mid] || 0) + v;
+    }}
+  }}
+
+  const ref = (ATLAS.plots && ATLAS.plots.mir_ref) || {{}};
+  const armRe = /^(hsa-(?:mir|let-7)[a-z0-9-]+)-(5p|3p)$/i;
+  const let7Stems = ['hsa-let-7a','hsa-let-7b','hsa-let-7c','hsa-let-7d','hsa-let-7e','hsa-let-7f','hsa-let-7g','hsa-let-7i'];
+  const mir200Ids = ['hsa-mir-200a-3p','hsa-mir-200b-3p','hsa-mir-200c-3p','hsa-mir-141-3p','hsa-mir-429'];
+
+  lastUserMirnaRows = sNames.map((sname, si) => {{
+    const p = rawProfs[si];
+    const vals = Object.values(p);
+    const sumV = vals.reduce((a, b) => a + b, 0);
+    const maxV = Math.max(0, ...vals);
+    const scale = (sumV > 1.2e6 && maxV > 2e4) ? (1e6 / sumV) : 1.0;
+    const rpm = {{}};
+    Object.entries(p).forEach(([k, v]) => {{ rpm[k] = v * scale; }});
+
+    const stems = {{}};
+    let sum5 = 0, sum3 = 0;
+    Object.entries(rpm).forEach(([k, v]) => {{
+      const m = k.match(armRe);
+      if (m) {{
+        const st = m[1].toLowerCase(), arm = m[2].toLowerCase();
+        if (!stems[st]) stems[st] = {{ '5p': 0, '3p': 0 }};
+        stems[st][arm] += v;
+        if (arm === '5p') sum5 += v; else sum3 += v;
+      }}
+    }});
+
+    const dRatios = [];
+    Object.values(stems).forEach(a => {{
+      if ((a['5p'] + a['3p']) >= 1.0) dRatios.push(Math.log2((a['5p'] + 1) / (a['3p'] + 1)));
+    }});
+    const d53 = dRatios.length ? (dRatios.reduce((a, b) => a + b, 0) / dRatios.length) : 0;
+    const f5 = (sum5 + sum3) > 0 ? (sum5 / (sum5 + sum3)) : 0.5;
+    const l7 = let7Stems.filter(s => (s + '-5p') in rpm).map(s => Math.log2(rpm[s + '-5p'] + 1));
+    const m200 = mir200Ids.filter(m => m in rpm).map(m => Math.log2(rpm[m] + 1));
+    const l7Mean = l7.length ? (l7.reduce((a, b) => a + b, 0) / l7.length) : null;
+    const m200Mean = m200.length ? (m200.reduce((a, b) => a + b, 0) / m200.length) : null;
+    const slicer = ('hsa-mir-451a' in rpm && 'hsa-mir-144-5p' in rpm)
+      ? (Math.log2(rpm['hsa-mir-451a'] + 1) - Math.log2(rpm['hsa-mir-144-5p'] + 1))
+      : null;
+    const pct = empiricalPercentileFromGrid(d53, ref.d53_pct);
+
+    let call = 'Intact Canonical 5p:3p Dicing', col = '#137333';
+    if (d53 <= 0.05) {{ call = 'DICER1 RNase IIIb 5p-Cleavage Defect'; col = '#c5221f'; }}
+    else if (d53 <= 0.22) {{ call = 'Borderline 5p Arm Depletion'; col = '#d97706'; }}
+    else if (l7Mean !== null && l7Mean < 6.0 && d53 > 0.25) {{ call = 'Selective let-7 Blockade (LIN28-Like)'; col = '#d97706'; }}
+
+    return {{
+      sample: sname,
+      n_duplexes: dRatios.length,
+      duplex_5p_3p_log2: Number(d53.toFixed(4)),
+      tcga_percentile: Number(pct.toFixed(1)),
+      arm_5p_fraction: Number(f5.toFixed(4)),
+      let7_log2_rpm: l7Mean !== null ? Number(l7Mean.toFixed(2)) : null,
+      mir200_log2_rpm: m200Mean !== null ? Number(m200Mean.toFixed(2)) : null,
+      slicer_mir451a_minus_144: slicer !== null ? Number(slicer.toFixed(2)) : null,
+      diagnosis: call,
+      _col: col
+    }};
+  }});
+
+  document.getElementById('user-mirna-summary').textContent = `${{lastUserMirnaRows.length}} user sample(s) scored vs 9,578 TCGA reference transcriptomes`;
+
+  /* Render Interactive Histogram Overlay on 9,578 TCGA Tumours */
+  const W = 1040, H = 228, padL = 62, padR = 32, padT = 34, padB = 40;
+  const pw = W - padL - padR, ph = H - padT - padB;
+  const xLo = ref.hist_lo ?? -1.44, xHi = ref.hist_hi ?? 1.08;
+  const bins = ref.hist_bins || [];
+  const maxBin = Math.max(1, ...bins);
+  const sx = v => padL + ((Math.max(xLo, Math.min(xHi, v)) - xLo) / (xHi - xLo)) * pw;
+  const bwPx = pw / Math.max(1, bins.length);
+
+  let bars = '';
+  bins.forEach((cnt, bi) => {{
+    const bh = (cnt / maxBin) * (ph - 18);
+    const bx = padL + bi * bwPx;
+    const by = padT + ph - bh;
+    bars += `<rect x="${{(bx + 0.6).toFixed(1)}}" y="${{by.toFixed(1)}}" width="${{Math.max(1, bwPx - 1.2).toFixed(1)}}" height="${{bh.toFixed(1)}}" fill="#cbd5e1" fill-opacity="0.72"/>`;
+  }});
+
+  let grid = '';
+  [-1.2, -0.8, -0.4, 0.0, 0.4, 0.8].forEach(v => {{
+    const x = sx(v);
+    grid += `<line x1="${{x.toFixed(1)}}" y1="${{padT}}" x2="${{x.toFixed(1)}}" y2="${{padT + ph}}" stroke="${{v===0?'#94a3b8':'#eef1f5'}}" ${{v===0?'stroke-dasharray="3,3"':''}}/>`;
+    grid += `<text x="${{x.toFixed(1)}}" y="${{padT + ph + 15}}" font-size="10" font-family="monospace" fill="#5f6368" text-anchor="middle">${{v > 0 ? '+' + v.toFixed(1) : v.toFixed(1)}}</text>`;
+  }});
+
+  const xWt = sx(ref.wt_med ?? 0.4753), xIIIb = sx(ref.iiib_med ?? -0.1116);
+  let needles = `
+    <line x1="${{xWt.toFixed(1)}}" y1="${{padT}}" x2="${{xWt.toFixed(1)}}" y2="${{padT + ph}}" stroke="#00709b" stroke-width="1.5" stroke-dasharray="5,3"/>
+    <text x="${{(xWt + 4).toFixed(1)}}" y="${{padT + 12}}" font-size="9.5" font-weight="600" fill="#00709b">TCGA WT Med (+0.48)</text>
+    <line x1="${{xIIIb.toFixed(1)}}" y1="${{padT}}" x2="${{xIIIb.toFixed(1)}}" y2="${{padT + ph}}" stroke="#c5221f" stroke-width="1.5" stroke-dasharray="5,3"/>
+    <text x="${{(xIIIb - 5).toFixed(1)}}" y="${{padT + 12}}" font-size="9.5" font-weight="600" fill="#c5221f" text-anchor="end">TCGA IIIb Med (&minus;0.11)</text>
+  `;
+
+  lastUserMirnaRows.forEach((r, idx) => {{
+    const x = sx(r.duplex_5p_3p_log2);
+    const ly = padT + 28 + (idx % 4) * 16;
+    needles += `<line x1="${{x.toFixed(1)}}" y1="${{padT + 16}}" x2="${{x.toFixed(1)}}" y2="${{padT + ph}}" stroke="${{r._col}}" stroke-width="2.6"/>`;
+    needles += `<circle cx="${{x.toFixed(1)}}" cy="${{ly}}" r="5" fill="${{r._col}}" stroke="#ffffff" stroke-width="1.2">
+      <title>${{escSvg(r.sample)}} · Duplex 5p:3p log2 = ${{r.duplex_5p_3p_log2}} (TCGA P${{r.tcga_percentile}}) · ${{r.diagnosis}}</title>
+    </circle>`;
+    const anc = x > padL + pw - 160 ? 'end' : 'start';
+    needles += `<text x="${{(anc === 'end' ? x - 8 : x + 8).toFixed(1)}}" y="${{ly + 3.5}}" font-size="10" font-family="monospace" font-weight="700" fill="${{r._col}}" text-anchor="${{anc}}">${{escSvg(r.sample)}} (${{r.duplex_5p_3p_log2 >= 0 ? '+' : ''}}${{r.duplex_5p_3p_log2.toFixed(2)}})</text>`;
+  }});
+
+  document.getElementById('user-mirna-svg').innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${{W}} ${{H}}" width="100%" height="${{H}}">
+    <text x="${{padL}}" y="20" font-size="11.5" font-weight="600" fill="#202124">User Sample Overlay Against Empirical N = 9,578 TCGA PanCanAtlas Duplex 5p:3p Distribution</text>
+    ${{grid}}${{bars}}${{needles}}
+    <rect x="${{padL}}" y="${{padT}}" width="${{pw}}" height="${{ph}}" fill="none" stroke="#dadce0"/>
+    <text x="${{padL + pw / 2}}" y="${{H - 6}}" font-size="11" font-weight="600" fill="#202124" text-anchor="middle">Mean Within-Hairpin Duplex log2((5p + 1) / (3p + 1)) Ratio</text>
+    <text x="18" y="${{padT + ph / 2}}" font-size="11" font-weight="600" fill="#202124" text-anchor="middle" transform="rotate(-90 18 ${{padT + ph / 2}})">TCGA Tumours</text>
+  </svg>`;
+
+  const tb = document.querySelector('#user-mirna-table tbody');
+  if (tb) {{
+    tb.innerHTML = lastUserMirnaRows.map(r => `<tr>
+      <td><strong>${{escSvg(r.sample)}}</strong></td>
+      <td>${{r.n_duplexes}}</td>
+      <td><strong style="color:${{r._col}};">${{r.duplex_5p_3p_log2 >= 0 ? '+' : ''}}${{r.duplex_5p_3p_log2.toFixed(3)}}</strong></td>
+      <td>P${{r.tcga_percentile.toFixed(1)}}</td>
+      <td>${{r.arm_5p_fraction.toFixed(3)}}</td>
+      <td>${{r.let7_log2_rpm !== null ? r.let7_log2_rpm.toFixed(2) : '—'}}</td>
+      <td>${{r.mir200_log2_rpm !== null ? r.mir200_log2_rpm.toFixed(2) : '—'}}</td>
+      <td>${{r.slicer_mir451a_minus_144 !== null ? '+' + r.slicer_mir451a_minus_144.toFixed(2) : '—'}}</td>
+      <td><strong style="color:${{r._col}};">${{escSvg(r.diagnosis)}}</strong></td>
+    </tr>`).join('');
+  }}
+}}
+function exportUserMirnaCSV() {{
+  downloadCSV('miRBioGenAtlas_User_SmallRNA_Scores.csv', lastUserMirnaRows.map(({{_col, ...rest}}) => rest));
+}}
+
+/* Standalone Engine B2: Exact Offline Hypergeometric ORA & Benjamini-Hochberg FDR (Eq. F19) */
+function logGammaLanczos(z) {{
+  const g = 7;
+  const p = [
+    0.99999999999980993, 676.5203681218851, -1259.1392167224028,
+    771.32342877765313, -176.61502916214059, 12.507343278686905,
+    -0.13857109526572012, 9.9843695780195716e-6, 1.5056327351493116e-7
+  ];
+  if (z < 0.5) return Math.log(Math.PI) - Math.log(Math.sin(Math.PI * z)) - logGammaLanczos(1 - z);
+  z -= 1;
+  let x = p[0];
+  for (let i = 1; i < g + 2; i++) x += p[i] / (z + i);
+  const t = z + g + 0.5;
+  return 0.5 * Math.log(2 * Math.PI) + (z + 0.5) * Math.log(t) - t + Math.log(x);
+}}
+
+function logChooseExact(n, k) {{
+  if (k < 0 || k > n) return -Infinity;
+  return logGammaLanczos(n + 1) - logGammaLanczos(k + 1) - logGammaLanczos(n - k + 1);
+}}
+
+function hypergeomUpperTail(k, M, K, n) {{
+  if (k <= 0) return 1.0;
+  const hi = Math.min(K, n);
+  if (k > hi) return 0.0;
+  const den = logChooseExact(M, n);
+  const terms = [];
+  for (let i = k; i <= hi; i++) terms.push(logChooseExact(K, i) + logChooseExact(M - K, n - i) - den);
+  const mx = Math.max(...terms);
+  let sum = 0;
+  for (let i = 0; i < terms.length; i++) sum += Math.exp(terms[i] - mx);
+  return Math.min(1.0, Math.exp(mx) * sum);
+}}
+
+function loadOraPreset(mode, silent) {{
+  const presets = {{
+    let7: 'HMGA2, IGF2BP1, IGF2BP2, IGF2BP3, LIN28B, MYCN, NRAS, CCND2, CDC25A, CDK6, DICER1',
+    mir200: 'ZEB1, ZEB2, FN1, VIM, SNAI2, TWIST1, CDH2, TGFBR2',
+    p53hrd: 'BCL2, CCND1, CDK6, MET, MYC, SIRT1, BRCA1, BRCA2, RAD51, PALB2, AGO2'
+  }};
+  const box = document.getElementById('user-ora-input');
+  if (box) box.value = presets[mode] || presets.let7;
+  if (!silent) runStandaloneOraBrowser();
+}}
+
+function runLocalOraFromVcfGenes() {{
+  if (!lastBatchRows || !lastBatchRows.length) runBatchTriage();
+  const genes = [...new Set((lastBatchRows || []).filter(r => r.gene && r.gene !== '—').map(r => r.gene))];
+  switchTab('tab-mirna', document.getElementById('btn-tab-mirna'));
+  switchSub('mir-sub', 'mir-custom', document.getElementById('seg-mir-custom'));
+  document.getElementById('user-ora-input').value = genes.length ? genes.join(', ') : 'DICER1, DROSHA, TP53';
+  runStandaloneOraBrowser();
+  document.getElementById('user-ora-input').scrollIntoView({{behavior: 'smooth', block: 'center'}});
+}}
+
+function runStandaloneOraBrowser() {{
+  const raw = (document.getElementById('user-ora-input') || {{}}).value || '';
+  const qSet = new Set(raw.split(/[\\s,;]+/).map(g => g.trim().toUpperCase().replace(/[^A-Z0-9-]/g, '')).filter(Boolean));
+  const n = qSet.size;
+  if (!n || !ATLAS.ora_sets) return;
+  const M = 20196;
+
+  const res = ATLAS.ora_sets.map(gs => {{
+    const members = gs.genes.map(g => g.toUpperCase());
+    const ov = members.filter(g => qSet.has(g));
+    const k = ov.length, K = members.length;
+    const p = k > 0 ? hypergeomUpperTail(k, M, K, n) : 1.0;
+    const a = k, b = Math.max(0, K - k), c = Math.max(0, n - k), d = Math.max(1, M - K - n + k);
+    const orVal = a > 0 ? (a * d) / Math.max(0.5, b * c) : 0;
+    return {{
+      gene_set: gs.id.replace(/^miRBioGenAtlas_/, ''),
+      full_id: gs.id,
+      overlap: `${{k}} / ${{K}}`,
+      k, K,
+      odds_ratio: Number(orVal.toFixed(2)),
+      p_value: p,
+      fdr_bh: 1.0,
+      genes: ov.join(', ') || '—'
+    }};
+  }}).sort((a, b) => (a.p_value - b.p_value) || (b.odds_ratio - a.odds_ratio));
+
+  let minQ = 1.0;
+  for (let i = res.length - 1; i >= 0; i--) {{
+    minQ = Math.min(minQ, (res[i].p_value * res.length) / (i + 1));
+    res[i].fdr_bh = minQ;
+  }}
+  lastUserOraRows = res;
+
+  const top8 = res.slice(0, 8);
+  const W = 1040, H = 236, padL = 265, padR = 135, padT = 32, padB = 36;
+  const pw = W - padL - padR, ph = H - padT - padB;
+  const maxNlp = Math.max(3.5, Math.max(0, ...top8.map(r => -Math.log10(Math.max(1e-25, r.p_value)))) * 1.12);
+  const sx = v => padL + (Math.max(0, Math.min(maxNlp, v)) / maxNlp) * pw;
+  const rH = ph / top8.length;
+
+  let svg = '';
+  const xSig = sx(-Math.log10(0.05));
+  svg += `<line x1="${{xSig.toFixed(1)}}" y1="${{padT}}" x2="${{xSig.toFixed(1)}}" y2="${{padT + ph}}" stroke="#c5221f" stroke-width="1.2" stroke-dasharray="4,3"/>`;
+  top8.forEach((r, i) => {{
+    const nlp = -Math.log10(Math.max(1e-25, r.p_value));
+    const y = padT + i * rH + 3;
+    const col = r.fdr_bh < 0.05 ? '#c5221f' : (r.p_value < 0.05 ? '#00709b' : '#94a3b8');
+    svg += `<text x="${{padL - 8}}" y="${{(y + rH * 0.56).toFixed(1)}}" font-size="10" font-family="monospace" font-weight="600" fill="#202124" text-anchor="end">${{escSvg(r.gene_set.slice(0, 34))}}</text>`;
+    svg += `<rect x="${{padL}}" y="${{y.toFixed(1)}}" width="${{Math.max(2, sx(nlp) - padL).toFixed(1)}}" height="${{(rH - 6).toFixed(1)}}" rx="3" fill="${{col}}" fill-opacity="0.82">
+      <title>${{escSvg(r.full_id)}} · Overlap ${{r.overlap}} (${{r.genes}}) · OR=${{r.odds_ratio}} · p=${{r.p_value.toExponential(2)}} · BH-FDR=${{r.fdr_bh.toExponential(2)}}</title>
+    </rect>`;
+    svg += `<text x="${{(sx(nlp) + 6).toFixed(1)}}" y="${{(y + rH * 0.56).toFixed(1)}}" font-size="9.5" font-family="monospace" fill="${{col}}">q=${{r.fdr_bh < 0.001 ? r.fdr_bh.toExponential(1) : r.fdr_bh.toFixed(3)}} (${{r.overlap}})</text>`;
+  }});
+
+  document.getElementById('user-ora-svg').innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${{W}} ${{H}}" width="100%" height="${{H}}">
+    <text x="${{padL}}" y="20" font-size="11.5" font-weight="600" fill="#202124">Standalone Local Hypergeometric Enrichment (&minus;log10 p &middot; Query n = ${{n}} Genes vs M = 20,196 Coding Genes)</text>
+    ${{svg}}
+    <rect x="${{padL}}" y="${{padT}}" width="${{pw}}" height="${{ph}}" fill="none" stroke="#dadce0"/>
+    <text x="${{padL + pw / 2}}" y="${{H - 7}}" font-size="11" font-weight="600" fill="#202124" text-anchor="middle">&minus;log10(Exact Hypergeometric p-value) &middot; Dashed Line = p &lt; 0.05 (Crimson = BH-FDR &lt; 0.05)</text>
+  </svg>`;
+
+  const tb = document.querySelector('#user-ora-table tbody');
+  if (tb) {{
+    tb.innerHTML = res.filter(r => r.k > 0 || res.indexOf(r) < 6).map(r => `<tr>
+      <td><strong>${{escSvg(r.gene_set)}}</strong></td>
+      <td><code>${{r.overlap}}</code></td>
+      <td><strong>${{r.odds_ratio}}&times;</strong></td>
+      <td>${{r.p_value < 1e-3 ? r.p_value.toExponential(2) : r.p_value.toFixed(4)}}</td>
+      <td><strong style="color:${{r.fdr_bh < 0.05 ? 'var(--crimson)' : 'var(--ink-2)'}};">${{r.fdr_bh < 1e-3 ? r.fdr_bh.toExponential(2) : r.fdr_bh.toFixed(4)}}</strong></td>
+      <td style="white-space:normal;font-family:var(--mono);font-size:11px;">${{escSvg(r.genes)}}</td>
+    </tr>`).join('');
+  }}
+}}
+function exportUserOraCSV() {{ downloadCSV('miRBioGenAtlas_Standalone_ORA_Results.csv', lastUserOraRows); }}
+
+/* Standalone Engine C: Single-Patient Molecular Tumour Board & Actionability Simulator */
+function loadMtbPreset(caseId, silent) {{
+  const presets = {{
+    wilms: {{ vars: 'DROSHA E1147K', cna: 'LIN28B_GAIN', lin28z: '2.8', d53: '0.28', hrd: '12' }},
+    ppb:   {{ vars: 'DICER1 Q84*; DICER1 E1705K', cna: 'NONE', lin28z: '0.5', d53: '-0.36', hrd: '9' }},
+    hgsoc: {{ vars: 'TP53 R175H', cna: 'AGO2_AMP_1P34_DEL', lin28z: '-0.2', d53: '0.46', hrd: '54' }}
+  }};
+  const p = presets[caseId] || presets.wilms;
+  document.getElementById('mtb-vars').value = p.vars;
+  document.getElementById('mtb-cna').value = p.cna;
+  document.getElementById('mtb-lin28z').value = p.lin28z;
+  document.getElementById('mtb-d53').value = p.d53;
+  document.getElementById('mtb-hrd').value = p.hrd;
+  if (!silent) runPatientActionability();
+}}
+
+function runPatientActionability() {{
+  const rawVars = (document.getElementById('mtb-vars') || {{}}).value || '';
+  const cnaMode = (document.getElementById('mtb-cna') || {{}}).value || 'NONE';
+  const linZ = parseFloat((document.getElementById('mtb-lin28z') || {{}}).value || '0') || 0;
+  const d53 = parseFloat((document.getElementById('mtb-d53') || {{}}).value || '0.47') || 0;
+  const hrd = parseFloat((document.getElementById('mtb-hrd') || {{}}).value || '10') || 0;
+
+  const tokens = rawVars.split(/[;,\\n]+/).map(s => s.trim()).filter(Boolean);
+  const parsedVars = [];
+  let needAsyncGene = '';
+  tokens.forEach(t => {{
+    const u = resolveUniversalVariantQuery(t);
+    if (u && u.gene && u.norm && !u.err) {{
+      if (u.alt !== '*' && !(window.SAT_CACHE && window.SAT_CACHE[u.gene])) needAsyncGene = u.gene;
+      parsedVars.push(u);
+    }}
+  }});
+  if (needAsyncGene) {{
+    ensureSatLoaded(needAsyncGene, () => runPatientActionability());
+    return;
+  }}
+
+  const varSummaries = parsedVars.map(u => {{
+    const gCache = (window.SAT_CACHE && window.SAT_CACHE[u.gene]) || {{}};
+    const cEntry = gCache[String(u.pos)];
+    const sRow = cEntry && u.alt !== '*' ? (cEntry.s.find(x => x[0] === u.alt) || null) : null;
+    const am = sRow ? sRow[1] : null, if1 = sRow ? sRow[4] : null;
+    const dna = cEntry ? cEntry.m[2] : null, dmet = cEntry ? cEntry.m[3] : null;
+    const acmg = computeClinGenAcmg(u.gene, u.wt, u.pos, u.alt, am, if1, dna, dmet);
+    const mech = u.alt === '*' ? 'Truncating_LoF' : ((am >= 0.564) ? (if1 > -1.5 ? 'Fold_Preserving_Catalytic_or_Interface' : 'Thermodynamic_Fold_Destabilizing') : 'Tolerated_Neutral');
+    return {{ gene: u.gene, variant: u.norm, acmg: acmg.code, pts: acmg.pts, post: acmg.post, mech, am, if1 }};
+  }});
+
+  const hasDicerLoF = varSummaries.some(v => v.gene === 'DICER1' && v.mech === 'Truncating_LoF') || cnaMode === 'DICER1_DEL';
+  const hasDicerIIIb = varSummaries.some(v => v.gene === 'DICER1' && v.mech === 'Fold_Preserving_Catalytic_or_Interface');
+  const twoHitDicer = hasDicerLoF && hasDicerIIIb;
+  const hasCore10Driver = varSummaries.some(v => ST_CORE10.has(v.gene) && v.pts >= 4) || cnaMode === 'DICER1_DEL';
+  const hasTp53Mut = varSummaries.some(v => v.gene === 'TP53' && v.pts >= 2);
+  const linActive = linZ >= 1.5 || cnaMode === 'LIN28B_GAIN';
+  const has1p34 = cnaMode === '1P34_DEL' || cnaMode === 'AGO2_AMP_1P34_DEL';
+  const hasAgo2Amp = cnaMode === 'AGO2_AMP' || cnaMode === 'AGO2_AMP_1P34_DEL';
+
+  const riskNotes = [];
+  if (linActive) riskNotes.push('LIN28A/B Oncofetal Reactivation: Multivariable Cox OS HR = 1.36 (p = 3.5e-3)');
+  if (hasAgo2Amp) riskNotes.push('8q24.3 AGO2 Focal +2 Amp: Multivariable Cox OS HR = 1.23 (p = 0.017)');
+  if (has1p34) riskNotes.push('1p34.3 AGO1/3/4 Co-Deletion: Collateral CRISPR dependency on AGO2 (p = 5.4e-4)');
+  if (hrd >= 42) riskNotes.push(`Clinical HRD-Positive (${{hrd}} ≥ 42): Homologous recombination repair deficiency`);
+  if (d53 <= 0.05) riskNotes.push(`Endogenous 5p:3p Collapse (${{d53.toFixed(2)}}): Confirms catalytic RNase IIIb 5p defect`);
+  if (!riskNotes.length) riskNotes.push('Baseline pathway hazard stratum (no high-risk LIN28, 8q24.3 +2, or HRD trigger)');
+
+  const matchedDrugs = [];
+  (ATLAS.pgx_bench || []).forEach(r => {{
+    if (r.benchmark_id === 'PGX_CTRL_TP53_Mut_vs_WT') {{
+      if (!hasTp53Mut) matchedDrugs.push({{ ...r, _note: 'TP53 Wild-Type MDM2 sensitivity', _sensFold: Number(Number(r.fold_ic50_ratio).toFixed(2)) }});
+      return;
+    }}
+    const st = r.biomarker_stratum;
+    if ((linActive && st.includes('LIN28')) || (has1p34 && st.includes('1p34.3')) || (hasCore10Driver && st.includes('Core-10')) || (hasAgo2Amp && st.includes('AGO2'))) {{
+      const f = Number(r.fold_ic50_ratio);
+      if (f < 1.0) matchedDrugs.push({{ ...r, _note: st.split('(')[0].trim(), _sensFold: Number((1 / f).toFixed(2)) }});
+    }}
+  }});
+  matchedDrugs.sort((a, b) => b._sensFold - a._sensFold);
+
+  lastMtbReport = {{ inputs: {{ variants: rawVars, cnaMode, lin28_z: linZ, duplex_5p_3p_log2: d53, hrd }}, twoHitDicer, variants: varSummaries, prognostic_and_crispr: riskNotes, candidate_compounds: matchedDrugs.slice(0, 8) }};
+
+  const vHtml = varSummaries.length
+    ? varSummaries.map(v => `<div style="margin-bottom:6px;"><strong>${{v.gene}} ${{v.variant}}</strong> &middot; <span class="ver-pill" style="background:var(--accent-soft);color:var(--accent);font-weight:600;">${{v.acmg}} (${{v.pts >= 0 ? '+' : ''}}${{v.pts}} pts, P=${{(v.post*100).toFixed(1)}}%)</span><div class="meta-note">${{v.mech.replace(/_/g, ' ')}}${{v.if1 !== null ? ' · ESM-IF1 ΔlogP = ' + v.if1.toFixed(2) : ''}}</div></div>`).join('')
+    : '<div class="meta-note">No coding variants entered in panel genes.</div>';
+
+  document.getElementById('mtb-cards-grid').innerHTML = `
+    <div class="eq-card">
+      <div>
+        <div style="font-size:11px;font-family:var(--mono);color:var(--accent);font-weight:600;margin-bottom:4px;">1 &middot; VARIANT &amp; CLINGEN ACMG TRIAGE</div>
+        ${{twoHitDicer ? '<div style="padding:6px 10px;margin-bottom:8px;border-radius:6px;background:rgba(197,34,31,0.09);color:#c5221f;font-size:12px;font-weight:600;">Compound Two-Hit DICER1 Syndrome Pattern Detected (LoF + RNase IIIb Hotspot)</div>' : ''}}
+        ${{vHtml}}
+      </div>
+    </div>
+    <div class="eq-card">
+      <div>
+        <div style="font-size:11px;font-family:var(--mono);color:var(--accent);font-weight:600;margin-bottom:4px;">2 &middot; PROGNOSTIC, HRD &amp; SYNTHETIC LETHALITY</div>
+        <ul style="margin:4px 0 0;padding-left:17px;font-size:12.5px;color:var(--ink-2);line-height:1.55;">
+          ${{riskNotes.map(n => `<li>${{escSvg(n)}}</li>`).join('')}}
+        </ul>
+      </div>
+    </div>
+  `;
+
+  const topD = matchedDrugs.slice(0, 7);
+  const W = 1040, H = Math.max(150, 68 + topD.length * 26), padL = 235, padR = 215, padT = 32, padB = 34;
+  const pw = W - padL - padR, ph = H - padT - padB;
+  if (!topD.length) {{
+    document.getElementById('mtb-drug-svg').innerHTML = '<div style="padding:16px;text-align:center;color:var(--ink-3);font-size:12.5px;">Select a pathway alteration above to view matched lineage-deconfounded compound sensitivities.</div>';
+    return;
+  }}
+  const maxF = Math.max(3.0, Math.max(0, ...topD.map(d => d._sensFold)) * 1.12);
+  const sx = f => padL + (Math.min(maxF, f) / maxF) * pw;
+  const rH = ph / topD.length;
+  let bars = '';
+  topD.forEach((d, i) => {{
+    const y = padT + i * rH + 3;
+    const col = d.benchmark_id.includes('CTRL') ? '#00709b' : '#137333';
+    bars += `<text x="${{padL - 8}}" y="${{(y + rH * 0.58).toFixed(1)}}" font-size="10.5" font-weight="600" fill="#202124" text-anchor="end">${{escSvg(d.compound)}} <tspan font-weight="400" fill="#5f6368">(${{escSvg(d.molecular_target.slice(0, 18))}})</tspan></text>`;
+    bars += `<rect x="${{padL}}" y="${{y.toFixed(1)}}" width="${{Math.max(4, sx(d._sensFold) - padL).toFixed(1)}}" height="${{(rH - 6).toFixed(1)}}" rx="3" fill="${{col}}" fill-opacity="0.80">
+      <title>${{escSvg(d.compound)}} (${{escSvg(d.molecular_target)}}) · ${{d._sensFold}}x lower IC50 in ${{escSvg(d._note)}} · Lineage-Adj p = ${{d.lineage_adj_p_value}}</title>
+    </rect>`;
+    bars += `<text x="${{(sx(d._sensFold) + 7).toFixed(1)}}" y="${{(y + rH * 0.58).toFixed(1)}}" font-size="10" font-family="monospace" font-weight="600" fill="${{col}}">${{d._sensFold.toFixed(2)}}&times; sens &middot; adj p=${{d.lineage_adj_p_value}}</text>`;
+  }});
+
+  document.getElementById('mtb-drug-svg').innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${{W}} ${{H}}" width="100%" height="${{H}}">
+    <text x="${{padL}}" y="20" font-size="11.5" font-weight="600" fill="#202124">Matched Lineage-Deconfounded Small-Molecule Sensitivities (266-Compound GDSC/CCLE Screen)</text>
+    ${{bars}}
+    <rect x="${{padL}}" y="${{padT}}" width="${{pw}}" height="${{ph}}" fill="none" stroke="#dadce0"/>
+    <text x="${{padL + pw / 2}}" y="${{H - 6}}" font-size="11" font-weight="600" fill="#202124" text-anchor="middle">Fold Drug Hypersensitivity (Control Median IC50 / Altered Median IC50)</text>
+  </svg>`;
+}}
+
+function exportMtbJson() {{
+  if (!lastMtbReport) runPatientActionability();
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(lastMtbReport, null, 2)], {{type: 'application/json'}}));
+  a.download = 'miRBioGenAtlas_Patient_Actionability_Report.json';
+  a.click();
+}}
+
 function downloadCSV(filename, rows) {{
   if (!rows.length) return;
   const keys = Object.keys(rows[0]);
@@ -7051,6 +7920,10 @@ window.addEventListener('DOMContentLoaded', () => {{
   renderHrdBoxPlot();
   renderPediatricPlots();
   renderPgxBoxPlot('PGX_LIN28_SB505124');
+  loadCustomCohortDemo(false);
+  loadCustomMirnaDemo('dicer', false);
+  loadOraPreset('let7', false);
+  loadMtbPreset('wilms', true);
   renderGtexBars();
   renderFormulas();
   renderDatasetsCatalogue();

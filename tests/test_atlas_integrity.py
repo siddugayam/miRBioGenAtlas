@@ -151,6 +151,46 @@ class TestMiRBioGenAtlasIntegrity(unittest.TestCase):
         self.assertGreater(float(ctrl["fold_ic50_ratio"]), 5.0)
         self.assertLess(float(ctrl["lineage_adj_p_value"]), 1e-15)
 
+    def test_09_standalone_cohort_mirna_and_ora_profiler(self):
+        sys.path.insert(0, str(REPO_ROOT / "scripts"))
+        import standalone_profiler as sp
+
+        demo_cohort = [
+            {"sampleId": "S1", "geneSymbol": "AGO2", "gistic2": "1", "nonsynMut": "0", "tmb": "2.1"},
+            {"sampleId": "S2", "geneSymbol": "AGO1", "gistic2": "-2", "nonsynMut": "0", "tmb": "3.0"},
+            {"sampleId": "S2", "geneSymbol": "AGO3", "gistic2": "-2", "nonsynMut": "0", "tmb": "3.0"},
+            {"sampleId": "S2", "geneSymbol": "AGO4", "gistic2": "-2", "nonsynMut": "0", "tmb": "3.0"},
+            {"sampleId": "S3", "geneSymbol": "DICER1", "gistic2": "0", "nonsynMut": "1", "tmb": "48.0"},
+        ]
+        dec = sp.deconfound_cohort_rows(demo_cohort)
+        self.assertEqual(dec["n_samples"], 3)
+        self.assertAlmostEqual(dec["core10_broad_pct"], 100.0, places=1)
+        self.assertAlmostEqual(dec["core10_strict_pct"], 66.67, places=1)
+        self.assertEqual(dec["syntenic_duplicate_calls_collapsed"], 2)
+        self.assertEqual(dec["shallow_arm_cna_calls_filtered"], 1)
+
+        mir_txt = "\n".join([
+            "miRNA_ID\tDICER1_IIIb_Sample\tWT_Control_Sample",
+            "hsa-let-7a-5p\t8\t2400",
+            "hsa-let-7a-3p\t45\t60",
+            "hsa-mir-200c-5p\t5\t35",
+            "hsa-mir-200c-3p\t520\t540",
+            "hsa-mir-21-5p\t90\t4200",
+            "hsa-mir-21-3p\t110\t120",
+            "hsa-mir-451a\t320\t310",
+            "hsa-mir-144-5p\t14\t15",
+        ])
+        m_res = sp.score_mirna_matrix_text(mir_txt)
+        self.assertEqual(len(m_res), 2)
+        self.assertLess(m_res[0]["duplex_5p_3p_log2"], -1.0)
+        self.assertEqual(m_res[0]["enzymatic_interpretation"], "DICER1_RNaseIIIb_5p_Cleavage_Defect")
+        self.assertGreater(m_res[1]["duplex_5p_3p_log2"], 0.4)
+
+        ora = sp.run_standalone_ora(["HMGA2", "IGF2BP1", "IGF2BP2", "IGF2BP3", "LIN28B", "MYCN"])
+        self.assertTrue(len(ora) >= 10)
+        self.assertEqual(ora[0]["gene_set"], "miRBioGenAtlas_5p_Let7_Oncofetal_Targets")
+        self.assertLess(ora[0]["fdr_bh"], 1e-10)
+
 
 if __name__ == "__main__":
     unittest.main()

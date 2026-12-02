@@ -395,11 +395,54 @@ def build_interactive_plot_bundle():
                     "B": _box_and_jitter(vb, max_pts=44, rng_seed=300 + idx_b),
                 }
 
+    # 5. Empirical 9,578-tumour small-RNA 5p:3p reference distribution for standalone user scoring
+    d53_vals = []
+    l7_vals = []
+    slicer_vals = []
+    with open(DATA_DIR / "tcga_pancan_miRNA_biogenesis_mirnaseq_functional_readouts.csv", "r", encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            if r.get("mirna_duplex_5p_3p_log2_ratio", "") != "":
+                d53_vals.append(float(r["mirna_duplex_5p_3p_log2_ratio"]))
+            if r.get("let7_family_mean_log2_rpm", "") != "":
+                l7_vals.append(float(r["let7_family_mean_log2_rpm"]))
+            if r.get("mir451a_minus_mir144_5p_log2", "") != "":
+                slicer_vals.append(float(r["mir451a_minus_mir144_5p_log2"]))
+    d53_vals.sort()
+    l7_vals.sort()
+    slicer_vals.sort()
+
+    def _pct_grid(arr):
+        if not arr:
+            return [0.0] * 101
+        m = len(arr) - 1
+        return [round(arr[int(round(p / 100.0 * m))], 4) for p in range(101)]
+
+    hist_lo, hist_hi, n_bins = -1.44, 1.08, 36
+    bw = (hist_hi - hist_lo) / n_bins
+    hist_counts = [0] * n_bins
+    for v in d53_vals:
+        bi = int((v - hist_lo) / bw)
+        if 0 <= bi < n_bins:
+            hist_counts[bi] += 1
+
+    mir_ref = {
+        "n_tcga": len(d53_vals),
+        "wt_med": 0.4753,
+        "iiib_med": -0.1116,
+        "d53_pct": _pct_grid(d53_vals),
+        "let7_pct": _pct_grid(l7_vals),
+        "slicer_pct": _pct_grid(slicer_vals),
+        "hist_lo": hist_lo,
+        "hist_hi": hist_hi,
+        "hist_bins": hist_counts,
+    }
+
     return {
         "km": km_curves,
         "hrd_boxes": hrd_by_state,
         "roc": roc_curves,
         "pgx_dist": pgx_dist,
+        "mir_ref": mir_ref,
     }
 
 

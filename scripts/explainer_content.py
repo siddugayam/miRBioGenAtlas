@@ -621,6 +621,18 @@ TERM_GLOSSARY = {
         "thresholds": "Fold IC50 < 1.0, ΔAUC < 0, and r_{c,d} < 0 indicate selective small-molecule vulnerability · Nutlin-3a–TP53 control p = 4.4 × 10⁻³⁰",
         "anchor": "F18",
     },
+    "standalone_ora": {
+        "title": "Standalone Hypergeometric Regulon Enrichment & BH-FDR",
+        "cat": "Biostatistics",
+        "meaning": "Exact client-side and CLI one-sided Fisher/hypergeometric over-representation test evaluating user gene lists against 5p/3p miRNA target regulons and biogenesis tiers without external server calls.",
+        "latex": r"p_{\text{ORA}} = \sum_{i=k}^{\min(K,n)}\frac{\binom{K}{i}\binom{M-K}{n-i}}{\binom{M}{n}}, \qquad q_r = \min_{j\ge r}\!\left(\frac{m\,p_{(j)}}{j}\right)",
+        "vars": [
+            [r"M, \; K, \; n, \; k", "Protein-coding background (M = 20,196), regulon size K, user query size n, and observed overlap k"],
+            [r"p_{\text{ORA}}, \; m, \; q_r", "Exact upper-tail hypergeometric p-value, number of tested regulons m, and Benjamini–Hochberg FDR q-value"],
+        ],
+        "thresholds": "BH-adjusted q < 0.05 indicates significant 5p let-7, 3p miR-200, or biogenesis pathway enrichment.",
+        "anchor": "F19",
+    },
 }
 
 
@@ -970,6 +982,25 @@ FORMULA_CARDS = [
         "refs": [
             {"cite": "Barretina et al., Nature (2012) [CCLE]", "url": "https://doi.org/10.1038/nature11003"},
             {"cite": "Iorio et al., Cell (2016) [GDSC]", "url": "https://doi.org/10.1016/j.cell.2016.06.017"},
+        ],
+    },
+    {
+        "id": "F19",
+        "cat": "Small-RNA",
+        "title": "Standalone Exact Hypergeometric miRNA-Regulon Enrichment & Benjamini–Hochberg FDR",
+        "latex": r"p(\mathcal{Q},\mathcal{G}) = \sum_{i=k}^{\min(K,n)}\frac{\binom{K}{i}\binom{M-K}{n-i}}{\binom{M}{n}}, \qquad \text{OR} = \frac{k\,(M - K - n + k)}{\max(1,(K - k)(n - k))}, \qquad q_{(r)} = \min_{j\ge r}\!\left(1,\,\frac{m\,p_{(j)}}{j}\right)",
+        "vars": [
+            [r"\mathcal{Q}, \; \mathcal{G}, \; M", "User-supplied query gene set 𝒬 (size n), curated miRNA regulon/pathway set 𝒢 (size K), and coding background (M = 20,196)"],
+            [r"k = \lvert\mathcal{Q}\cap\mathcal{G}\rvert", "Number of overlapping genes between the user query and target regulon"],
+            [r"\binom{a}{b}, \; \text{OR}", "Binomial coefficient evaluated via exact log-gamma factorials and Fisher 2×2 odds ratio"],
+            [r"m, \; p_{(j)}, \; q_{(r)}", "Total tested gene sets m, rank-ordered raw p-values, and Benjamini–Hochberg false discovery rate"],
+        ],
+        "summary": "Executes exact client-side and offline CLI miRNA target-regulon enrichment without transmitting user gene lists to external servers.",
+        "citation": "Fisher, J. R. Stat. Soc. 85, 87–94 (1922); Benjamini & Hochberg, J. R. Stat. Soc. B 57, 289–300 (1995)",
+        "doi_url": "https://doi.org/10.1111/j.2517-6161.1995.tb02031.x",
+        "refs": [
+            {"cite": "Fisher, J. R. Stat. Soc. (1922)", "url": "https://doi.org/10.2307/2340521"},
+            {"cite": "Benjamini & Hochberg, J. R. Stat. Soc. B (1995)", "url": "https://doi.org/10.1111/j.2517-6161.1995.tb02031.x"},
         ],
     },
 ]

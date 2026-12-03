@@ -75,49 +75,48 @@ boxes <- tibble(
       "  Core-10 enzymes/cofactors/AGO1-4,",
       "  Extended-12 (+LIN28A/B),",
       "  Panel-14 (+SMAD2/4), +TP53 context",
-      "- 32 TCGA PanCancer Atlas studies",
-      "  (33 cancer types; COAD+READ=532)",
-      "- N = 10,195 TCGA + 10,945 MSK-IMPACT",
-      "  (21,140 combined human tumours)",
+      "- 32 TCGA studies (N = 10,195) + MSK-IMPACT",
+      "  (10,945) + 6 pediatric cohorts (3,511):",
+      "  N = 24,651 sequenced human tumours",
       sep = "\n"
     ),
     paste(
-      "- SHA-256 raw_snapshot/ (45 files, verified):",
+      "- SHA-256 raw_snapshot/ (48 files, verified):",
       "  1) TCGA cBioPortal v7.2.3 + TCGA-CDR survival",
-      "  2) GDC miRNA-seq (9,578), mRNA (9,353) &",
-      "     Thorsson PanImmune / HRD (9,899)",
+      "  2) GDC miRNA-seq (9,578), mRNA (9,353),",
+      "     21,324 4sU half-lives & PanImmune (9,899)",
       "  3) 16 PDB complexes, AFDB v6, AlphaMissense,",
       "     ESM-2 3B, ESM-1v & ESM-IF1 3D",
-      "  4) ClinVar (16,569), gnomAD, GTEx (54), HPA,",
-      "     OpenTargets, MSK-IMPACT, CPTAC & DepMap",
+      "  4) ClinVar (16,569), gnomAD, GTEx (54), CPTAC,",
+      "     DepMap (1,208) & 266-drug GDSC/CCLE",
       sep = "\n"
     ),
     paste(
       "- 152,925 sample x gene multi-omic records",
       "- 213,940-variant saturation atlas (ESM-2 3B,",
       "  ESM-1v, ESM-IF1 3D inverse folding, AM)",
-      "- 13.37M mature miRNA x mRNA target pairs",
-      "- Mature 5p:3p duplexes (192) & let-7/EMT Z",
+      "- 13.37M miRNA x mRNA pairs + Saluki t1/2",
+      "  decay & ZSWIM8 TDMD guide:passenger ratios",
       "- Synteny-aware patient union burden +",
-      "  survival, immune, germline & tissue context",
+      "  multivariable Cox, HRD & 266-drug IC50",
       sep = "\n"
     ),
     paste(
       "- Sample-level genomic/mRNA (.csv.gz, 152,925) & miRNA/target Z (9,578)",
-      "- 213,940-variant saturation (.csv.gz), 6,292 TCGA & ClinVar/MSK tables",
-      "- Patient burden + TCGA-CDR survival & Thorsson immune/HRD (10,195)",
-      "- GTEx 54-tissue TPM (810), CPTAC (1,002) & DepMap CRISPR (1,208)",
-      "- 480-row master table, 5 matrices, 10 validation_*.csv audit tables",
-      "- Offline stdlib builder (~10 s) & docs/index.html + sat/*.js explorer",
+      "- 213,940-variant saturation (.csv.gz), 6,292 TCGA, pediatric & MSK tables",
+      "- Kinetic mRNA half-life catalog (126) & ZSWIM8 TDMD / decay benchmarks",
+      "- GTEx 54-tissue TPM, CPTAC (1,002), DepMap (1,208) & 266-drug PGx",
+      "- Zero-backend .VCF/3D/SVG explorer (docs/index.html + manual.html)",
+      "- 20 CORS JSON/GMT API endpoints & offline CLI (query_variant / profiler)",
       sep = "\n"
     ),
     paste(
-      "- 20-pair cBioPortal audit (0.0000 diff) & MSK-IMPACT (N = 10,945) check",
-      "- ClinVar human clinical missense ROC-AUC = 0.978 (n = 612 assertions)",
-      "- Mature miRNA-seq 5p:3p shift in DICER1 3D pocket (p = 1.5e-15)",
-      "- 5p let-7 target mRNA concordance (p = 6.5e-5; LIN28 p = 1.7e-31)",
-      "- ESM-IF1 3D fold-preserving pocket vs destabilising core (p = 0.012)",
-      "- CPTAC complex buffering, GTEx specificity & DepMap CRISPR (p = 5.4e-4)",
+      "- 20-pair cBioPortal audit (0.0000 diff), MSK (10,945) & pediatric (3,511)",
+      "- ClinVar missense ROC-AUC = 0.978 (n = 612; ClinGen PP3/BP4/PM1)",
+      "- Mature 5p:3p collapse in DICER1 3D pocket (p = 1.5e-15; let-7 p = 6.5e-5)",
+      "- Lineage+CNA-deconfounded t1/2 decay (13/13 axes) & ZSWIM8 TDMD (5/5)",
+      "- ESM-IF1 fold-preserving active site vs destabilising core (p = 0.012)",
+      "- CPTAC buffering, DepMap 1p34.3->AGO2 (p = 5.4e-4) & 266-drug IC50",
       sep = "\n"
     )
   )
@@ -1396,4 +1395,256 @@ fig6 <- plot_grid(
 
 save_pub_figure(fig6, "Figure_6", width_in = 13.2, height_in = 13.8)
 
-cat("\nAll 6 publication figures generated cleanly in:", output_dir, "\n")
+
+cat("Generating Figure 7 (Kinetic mRNA half-life decay, ZSWIM8 TDMD & 266-drug pharmacogenomics)...\n")
+
+kin_bench <- read_csv(file.path(data_dir, "mrna_halflife_kinetic_target_decay_benchmarks.csv"), show_col_types = FALSE)
+kin_cat   <- read_csv(file.path(data_dir, "biogenesis_and_target_mrna_halflife_catalog.csv"), show_col_types = FALSE)
+tdmd_df   <- read_csv(file.path(data_dir, "zswim8_tdmd_pan_cancer_benchmarks.csv"), show_col_types = FALSE)
+pgx_df    <- read_csv(file.path(data_dir, "validation_gdsc_ccle_pharmacogenomic_benchmarks.csv"), show_col_types = FALSE)
+
+# Panel a: Lineage + cis-CNA-deconfounded mRNA half-life shifts (t1/2, h)
+kin_plot <- kin_bench %>%
+  mutate(
+    short_mir = str_replace(matureMiRNA, "^hsa-", ""),
+    axis_lbl  = paste0(short_mir, " -> ", targetGeneSymbol),
+    is_ctrl   = str_detect(kineticClass, "Control"),
+    grp       = if_else(is_ctrl, "Refractory / seedless control", "Conserved 5p/3p seed target (13/13 p < 1e-8)"),
+    r_txt     = sprintf("r = %+.2f", pearson_r_lineage_cna_deconfounded)
+  ) %>%
+  mutate(axis_lbl = factor(axis_lbl, levels = rev(axis_lbl)))
+
+p7a <- ggplot(kin_plot, aes(y = axis_lbl)) +
+  geom_segment(
+    aes(x = implied_effective_halflife_high_mir_h, xend = basal_halflife_h, yend = axis_lbl, colour = grp),
+    linewidth = 0.85
+  ) +
+  geom_point(aes(x = basal_halflife_h, colour = grp), shape = 21, fill = "white", size = 2.6, stroke = 0.85) +
+  geom_point(aes(x = implied_effective_halflife_high_mir_h, colour = grp), size = 2.7) +
+  geom_text(
+    aes(x = 38, label = r_txt, colour = grp),
+    hjust = 1, size = 2.55, fontface = "bold", show.legend = FALSE
+  ) +
+  scale_x_continuous(
+    trans = "log2",
+    limits = c(0.65, 42),
+    breaks = c(1, 2, 4, 8, 16, 32),
+    labels = c("1h", "2h", "4h", "8h", "16h", "32h")
+  ) +
+  scale_colour_manual(
+    values = c(
+      "Conserved 5p/3p seed target (13/13 p < 1e-8)" = "#0369A1",
+      "Refractory / seedless control"                = "#64748B"
+    ),
+    name = NULL
+  ) +
+  labs(
+    title = "Lineage + cis-CNA-deconfounded mRNA half-life shift (n = 9,353)",
+    subtitle = "Open circle = basal human 4sU t1/2 | Filled circle = implied high-miRNA t1/2",
+    x = "mRNA half-life t1/2 (hours, log2 scale)",
+    y = NULL
+  ) +
+  theme_cowplot(font_size = 9) +
+  theme(
+    plot.title = element_text(size = 9.5, face = "bold"),
+    plot.subtitle = element_text(size = 7.3, colour = "#334155"),
+    panel.grid.major.x = element_line(colour = "grey90", linewidth = 0.35),
+    legend.position = "bottom",
+    legend.text = element_text(size = 7.3),
+    plot.margin = margin(6, 10, 6, 6)
+  )
+
+# Panel b: Basal human 4sU half-life vs TargetScan v8.0 conserved 3'UTR seed sites (112 calibrated genes)
+cat_plot <- kin_cat %>%
+  filter(!is.na(halflife_hours)) %>%
+  mutate(
+    targetscan_conserved_sites = coalesce(targetscan_conserved_sites, 0),
+    cat_grp = case_when(
+      geneSymbol %in% c("MYC", "GAPDH", "ACTB", "RPLP0") ~ "Turnover control",
+      roleCategory == "Biogenesis_Machinery"             ~ "Biogenesis machinery",
+      str_detect(roleCategory, "TDMD")                   ~ "ZSWIM8 / TDMD trigger",
+      TRUE                                               ~ "Canonical 5p/3p target"
+    ),
+    lbl = if_else(
+      geneSymbol %in% c("GAPDH", "FN1", "COL3A1", "HMGA2", "PTEN", "DICER1", "AGO2", "ZSWIM8", "OIP5-AS1", "ZEB1", "ZEB2", "MYC"),
+      geneSymbol, NA_character_
+    )
+  )
+
+p7b <- ggplot(cat_plot, aes(x = targetscan_conserved_sites, y = halflife_hours, colour = cat_grp)) +
+  geom_point(alpha = 0.85, size = 2.2) +
+  geom_text(
+    data = filter(cat_plot, !is.na(lbl)),
+    aes(label = lbl),
+    size = 2.5, fontface = "bold", hjust = -0.12, vjust = 0.35, check_overlap = TRUE, show.legend = FALSE
+  ) +
+  scale_y_continuous(
+    trans = "log2",
+    breaks = c(1, 2, 4, 8, 16, 32),
+    labels = c("1h", "2h", "4h", "8h", "16h", "32h")
+  ) +
+  scale_x_continuous(breaks = seq(0, 120, 20)) +
+  coord_cartesian(xlim = c(0, 124), ylim = c(0.92, 58)) +
+  scale_colour_manual(
+    values = c(
+      "Biogenesis machinery"   = "#0F5499",
+      "ZSWIM8 / TDMD trigger"  = "#7C3AED",
+      "Canonical 5p/3p target" = "#15803D",
+      "Turnover control"       = "#64748B"
+    ),
+    name = NULL
+  ) +
+  labs(
+    title = "Human metabolic-labeling 4sU half-life vs 3'UTR seed sites",
+    subtitle = "Biogenesis, ZSWIM8/TDMD & target mRNAs (Saluki 39-study + TargetScan v8.0)",
+    x = "TargetScan v8.0 conserved 3'UTR seed sites",
+    y = "Basal mRNA half-life t1/2 (hours)"
+  ) +
+  theme_cowplot(font_size = 9) +
+  theme(
+    plot.title = element_text(size = 9.5, face = "bold"),
+    plot.subtitle = element_text(size = 7.3, colour = "#334155"),
+    panel.grid.major = element_line(colour = "grey90", linewidth = 0.35),
+    legend.position = "bottom",
+    legend.text = element_text(size = 7.1),
+    plot.margin = margin(6, 12, 6, 6)
+  )
+
+# Panel c: Post-biogenesis ZSWIM8 & endogenous trigger-RNA TDMD guide:passenger depletion
+tdmd_plot <- tdmd_df %>%
+  mutate(
+    short_g = str_replace(guide_miRNA, "^hsa-", ""),
+    short_g = if_else(short_g == "5_Canonical_TDMD_Guides", "5 TDMD guides", short_g),
+    short_t = if_else(trigger_RNA == "ZSWIM8_E3_Ligase", "ZSWIM8 intact vs loss", trigger_RNA),
+    row_lbl = paste0(short_t, " -> ", short_g),
+    is_ctrl = str_detect(tdmd_id, "CTRL"),
+    bar_grp = if_else(is_ctrl, "Non-TDMD let-7a control", "Endogenous TDMD substrate / ZSWIM8"),
+    rescue_shift = if_else(
+      !is_ctrl & tdmd_id != "TDMD6_ZSWIM8_High_vs_10q22_Del_LoF_Composite5",
+      median_in_high_trigger_ZSWIM8_depleted - median_guide_passenger_log2_low_trigger,
+      NA_real_
+    ),
+    p_lbl = sprintf("p = %.1e", deconfounded_corr_p)
+  ) %>%
+  mutate(row_lbl = factor(row_lbl, levels = rev(row_lbl)))
+
+p7c <- ggplot(tdmd_plot, aes(y = row_lbl)) +
+  geom_vline(xintercept = 0, linetype = "dashed", colour = "grey35", linewidth = 0.45) +
+  geom_col(aes(x = guide_depletion_shift_log2, fill = bar_grp), width = 0.64) +
+  geom_point(
+    data = filter(tdmd_plot, !is.na(rescue_shift)),
+    aes(x = rescue_shift),
+    shape = 23, size = 2.6, fill = "#F59E0B", colour = "#78350F", stroke = 0.7
+  ) +
+  geom_text(
+    aes(
+      x = if_else(guide_depletion_shift_log2 < 0, guide_depletion_shift_log2 - 0.02, guide_depletion_shift_log2 + 0.02),
+      hjust = if_else(guide_depletion_shift_log2 < 0, 1, 0),
+      label = p_lbl
+    ),
+    size = 2.45, colour = "#1E293B", fontface = "bold"
+  ) +
+  scale_fill_manual(
+    values = c(
+      "Endogenous TDMD substrate / ZSWIM8" = "#B91C1C",
+      "Non-TDMD let-7a control"            = "#94A3B8"
+    ),
+    name = NULL
+  ) +
+  scale_x_continuous(
+    limits = c(-0.78, 0.30),
+    breaks = c(-0.6, -0.4, -0.2, 0.0, 0.2),
+    labels = c("-0.6", "-0.4", "-0.2", "0.0", "+0.2")
+  ) +
+  labs(
+    title = "ZSWIM8 & trigger-RNA TDMD (n = 9,353)",
+    subtitle = "Guide:Passenger(*) shift | Diamond = 10q22.2 ZSWIM8-loss rescue",
+    x = "Guide : Passenger (*) depletion shift (Delta log2)",
+    y = NULL
+  ) +
+  theme_cowplot(font_size = 9) +
+  theme(
+    plot.title = element_text(size = 9.5, face = "bold"),
+    plot.subtitle = element_text(size = 7.3, colour = "#334155"),
+    panel.grid.major.x = element_line(colour = "grey90", linewidth = 0.35),
+    legend.position = "bottom",
+    legend.text = element_text(size = 7.3),
+    plot.margin = margin(6, 14, 6, 6)
+  )
+
+# Panel d: Lineage-deconfounded 266-compound CCLE/GDSC pharmacogenomics
+pgx_sel <- pgx_df %>%
+  filter(benchmark_id %in% c(
+    "PGX_CTRL_TP53_Mut_vs_WT",
+    "PGX_LIN28_SB505124",
+    "PGX_LIN28_AZD8055",
+    "PGX_LIN28_Cisplatin",
+    "PGX_LIN28_SB52334",
+    "PGX_LIN28_Vorinostat",
+    "PGX_1P34_Afatinib2",
+    "PGX_1P34_Refametinib1",
+    "PGX_1P34_Selumetinib2",
+    "PGX_CORE10_Bleomycin",
+    "PGX_CORE10_GSK650394"
+  )) %>%
+  mutate(
+    short_strat = case_when(
+      str_detect(biomarker_stratum, "TP53")   ~ "TP53 mut ctrl",
+      str_detect(biomarker_stratum, "LIN28")  ~ "LIN28A/B+",
+      str_detect(biomarker_stratum, "1p34")   ~ "1p34.3 AGO1/3/4 del",
+      TRUE                                    ~ "Core-10 mut"
+    ),
+    clean_drug = str_replace(compound, "-[12]?$", ""),
+    row_lbl    = paste0(short_strat, ": ", clean_drug),
+    dir_grp    = if_else(lineage_adj_delta_log10_ic50 < 0, "Collateral drug sensitivity (lower IC50)", "Resistance positive control (Nutlin-3a)"),
+    p_lbl      = sprintf("adj p = %.1e", lineage_adj_p_value)
+  ) %>%
+  arrange(lineage_adj_delta_log10_ic50) %>%
+  mutate(row_lbl = factor(row_lbl, levels = rev(row_lbl)))
+
+p7d <- ggplot(pgx_sel, aes(y = row_lbl, x = lineage_adj_delta_log10_ic50, fill = dir_grp)) +
+  geom_vline(xintercept = 0, linetype = "dashed", colour = "grey35", linewidth = 0.45) +
+  geom_col(width = 0.64) +
+  geom_text(
+    aes(
+      x = if_else(lineage_adj_delta_log10_ic50 < 0, lineage_adj_delta_log10_ic50 - 0.018, lineage_adj_delta_log10_ic50 + 0.018),
+      hjust = if_else(lineage_adj_delta_log10_ic50 < 0, 1, 0),
+      label = p_lbl
+    ),
+    size = 2.4, colour = "#1E293B", fontface = "bold"
+  ) +
+  scale_fill_manual(
+    values = c(
+      "Collateral drug sensitivity (lower IC50)" = "#15803D",
+      "Resistance positive control (Nutlin-3a)"  = "#0F5499"
+    ),
+    name = NULL
+  ) +
+  scale_x_continuous(limits = c(-0.46, 0.76), breaks = seq(-0.4, 0.6, 0.2)) +
+  labs(
+    title = "Lineage-deconfounded pharmacogenomics (266 oncology drugs)",
+    subtitle = "Within-histology Delta log10(IC50) across 224,202 CCLE/GDSC dose curves",
+    x = "Lineage-adjusted Delta log10(IC50) (< 0 = sensitivity)",
+    y = NULL
+  ) +
+  theme_cowplot(font_size = 9) +
+  theme(
+    plot.title = element_text(size = 9.5, face = "bold"),
+    plot.subtitle = element_text(size = 7.3, colour = "#334155"),
+    panel.grid.major.x = element_line(colour = "grey90", linewidth = 0.35),
+    legend.position = "bottom",
+    legend.text = element_text(size = 7.2),
+    plot.margin = margin(6, 10, 6, 6)
+  )
+
+fig7 <- plot_grid(
+  p7a, p7b, p7c, p7d,
+  ncol = 2, nrow = 2,
+  labels = c("a", "b", "c", "d"),
+  label_size = 12,
+  rel_heights = c(1.06, 0.96)
+)
+
+save_pub_figure(fig7, "Figure_7", width_in = 13.4, height_in = 10.6)
+
+cat("\nAll 7 publication figures generated cleanly in:", output_dir, "\n")

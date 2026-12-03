@@ -57,7 +57,7 @@ python3 scripts/query_variant.py --codon DICER1 1705
 curl -sL https://siddugayam.github.io/miRBioGenAtlas/api/v2/genes/DICER1.json | head -c 400
 ```
 
-### 3. Publication figures (`Figure_1`–`Figure_6` in Vector PDF + 450-DPI LZW TIFF + 300-DPI PNG)
+### 3. Publication figures (`Figure_1`–`Figure_7` in Vector PDF + 450-DPI LZW TIFF + 300-DPI PNG)
 ```bash
 Rscript miRBioGenAtlas_figures.R
 ```

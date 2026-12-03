@@ -1666,6 +1666,151 @@ def build_web_explorer():
     height: 10px;
     border-radius: 2.5px;
   }}
+  /* Universal Dynamic SVG Plot Engine: Instant Hover HUD, Zoom/Pan Toolbar, Sliders & Lightbox */
+  .svg-track {{
+    position: relative;
+  }}
+  .svg-track svg {{
+    display: block;
+    user-select: none;
+    transition: box-shadow 0.15s ease;
+  }}
+  .svg-track.is-zoomed svg {{
+    cursor: grab;
+  }}
+  .svg-track.is-panning svg {{
+    cursor: grabbing;
+  }}
+  .svg-hover-active {{
+    filter: drop-shadow(0 2px 7px rgba(0, 112, 155, 0.50));
+    stroke-width: 2.3px !important;
+    fill-opacity: 1 !important;
+  }}
+  .plot-hud-bar {{
+    position: absolute;
+    top: 7px;
+    right: 9px;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 3px 5px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.90);
+    border: 1px solid rgba(203, 213, 225, 0.85);
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.07);
+    opacity: 0.42;
+    transition: opacity 0.15s ease;
+    z-index: 6;
+  }}
+  .svg-track:hover .plot-hud-bar, .plot-hud-bar:focus-within {{
+    opacity: 1;
+  }}
+  .plot-hud-btn {{
+    height: 22px;
+    padding: 0 6px;
+    border: 1px solid transparent;
+    border-radius: 5px;
+    background: transparent;
+    color: var(--ink-2);
+    font-family: var(--mono);
+    font-size: 10.5px;
+    font-weight: 600;
+    cursor: pointer;
+    line-height: 1;
+    transition: all 0.12s ease;
+  }}
+  .plot-hud-btn:hover {{
+    background: var(--accent-soft);
+    color: var(--accent);
+    border-color: rgba(0, 112, 155, 0.25);
+  }}
+  .dyn-ctrl-strip {{
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 14px;
+    padding: 7px 12px;
+    margin-bottom: 9px;
+    background: #f8fafd;
+    border: 1px solid rgba(0, 112, 155, 0.16);
+    border-radius: 8px;
+    font-size: 11.5px;
+    color: var(--ink-2);
+  }}
+  .dyn-ctrl-strip label {{
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 500;
+    white-space: nowrap;
+  }}
+  .dyn-range {{
+    width: 108px;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }}
+  .dyn-val-pill {{
+    display: inline-block;
+    min-width: 40px;
+    text-align: center;
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: #ffffff;
+    border: 1px solid var(--line);
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--accent);
+  }}
+  #dyn-plot-tip {{
+    position: fixed;
+    z-index: 9999;
+    pointer-events: none;
+    background: rgba(15, 20, 28, 0.96);
+    color: #f8fafc;
+    border: 1px solid rgba(148, 163, 184, 0.30);
+    border-radius: 9px;
+    padding: 8px 11px;
+    max-width: 360px;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.34);
+    font-size: 11.5px;
+    line-height: 1.48;
+    display: none;
+  }}
+  #dyn-plot-tip .dt-head {{
+    font-weight: 700;
+    color: #7dd3fc;
+    margin-bottom: 3px;
+    font-size: 12px;
+  }}
+  #dyn-plot-tip .dt-row {{
+    color: #e2e8f0;
+    font-family: var(--mono);
+    font-size: 10.8px;
+  }}
+  .lightbox-backdrop {{
+    position: fixed;
+    inset: 0;
+    z-index: 9990;
+    background: rgba(15, 23, 42, 0.68);
+    backdrop-filter: blur(3px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 22px;
+  }}
+  .lightbox-backdrop.open {{
+    display: flex;
+  }}
+  .lightbox-card {{
+    width: min(1360px, 96vw);
+    max-height: 92vh;
+    overflow: auto;
+    background: #ffffff;
+    border-radius: 14px;
+    padding: 18px 20px;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.38);
+  }}
   .contact-hud {{
     position: absolute;
     top: 12px;
@@ -2121,8 +2266,35 @@ def build_web_explorer():
               <option value="Tolerated_Neutral">Neutral</option>
             </select>
             <input type="text" class="ctrl-input" id="var-q" placeholder="Filter variant, study, ClinVar..." oninput="renderVariants()">
+            <button class="btn-subtle" style="height:34px;" onclick="downloadContainerPNG('tcga-plm-if1-plot','miRBioGenAtlas_TCGA_PLM_vs_IF1.png')">Plot PNG</button>
             <button class="btn-subtle" style="height:34px;" onclick="downloadContainerSVG('tcga-plm-if1-plot','miRBioGenAtlas_TCGA_PLM_vs_IF1.svg')">Plot SVG</button>
             <button class="btn-action" onclick="exportFilteredVariantsCSV()">Export CSV</button>
+          </div>
+          <div class="dyn-ctrl-strip">
+            <strong style="color:var(--ink);">Live Plot Controls:</strong>
+            <label>X-Axis:
+              <select id="tcga-x-axis" onchange="renderTcgaScatterPlot()">
+                <option value="esm">ESM-2 (3B) &Delta;&ell;</option>
+                <option value="esm1v">ESM-1v (650M) &Delta;&ell;</option>
+                <option value="am">AlphaMissense (0&ndash;1)</option>
+                <option value="dpocket">3D Pocket Distance (&Aring;)</option>
+              </select>
+            </label>
+            <label>ESM-IF1 Fold Cutoff:
+              <input type="range" class="dyn-range" id="tcga-if1-cut" min="-4.5" max="0.5" step="0.1" value="-1.5" oninput="renderTcgaScatterPlot()">
+              <span class="dyn-val-pill" id="tcga-if1-val">-1.5</span>
+            </label>
+            <label id="tcga-evo-wrap">Seq Constraint Cutoff:
+              <input type="range" class="dyn-range" id="tcga-evo-cut" min="-10.0" max="-1.0" step="0.2" value="-5.0" oninput="renderTcgaScatterPlot()">
+              <span class="dyn-val-pill" id="tcga-evo-val">-5.0</span>
+            </label>
+            <label>Color:
+              <select id="tcga-col-mode" onchange="renderTcgaScatterPlot()">
+                <option value="live_mech">Live 3D Mechanism</option>
+                <option value="clinvar">ClinVar Assertion</option>
+                <option value="gene">Gene Family</option>
+              </select>
+            </label>
           </div>
           <div id="tcga-plm-if1-plot" class="svg-track" style="margin-bottom:14px;"></div>
           <div class="table-guide">
@@ -2248,7 +2420,28 @@ def build_web_explorer():
               <h2>Synteny-Aware Patient Pathway Burden (Excluding TP53)</h2>
               <div class="meta-note" style="margin-top:2px;">Collapses tandem 1p34.3 (AGO1/3/4) &amp; 18q21.1 (SMAD2/4) clusters &middot; Contrasts broad GISTIC2 &ne; 0 inflation against strict focal &plusmn;2</div>
             </div>
-            <button class="btn-subtle" onclick="downloadContainerSVG('pc-burden-plot','miRBioGenAtlas_32Study_Pathway_Burden.svg')">Export SVG</button>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <button class="btn-subtle" onclick="downloadContainerPNG('pc-burden-plot','miRBioGenAtlas_32Study_Pathway_Burden.png')">Export PNG</button>
+              <button class="btn-subtle" onclick="downloadContainerSVG('pc-burden-plot','miRBioGenAtlas_32Study_Pathway_Burden.svg')">Export SVG</button>
+            </div>
+          </div>
+          <div class="dyn-ctrl-strip">
+            <strong style="color:var(--ink);">Live Ranking &amp; Layers:</strong>
+            <label>Sort By:
+              <select id="pc-sort-by" onchange="renderPathwayBurdenPlot()">
+                <option value="c10">Core-10 Strict %</option>
+                <option value="e12">Extended-12 (+LIN28) %</option>
+                <option value="p14">Panel-14 (+SMAD2/4) %</option>
+                <option value="brd">Core-10 Broad (GISTIC2&ne;0) %</option>
+                <option value="infl">Arm-Aneuploidy Inflation Removed</option>
+                <option value="n">Matched Sample Size (N)</option>
+              </select>
+            </label>
+            <label><input type="checkbox" id="pc-sh-c10" checked onchange="renderPathwayBurdenPlot()"> Core-10</label>
+            <label><input type="checkbox" id="pc-sh-e12" checked onchange="renderPathwayBurdenPlot()"> Ext-12</label>
+            <label><input type="checkbox" id="pc-sh-p14" checked onchange="renderPathwayBurdenPlot()"> Panel-14</label>
+            <label><input type="checkbox" id="pc-sh-brd" checked onchange="renderPathwayBurdenPlot()"> Broad CNA</label>
+            <label><input type="checkbox" id="pc-hide-lown" onchange="renderPathwayBurdenPlot()"> Exclude N &lt; 100</label>
           </div>
           <div id="pc-burden-plot" class="svg-track" style="margin-bottom:14px;"></div>
           <div class="table-guide">
@@ -2462,7 +2655,31 @@ def build_web_explorer():
               <h2>miRNA &rarr; Target mRNA Kinetic Half-Life Decay (Saluki Metabolic Labeling + Lineage/CNA Deconfounding)</h2>
               <div class="meta-note" style="margin-top:2px;">21,324 calibrated human metabolic-labeling half-lives (Agarwal &amp; Kelley, Genome Biol. 2022) + TargetScan v8.0 seed sites across N = 9,353 dual tumours (Eq. F20)</div>
             </div>
-            <button class="btn-subtle" onclick="downloadContainerSVG('kinetic-hl-svg','miRBioGenAtlas_Kinetic_mRNA_HalfLife_Decay.svg')">Export SVG</button>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <button class="btn-subtle" onclick="downloadContainerPNG('kinetic-hl-svg','miRBioGenAtlas_Kinetic_mRNA_HalfLife_Decay.png')">Export PNG</button>
+              <button class="btn-subtle" onclick="downloadContainerSVG('kinetic-hl-svg','miRBioGenAtlas_Kinetic_mRNA_HalfLife_Decay.svg')">Export SVG</button>
+            </div>
+          </div>
+          <div class="dyn-ctrl-strip">
+            <strong style="color:var(--ink);">Live Kinetic Controls:</strong>
+            <label>Deconfounding:
+              <select id="kin-deconf-mode" onchange="renderKineticDecayPlot()">
+                <option value="lineage_cna">Lineage + cis-CNA Deconfounded (Eq. F20)</option>
+                <option value="cna_only">cis-CNA Adjusted Only (Uncentered)</option>
+                <option value="raw">Raw Unadjusted Pan-Cancer (Confounded)</option>
+              </select>
+            </label>
+            <label>Simulated miRNA Dose:
+              <input type="range" class="dyn-range" id="kin-mir-mult" min="0.5" max="2.5" step="0.1" value="1.0" oninput="renderKineticDecayPlot()">
+              <span class="dyn-val-pill" id="kin-mir-mult-val">1.0&times;</span>
+            </label>
+            <label>Panel B X-Axis:
+              <select id="kin-b-xaxis" onchange="renderKineticDecayPlot()">
+                <option value="sites">Conserved Seed Sites</option>
+                <option value="utr">3&prime;UTR Length (log10 nt)</option>
+                <option value="ctx">TargetScan Best context++</option>
+              </select>
+            </label>
           </div>
           <div id="kinetic-hl-svg" class="svg-track" style="margin-bottom:14px;"></div>
           <div class="table-guide">
@@ -2489,7 +2706,20 @@ def build_web_explorer():
               <h2>Mature miRNA Degradation: ZSWIM8 &amp; Endogenous Trigger-RNA TDMD Benchmarks</h2>
               <div class="meta-note" style="margin-top:2px;">Target-Directed miRNA Degradation (Shi et al. &amp; Han et al., Science 2020) mapped onto within-hairpin Guide : Passenger (*) ratios across 9,353 tumours (Eq. F21)</div>
             </div>
-            <button class="btn-subtle" onclick="downloadContainerSVG('tdmd-zswim8-svg','miRBioGenAtlas_ZSWIM8_TDMD_Benchmarks.svg')">Export SVG</button>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <button class="btn-subtle" onclick="downloadContainerPNG('tdmd-zswim8-svg','miRBioGenAtlas_ZSWIM8_TDMD_Benchmarks.png')">Export PNG</button>
+              <button class="btn-subtle" onclick="downloadContainerSVG('tdmd-zswim8-svg','miRBioGenAtlas_ZSWIM8_TDMD_Benchmarks.svg')">Export SVG</button>
+            </div>
+          </div>
+          <div class="dyn-ctrl-strip">
+            <strong style="color:var(--ink);">Live TDMD View:</strong>
+            <label>Metric:
+              <select id="tdmd-view-mode" onchange="renderTdmdZswim8Plot()">
+                <option value="shift">Guide : Passenger* Depletion Shift (&Delta;log2)</option>
+                <option value="corr">Lineage-Deconfounded vs Raw Pearson r</option>
+              </select>
+            </label>
+            <label><input type="checkbox" id="tdmd-show-rescue" checked onchange="renderTdmdZswim8Plot()"> Show 10q22.2 ZSWIM8-Loss Rescue Diamonds</label>
           </div>
           <div id="tdmd-zswim8-svg" class="svg-track" style="margin-bottom:14px;"></div>
           <div class="table-guide">
@@ -2645,8 +2875,26 @@ def build_web_explorer():
                 <option value="NonTP53_14Genes_Missense_AllStars">Subset: Non-TP53 14 Genes (n = 222)</option>
                 <option value="Core10_Biogenesis_Missense_AllStars">Subset: Core-10 Biogenesis (n = 170)</option>
               </select>
+              <button class="btn-subtle" onclick="downloadContainerPNG('clinvar-roc-plot','miRBioGenAtlas_ClinVar_ROC.png')">Export PNG</button>
               <button class="btn-subtle" onclick="downloadContainerSVG('clinvar-roc-plot','miRBioGenAtlas_ClinVar_ROC.svg')">Export SVG</button>
             </div>
+          </div>
+          <div class="dyn-ctrl-strip">
+            <strong style="color:var(--ink);">Live ROC Operating Point:</strong>
+            <label>Predictor:
+              <select id="roc-pred-focus" onchange="renderClinvarRocPlot()">
+                <option value="AlphaMissense">AlphaMissense</option>
+                <option value="Joint_Composite">Joint Evo+3D Composite</option>
+                <option value="ESM1v_650M">&minus;ESM-1v (650M)</option>
+                <option value="ESM2_3B">&minus;ESM-2 (3B)</option>
+                <option value="ESM_IF1_3D">&minus;ESM-IF1 (3D Fold)</option>
+              </select>
+            </label>
+            <label>Target Specificity (1&minus;FPR):
+              <input type="range" class="dyn-range" id="roc-spec-slider" min="0.50" max="0.99" step="0.01" value="0.95" oninput="renderClinvarRocPlot()">
+              <span class="dyn-val-pill" id="roc-spec-val">95%</span>
+            </label>
+            <span id="roc-live-readout" style="font-family:var(--mono);font-size:11px;color:var(--ink);"></span>
           </div>
           <div id="clinvar-roc-plot" class="svg-track" style="margin-bottom:14px;"></div>
           <div class="table-guide">
@@ -2799,8 +3047,31 @@ def build_web_explorer():
             </div>
             <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
               <select id="km-select" onchange="renderSurvKmAndForestPlot()"></select>
+              <button class="btn-subtle" onclick="downloadContainerPNG('surv-km-forest-plot','miRBioGenAtlas_KaplanMeier_Cox.png')">Export PNG</button>
               <button class="btn-subtle" onclick="downloadContainerSVG('surv-km-forest-plot','miRBioGenAtlas_KaplanMeier_Cox.svg')">Export SVG</button>
             </div>
+          </div>
+          <div class="dyn-ctrl-strip">
+            <strong style="color:var(--ink);">Live Survival Scrubber:</strong>
+            <label>Time Cursor:
+              <input type="range" class="dyn-range" id="km-cursor-t" min="6" max="120" step="2" value="60" oninput="renderSurvKmAndForestPlot()">
+              <span class="dyn-val-pill" id="km-cursor-val">60m</span>
+            </label>
+            <label>Horizon:
+              <select id="km-horizon" onchange="renderSurvKmAndForestPlot()">
+                <option value="AUTO">Full Follow-Up</option>
+                <option value="60">60 Months (5-Yr)</option>
+                <option value="36">36 Months (3-Yr)</option>
+              </select>
+            </label>
+            <label><input type="checkbox" id="km-show-ci" checked onchange="renderSurvKmAndForestPlot()"> 95% Greenwood CI</label>
+            <label>Forest Sort:
+              <select id="surv-forest-sort" onchange="renderSurvKmAndForestPlot()">
+                <option value="default">Cohort Order</option>
+                <option value="hr">Highest Hazard Ratio</option>
+                <option value="p">Strongest p-value</option>
+              </select>
+            </label>
           </div>
           <div id="surv-km-forest-plot" class="svg-track" style="margin-bottom:14px;"></div>
           <div class="table-guide">
@@ -2823,7 +3094,20 @@ def build_web_explorer():
         <div class="card">
           <div class="card-head">
             <h2>Homologous Recombination Deficiency (HRD) Across 8q24.3 AGO2 GISTIC2 States &amp; Immune Benchmarks</h2>
-            <button class="btn-subtle" onclick="downloadContainerSVG('hrd-gistic-plot','miRBioGenAtlas_AGO2_HRD_BoxPlot.svg')">Export SVG</button>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <button class="btn-subtle" onclick="downloadContainerPNG('hrd-gistic-plot','miRBioGenAtlas_AGO2_HRD_BoxPlot.png')">Export PNG</button>
+              <button class="btn-subtle" onclick="downloadContainerSVG('hrd-gistic-plot','miRBioGenAtlas_AGO2_HRD_BoxPlot.svg')">Export SVG</button>
+            </div>
+          </div>
+          <div class="dyn-ctrl-strip">
+            <strong style="color:var(--ink);">Live HRD Threshold:</strong>
+            <label>Clinical Scar Cutoff:
+              <input type="range" class="dyn-range" id="hrd-cut-slider" min="15" max="65" step="1" value="42" oninput="renderHrdBoxPlot()">
+              <span class="dyn-val-pill" id="hrd-cut-val">&ge;42</span>
+            </label>
+            <button type="button" class="btn-subtle" style="height:24px;padding:0 8px;font-size:11px;" onclick="document.getElementById('hrd-cut-slider').value=42;renderHrdBoxPlot()">Myriad (&ge;42)</button>
+            <button type="button" class="btn-subtle" style="height:24px;padding:0 8px;font-size:11px;" onclick="document.getElementById('hrd-cut-slider').value=33;renderHrdBoxPlot()">Veliparib (&ge;33)</button>
+            <label><input type="checkbox" id="hrd-show-jitter" checked onchange="renderHrdBoxPlot()"> Show Sampled Jitter</label>
           </div>
           <div id="hrd-gistic-plot" class="svg-track" style="margin-bottom:14px;"></div>
           <div class="table-guide">
@@ -2908,6 +3192,8 @@ def build_web_explorer():
                 <option value="CTRL">Include Nutlin-3a Positive Control</option>
               </select>
               <select id="pgx-compound-sel" onchange="renderPgxBoxPlot(this.value)"></select>
+              <label style="font-size:11.5px;display:inline-flex;align-items:center;gap:5px;color:var(--ink-2);"><input type="checkbox" id="pgx-show-dots" checked onchange="renderPgxBoxPlot()"> Cell-Line Dots</label>
+              <button class="btn-subtle" onclick="downloadContainerPNG('pgx-box-plot','miRBioGenAtlas_Pharmacogenomics_IC50.png')">Export PNG</button>
               <button class="btn-subtle" onclick="downloadContainerSVG('pgx-box-plot','miRBioGenAtlas_Pharmacogenomics_IC50.svg')">Export SVG</button>
             </div>
           </div>
@@ -3126,6 +3412,7 @@ def build_web_explorer():
                 <tr><td><code>api/v2/panel.json</code></td><td>All 15 biogenesis proteins with gnomAD v4, GTEx v10, CPTAC, DepMap &amp; PDB metadata</td><td><a href="api/v2/panel.json" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:none;font-weight:600;">Open JSON &#8599;</a></td></tr>
                 <tr><td><code>api/v2/pancancer.json</code></td><td>480 gene &times; study alteration frequencies, 32-study pathway burden &amp; sample denominators</td><td><a href="api/v2/pancancer.json" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:none;font-weight:600;">Open JSON &#8599;</a></td></tr>
                 <tr><td><code>api/v2/pediatric_and_drugs.json</code></td><td>6 childhood cancer cohorts (N = 3,511), pediatric 3D variants &amp; 266-drug GDSC/CCLE benchmarks</td><td><a href="api/v2/pediatric_and_drugs.json" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:none;font-weight:600;">Open JSON &#8599;</a></td></tr>
+                <tr><td><code>api/v2/kinetic_decay_and_tdmd.json</code></td><td>21,324 calibrated mRNA half-lives, 15 kinetic decay benchmarks &amp; 8 ZSWIM8 TDMD benchmarks</td><td><a href="api/v2/kinetic_decay_and_tdmd.json" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:none;font-weight:600;">Open JSON &#8599;</a></td></tr>
                 <tr><td><code>api/v2/miRBioGenAtlas_gene_sets.gmt</code></td><td>Enrichr / GSEA Gene Matrix Transposed (<code>.gmt</code>) library of pathway tiers &amp; 5p/3p target sets</td><td><a href="api/v2/miRBioGenAtlas_gene_sets.gmt" download="miRBioGenAtlas_gene_sets.gmt" style="color:var(--accent);text-decoration:none;font-weight:600;">Download .GMT &darr;</a></td></tr>
                 <tr><td><code id="api-gene-path">api/v2/genes/DICER1.json</code></td><td>Per-gene GRCh38/GRCh37 CDS exons, TCGA somatic variants, ClinVar P/LP &amp; residue 3D constraint track</td><td><a id="api-gene-row-link" href="api/v2/genes/DICER1.json" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:none;font-weight:600;">Open JSON &#8599;</a></td></tr>
               </tbody>
@@ -3141,7 +3428,7 @@ def build_web_explorer():
 
       <div id="doc-glossary" class="subpanel doc-sub">
         <div class="table-guide" style="margin-bottom:14px;">
-          <span><strong>Interactive Term Glossary:</strong> Every dotted metric header across the portal links to these 53 definitions, biological thresholds, LaTeX equations, and primary literature citations.</span>
+          <span><strong>Interactive Term Glossary:</strong> Every dotted metric header across the portal links to these 55 definitions, biological thresholds, LaTeX equations, and primary literature citations.</span>
         </div>
         <div class="controls" style="margin-bottom:16px;">
           <input type="text" class="ctrl-input" id="gloss-q" placeholder="Filter glossary terms (e.g. LOEUF, GISTIC2, ESM-IF1, Chronos, HRD)..." oninput="renderGlossaryCards()" style="width:360px;">
@@ -3153,6 +3440,28 @@ def build_web_explorer():
 
   </div>
 </main>
+
+<!-- Instant Dynamic SVG Plot Tooltip & Interactive Lightbox Modal -->
+<div id="dyn-plot-tip" class="no-print" role="tooltip"></div>
+<div id="plot-lightbox-modal" class="lightbox-backdrop no-print" onclick="if(event.target===this)closePlotLightbox()">
+  <div class="lightbox-card">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px;">
+      <div>
+        <strong id="lightbox-title" style="font-size:14px;">Interactive Plot Inspector</strong>
+        <span class="meta-note" style="margin-left:10px;">Shift + Scroll to zoom &middot; Drag to pan &middot; Hover any point/bar for values</span>
+      </div>
+      <div style="display:flex;gap:6px;align-items:center;">
+        <button class="btn-subtle" onclick="zoomSvgBox('lightbox-svg-stage', 1.35)">Zoom +</button>
+        <button class="btn-subtle" onclick="zoomSvgBox('lightbox-svg-stage', 0.74)">Zoom &minus;</button>
+        <button class="btn-subtle" onclick="resetSvgZoom('lightbox-svg-stage')">Reset 1:1</button>
+        <button class="btn-subtle" onclick="downloadContainerPNG('lightbox-svg-stage','miRBioGenAtlas_Expanded_Plot.png')">PNG 2&times;</button>
+        <button class="btn-subtle" onclick="downloadContainerSVG('lightbox-svg-stage','miRBioGenAtlas_Expanded_Plot.svg')">SVG</button>
+        <button class="btn-action" onclick="closePlotLightbox()">Close &times;</button>
+      </div>
+    </div>
+    <div id="lightbox-svg-stage" class="svg-track" style="padding:8px;border:1px solid var(--line-soft);border-radius:10px;"></div>
+  </div>
+</div>
 
 <!-- Light Floating KaTeX Popover -->
 <div id="term-popover" class="popover" role="dialog" aria-live="polite">
@@ -5332,6 +5641,11 @@ function renderKineticDecayPlot() {{
   if (!box || !ATLAS.kinetic_bench || !ATLAS.kinetic_bench.length) return;
   const rows = ATLAS.kinetic_bench;
   const catRows = (ATLAS.hl_catalog || []).filter(r => r.halflife_hours !== '' && Number(r.halflife_hours) > 0);
+  const deconfMode = (document.getElementById('kin-deconf-mode') || {{}}).value || 'lineage_cna';
+  const mirMult = parseFloat((document.getElementById('kin-mir-mult') || {{}}).value || '1.0') || 1.0;
+  const bXAxis = (document.getElementById('kin-b-xaxis') || {{}}).value || 'sites';
+  const multBadge = document.getElementById('kin-mir-mult-val');
+  if (multBadge) multBadge.textContent = mirMult.toFixed(1) + '×';
   const W = 1040, H = 356;
 
   /* Left Panel A: Basal t1/2 -> Implied High-miRNA Effective t1/2 Dumbbell/Arrow Plot (log2 scale 0.5h..32h) */
@@ -5341,7 +5655,9 @@ function renderKineticDecayPlot() {{
   const sxA = h => pAL + ((Math.log2(Math.max(0.5, Math.min(32.0, h))) - lgLo) / (lgHi - lgLo)) * pwA;
   const rH = phA / rows.length;
 
-  let svgA = `<text x="${{pAL - 140}}" y="20" font-size="11.5" font-weight="600" fill="#202124">A. Lineage + CNA-Deconfounded Half-Life Shift (t&#8321;/&#8322;, h)</text>`;
+  const modeTitle = deconfMode === 'raw' ? 'Raw Unadjusted (Confounded)'
+    : (deconfMode === 'cna_only' ? 'cis-CNA Only (Uncentered)' : 'Lineage + CNA-Deconfounded');
+  let svgA = `<text x="${{pAL - 140}}" y="20" font-size="11.5" font-weight="600" fill="#202124">A. ${{modeTitle}} Half-Life Shift (t&#8321;/&#8322;, h)</text>`;
   [0.5, 1, 2, 4, 8, 16, 32].forEach(h => {{
     const x = sxA(h);
     svgA += `<line x1="${{x.toFixed(1)}}" y1="${{pAT}}" x2="${{x.toFixed(1)}}" y2="${{pAT + phA}}" stroke="#eef1f5"/>`;
@@ -5350,37 +5666,57 @@ function renderKineticDecayPlot() {{
 
   rows.forEach((r, i) => {{
     const y = pAT + (i + 0.5) * rH;
-    const t0 = Number(r.basal_halflife_h), t1 = Number(r.implied_effective_halflife_high_mir_h);
+    const t0 = Number(r.basal_halflife_h);
+    const rVal = deconfMode === 'raw' ? Number(r.pearson_r_raw_pancancer)
+      : (deconfMode === 'cna_only' ? Number(r.pearson_r_cna_only) : Number(r.pearson_r_lineage_cna_deconfounded));
+    const baseDelta = deconfMode === 'lineage_cna'
+      ? Number(r.delta_log2_deconfounded_q4_q1)
+      : (deconfMode === 'cna_only' ? Number(r.delta_log2_pancancer_q4_q1) : Number(r.delta_log2_pancancer_q4_q1) + (rVal - Number(r.pearson_r_cna_only)) * 2.2);
+    const scaledDelta = Math.max(-2.6, Math.min(1.8, baseDelta * mirMult));
+    const t1 = t0 * Math.pow(2, scaledDelta);
+    const accelPct = (Math.pow(2, -scaledDelta) - 1) * 100;
     const x0 = sxA(t0), x1 = sxA(t1);
     const isCtrl = r.benchmark_id.includes('Ctrl');
-    const col = isCtrl ? '#94a3b8' : '#00709b';
+    const col = isCtrl ? '#94a3b8' : (rVal < -0.03 ? '#00709b' : '#d97706');
     const lbl = `${{r.matureMiRNA.replace('hsa-', '').replace('miR-', 'miR')}} → ${{r.targetGeneSymbol}}`;
     svgA += `<text x="${{pAL - 7}}" y="${{(y + 3.5).toFixed(1)}}" font-size="9.8" font-family="monospace" font-weight="600" fill="${{isCtrl ? '#5f6368' : '#202124'}}" text-anchor="end">${{escSvg(lbl)}}</text>`;
     svgA += `<line x1="${{x0.toFixed(1)}}" y1="${{y.toFixed(1)}}" x2="${{x1.toFixed(1)}}" y2="${{y.toFixed(1)}}" stroke="${{col}}" stroke-width="2.2"/>`;
     svgA += `<circle cx="${{x0.toFixed(1)}}" cy="${{y.toFixed(1)}}" r="4" fill="#ffffff" stroke="#64748b" stroke-width="1.6">
       <title>${{escSvg(lbl)}} · Basal 4sU/TimeLapse half-life t1/2 = ${{t0.toFixed(2)}} h (k_deg,0 = ${{r.basal_kdeg_per_h}}/h)</title>
     </circle>`;
-    svgA += `<circle cx="${{x1.toFixed(1)}}" cy="${{y.toFixed(1)}}" r="4.5" fill="${{col}}">
-      <title>${{escSvg(lbl)}} · Implied High-miRNA t1/2 = ${{t1.toFixed(2)}} h (${{r.implied_decay_rate_change_pct}}% decay boost) · Deconfounded r = ${{r.pearson_r_lineage_cna_deconfounded}} (p = ${{r.deconfounded_corr_p}})</title>
+    svgA += `<circle cx="${{x1.toFixed(1)}}" cy="${{y.toFixed(1)}}" r="4.6" fill="${{col}}">
+      <title>${{escSvg(lbl)}} (${{modeTitle}}, Dose ${{mirMult.toFixed(1)}}x) · Implied t1/2 = ${{t1.toFixed(2)}} h (${{(accelPct>=0?'+':'')+accelPct.toFixed(1)}}% decay rate) · r = ${{rVal.toFixed(4)}} · Deconfounded p = ${{r.deconfounded_corr_p}}</title>
     </circle>`;
-    const rVal = Number(r.pearson_r_lineage_cna_deconfounded);
-    svgA += `<text x="${{pAR + 7}}" y="${{(y + 3.5).toFixed(1)}}" font-size="9.2" font-family="monospace" fill="${{col}}">r=${{(rVal>=0?'+':'') + rVal.toFixed(2)}}</text>`;
+    svgA += `<text x="${{pAR + 7}}" y="${{(y + 3.5).toFixed(1)}}" font-size="9.2" font-family="monospace" font-weight="600" fill="${{col}}">r=${{(rVal>=0?'+':'') + rVal.toFixed(2)}}</text>`;
   }});
   svgA += `<rect x="${{pAL}}" y="${{pAT}}" width="${{pwA}}" height="${{phA}}" fill="none" stroke="#dadce0"/>`;
   svgA += `<text x="${{(pAL + pAR) / 2}}" y="${{H - 7}}" font-size="10.5" font-weight="600" fill="#202124" text-anchor="middle">mRNA Half-Life t&#8321;/&#8322; (h, log2 scale &middot; Open = Basal &rarr; Filled = High miRNA)</text>`;
 
-  /* Right Panel B: 126-Gene Catalog Basal Half-Life vs Conserved Seed Burden */
+  /* Right Panel B: 126-Gene Catalog Basal Half-Life vs Dynamically Selected X-Axis */
   const pBL = 605, pBR = 1016, pBT = 36, pBB = 42;
   const pwB = pBR - pBL, phB = H - pBT - pBB;
-  const maxSites = 85;
-  const sxB = c => pBL + (Math.min(maxSites, Math.max(0, c)) / maxSites) * pwB;
   const syB = h => pBT + phB - ((Math.log2(Math.max(0.8, Math.min(28.0, h))) - Math.log2(0.8)) / (Math.log2(28.0) - Math.log2(0.8))) * phB;
 
-  let svgB = `<text x="${{pBL}}" y="20" font-size="11.5" font-weight="600" fill="#202124">B. Human 4sU Half-Life vs TargetScan Conserved 3&prime;UTR Seed Sites (126 Genes)</text>`;
-  [0, 20, 40, 60, 80].forEach(c => {{
-    const x = sxB(c);
+  let sxB, xTicksB, xTitleB;
+  if (bXAxis === 'utr') {{
+    sxB = u => pBL + ((Math.log10(Math.max(100, Math.min(35000, u || 100))) - 2.0) / 2.55) * pwB;
+    xTicksB = [[100, '100nt'], [500, '500nt'], [2000, '2kb'], [10000, '10kb'], [30000, '30kb']];
+    xTitleB = "3'UTR Length (nt, log10 scale · Blue=Biogenesis · Violet=ZSWIM8 · Red=Trigger · Green=Target)";
+  }} else if (bXAxis === 'ctx') {{
+    sxB = c => pBL + ((Math.max(-2.8, Math.min(0.0, c || 0)) + 2.8) / 2.8) * pwB;
+    xTicksB = [[-2.5, '-2.5'], [-2.0, '-2.0'], [-1.5, '-1.5'], [-1.0, '-1.0'], [-0.5, '-0.5'], [0, '0.0']];
+    xTitleB = "TargetScan v8.0 Best context++ Score (More Negative = Stronger 3'UTR Repression)";
+  }} else {{
+    sxB = c => pBL + (Math.min(85, Math.max(0, c || 0)) / 85) * pwB;
+    xTicksB = [[0, '0'], [20, '20'], [40, '40'], [60, '60'], [80, '80']];
+    xTitleB = "TargetScan v8.0 Conserved 3'UTR Seed Sites (Blue=Biogenesis · Violet=ZSWIM8 · Red=Trigger · Green=Target)";
+  }}
+
+  let svgB = `<text x="${{pBL}}" y="20" font-size="11.5" font-weight="600" fill="#202124">B. Human 4sU Half-Life vs 3&prime;UTR Regulatory Architecture (126 Genes)</text>`;
+  xTicksB.forEach(([val, lbl]) => {{
+    const x = sxB(val);
     svgB += `<line x1="${{x.toFixed(1)}}" y1="${{pBT}}" x2="${{x.toFixed(1)}}" y2="${{pBT + phB}}" stroke="#eef1f5"/>`;
-    svgB += `<text x="${{x.toFixed(1)}}" y="${{pBT + phB + 15}}" font-size="9.5" font-family="monospace" fill="#5f6368" text-anchor="middle">${{c}}</text>`;
+    svgB += `<text x="${{x.toFixed(1)}}" y="${{pBT + phB + 15}}" font-size="9.5" font-family="monospace" fill="#5f6368" text-anchor="middle">${{lbl}}</text>`;
   }});
   [1, 2, 4, 8, 16, 26].forEach(h => {{
     const y = syB(h);
@@ -5397,12 +5733,14 @@ function renderKineticDecayPlot() {{
   }};
   const calloutGenes = new Set(['MYC', 'ZEB2', 'ZEB1', 'DICER1', 'AGO2', 'ZSWIM8', 'HMGA2', 'PTEN', 'COL3A1', 'FN1', 'GAPDH', 'OIP5-AS1']);
   catRows.forEach(g => {{
-    const x = sxB(Number(g.targetscan_conserved_sites || 0));
+    const rawX = bXAxis === 'utr' ? Number(g.utr3_len_nt || 120)
+      : (bXAxis === 'ctx' ? Number(g.targetscan_best_context_pp || 0) : Number(g.targetscan_conserved_sites || 0));
+    const x = sxB(rawX);
     const y = syB(Number(g.halflife_hours));
     const col = roleCols[g.roleCategory] || '#64748b';
     const isHi = calloutGenes.has(g.geneSymbol);
-    svgB += `<circle cx="${{x.toFixed(1)}}" cy="${{y.toFixed(1)}}" r="${{isHi ? 4.8 : 3.4}}" fill="${{col}}" fill-opacity="${{isHi ? '0.92' : '0.58'}}" stroke="#ffffff" stroke-width="0.8">
-      <title>${{g.geneSymbol}} (${{g.roleCategory.replace(/_/g, ' ')}}) · Basal t1/2 = ${{Number(g.halflife_hours).toFixed(2)}} h · Conserved 3'UTR seed sites = ${{g.targetscan_conserved_sites}} · 3'UTR = ${{g.utr3_len_nt || '—'}} nt</title>
+    svgB += `<circle cx="${{x.toFixed(1)}}" cy="${{y.toFixed(1)}}" r="${{isHi ? 4.9 : 3.5}}" fill="${{col}}" fill-opacity="${{isHi ? '0.92' : '0.60'}}" stroke="#ffffff" stroke-width="0.8" style="cursor:pointer" onclick="document.getElementById('hl-q').value='${{g.geneSymbol}}';renderHlCatalogTable();">
+      <title>${{g.geneSymbol}} (${{g.roleCategory.replace(/_/g, ' ')}}) · Basal t1/2 = ${{Number(g.halflife_hours).toFixed(2)}} h · Conserved sites = ${{g.targetscan_conserved_sites}} · 3'UTR = ${{g.utr3_len_nt || '—'}} nt · Best ctx++ = ${{g.targetscan_best_context_pp}} · Click to filter catalog</title>
     </circle>`;
     if (isHi) {{
       const anc = x > pBR - 55 ? 'end' : 'start';
@@ -5410,7 +5748,7 @@ function renderKineticDecayPlot() {{
     }}
   }});
   svgB += `<rect x="${{pBL}}" y="${{pBT}}" width="${{pwB}}" height="${{phB}}" fill="none" stroke="#dadce0"/>`;
-  svgB += `<text x="${{(pBL + pBR) / 2}}" y="${{H - 7}}" font-size="10.5" font-weight="600" fill="#202124" text-anchor="middle">TargetScan v8.0 Conserved 3&prime;UTR Seed Sites (Blue=Biogenesis &middot; Violet=ZSWIM8 &middot; Red=Trigger &middot; Green=Target)</text>`;
+  svgB += `<text x="${{(pBL + pBR) / 2}}" y="${{H - 7}}" font-size="10.2" font-weight="600" fill="#202124" text-anchor="middle">${{escSvg(xTitleB)}}</text>`;
   svgB += `<text x="${{pBL - 36}}" y="${{pBT + phB / 2}}" font-size="10.5" font-weight="600" fill="#202124" text-anchor="middle" transform="rotate(-90 ${{pBL - 36}} ${{pBT + phB / 2}})">Basal mRNA Half-Life t&#8321;/&#8322; (h)</text>`;
 
   box.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${{W}} ${{H}}" width="100%" height="${{H}}">${{svgA}}${{svgB}}</svg>`;
@@ -5419,16 +5757,21 @@ function renderKineticDecayPlot() {{
 function renderTdmdZswim8Plot() {{
   const box = document.getElementById('tdmd-zswim8-svg');
   if (!box || !ATLAS.tdmd_bench || !ATLAS.tdmd_bench.length) return;
-  const rows = ATLAS.tdmd_bench;
+  const viewMode = (document.getElementById('tdmd-view-mode') || {{}}).value || 'shift';
+  const showRescueEl = document.getElementById('tdmd-show-rescue');
+  const showRescue = showRescueEl ? (showRescueEl.checked !== false) : true;
+  const rows = viewMode === 'corr' ? ATLAS.tdmd_bench.filter(t => !t.tdmd_id.includes('Composite')) : ATLAS.tdmd_bench;
   const W = 1040, H = 290, padL = 265, padR = 205, padT = 36, padB = 42;
   const pw = W - padL - padR, ph = H - padT - padB;
-  const xLo = -0.70, xHi = 0.25;
+  const xLo = viewMode === 'corr' ? -0.34 : -0.70;
+  const xHi = viewMode === 'corr' ? 0.12 : 0.25;
   const sx = v => padL + ((Math.max(xLo, Math.min(xHi, v)) - xLo) / (xHi - xLo)) * pw;
   const xZero = sx(0);
   const rH = ph / rows.length;
 
   let svg = '';
-  [-0.6, -0.4, -0.2, 0.0, 0.2].forEach(v => {{
+  const ticks = viewMode === 'corr' ? [-0.3, -0.2, -0.1, 0.0, 0.1] : [-0.6, -0.4, -0.2, 0.0, 0.2];
+  ticks.forEach(v => {{
     const x = sx(v);
     svg += `<line x1="${{x.toFixed(1)}}" y1="${{padT}}" x2="${{x.toFixed(1)}}" y2="${{padT + ph}}" stroke="${{v === 0 ? '#64748b' : '#eef1f5'}}" ${{v === 0 ? 'stroke-width="1.3" stroke-dasharray="4,3"' : ''}}/>`;
     svg += `<text x="${{x.toFixed(1)}}" y="${{padT + ph + 15}}" font-size="9.8" font-family="monospace" fill="#5f6368" text-anchor="middle">${{v > 0 ? '+' + v.toFixed(1) : v.toFixed(1)}}</text>`;
@@ -5437,33 +5780,53 @@ function renderTdmdZswim8Plot() {{
   rows.forEach((t, i) => {{
     const y = padT + i * rH + 4;
     const ym = y + (rH - 8) / 2;
-    const sh = Number(t.guide_depletion_shift_log2);
     const isCtrl = t.tdmd_id.includes('CTRL');
-    const col = isCtrl ? '#94a3b8' : '#c5221f';
-    const x1 = sx(sh);
-    const bx = Math.min(xZero, x1), bw = Math.max(2, Math.abs(x1 - xZero));
     const lbl = `${{t.trigger_RNA}} → ${{t.guide_miRNA.replace('hsa-', '')}}`;
     svg += `<text x="${{padL - 9}}" y="${{(ym + 3.5).toFixed(1)}}" font-size="10.2" font-family="monospace" font-weight="600" fill="${{isCtrl ? '#5f6368' : '#202124'}}" text-anchor="end">${{escSvg(lbl)}}</text>`;
-    svg += `<rect x="${{bx.toFixed(1)}}" y="${{y.toFixed(1)}}" width="${{bw.toFixed(1)}}" height="${{(rH - 8).toFixed(1)}}" rx="3" fill="${{col}}" fill-opacity="0.80">
-      <title>${{escSvg(t.mechanism_note)}} · Active TDMD Guide:Passenger Shift = ${{sh.toFixed(3)}} log2 (p = ${{t.p_value_two_sided}})</title>
-    </rect>`;
 
-    /* Overlay ZSWIM8-depleted rescue diamond when available */
-    if (!isCtrl && t.median_in_high_trigger_ZSWIM8_depleted !== '' && !t.tdmd_id.includes('Composite')) {{
-      const zDepShift = Number(t.median_in_high_trigger_ZSWIM8_depleted) - Number(t.median_guide_passenger_log2_low_trigger);
-      const xz = sx(zDepShift);
-      svg += `<polygon points="${{xz.toFixed(1)}},${{(ym - 5).toFixed(1)}} ${{(xz + 5).toFixed(1)}},${{ym.toFixed(1)}} ${{xz.toFixed(1)}},${{(ym + 5).toFixed(1)}} ${{(xz - 5).toFixed(1)}},${{ym.toFixed(1)}}" fill="#d97706" stroke="#ffffff" stroke-width="1">
-        <title>10q22.2 ZSWIM8 Loss / Low-ZSWIM8 Rescue inside High-Trigger Tumours: Shift attenuates from ${{sh.toFixed(3)}} to ${{zDepShift.toFixed(3)}} log2</title>
-      </polygon>`;
+    if (viewMode === 'corr') {{
+      const rWs = Number(t.pearson_r_lineage_deconfounded || 0);
+      const rRaw = Number(t.pearson_r_pancancer_raw || 0);
+      const bh = (rH - 10) / 2;
+      const xW = sx(rWs), xR = sx(rRaw);
+      svg += `<rect x="${{Math.min(xZero, xW).toFixed(1)}}" y="${{y.toFixed(1)}}" width="${{Math.max(2, Math.abs(xW - xZero)).toFixed(1)}}" height="${{bh.toFixed(1)}}" rx="2" fill="${{isCtrl ? '#00709b' : '#c5221f'}}" fill-opacity="0.86">
+        <title>${{escSvg(lbl)}} · Lineage-Deconfounded Pearson r = ${{rWs.toFixed(4)}} (p = ${{t.deconfounded_corr_p}})</title>
+      </rect>`;
+      svg += `<rect x="${{Math.min(xZero, xR).toFixed(1)}}" y="${{(y + bh + 2).toFixed(1)}}" width="${{Math.max(2, Math.abs(xR - xZero)).toFixed(1)}}" height="${{bh.toFixed(1)}}" rx="2" fill="#94a3b8" fill-opacity="0.65">
+        <title>${{escSvg(lbl)}} · Raw Unadjusted Pan-Cancer r = ${{rRaw.toFixed(4)}} (lineage-confounded)</title>
+      </rect>`;
+      svg += `<text x="${{(padL + pw + 8).toFixed(1)}}" y="${{(ym + 3.5).toFixed(1)}}" font-size="9.4" font-family="monospace" font-weight="600" fill="${{isCtrl ? '#00709b' : '#c5221f'}}">adj r=${{(rWs>=0?'+':'')+rWs.toFixed(3)}} (raw ${{(rRaw>=0?'+':'')+rRaw.toFixed(2)}})</text>`;
+    }} else {{
+      const sh = Number(t.guide_depletion_shift_log2);
+      const col = isCtrl ? '#94a3b8' : '#c5221f';
+      const x1 = sx(sh);
+      const bx = Math.min(xZero, x1), bw = Math.max(2, Math.abs(x1 - xZero));
+      svg += `<rect x="${{bx.toFixed(1)}}" y="${{y.toFixed(1)}}" width="${{bw.toFixed(1)}}" height="${{(rH - 8).toFixed(1)}}" rx="3" fill="${{col}}" fill-opacity="0.80">
+        <title>${{escSvg(t.mechanism_note)}} · Active TDMD Guide:Passenger Shift = ${{sh.toFixed(3)}} log2 (p = ${{t.p_value_two_sided}})</title>
+      </rect>`;
+      if (showRescue && !isCtrl && t.median_in_high_trigger_ZSWIM8_depleted !== '' && !t.tdmd_id.includes('Composite')) {{
+        const zDepShift = Number(t.median_in_high_trigger_ZSWIM8_depleted) - Number(t.median_guide_passenger_log2_low_trigger);
+        const xz = sx(zDepShift);
+        svg += `<polygon points="${{xz.toFixed(1)}},${{(ym - 5).toFixed(1)}} ${{(xz + 5).toFixed(1)}},${{ym.toFixed(1)}} ${{xz.toFixed(1)}},${{(ym + 5).toFixed(1)}} ${{(xz - 5).toFixed(1)}},${{ym.toFixed(1)}}" fill="#d97706" stroke="#ffffff" stroke-width="1">
+          <title>10q22.2 ZSWIM8 Loss / Low-ZSWIM8 Rescue inside High-Trigger Tumours · Shift attenuates from ${{sh.toFixed(3)}} to ${{zDepShift.toFixed(3)}} log2</title>
+        </polygon>`;
+      }}
+      svg += `<text x="${{(padL + pw + 8).toFixed(1)}}" y="${{(ym + 3.5).toFixed(1)}}" font-size="9.6" font-family="monospace" font-weight="600" fill="${{col}}">${{(sh >= 0 ? '+' : '') + sh.toFixed(3)}} &middot; p=${{t.p_value_two_sided}}</text>`;
     }}
-    svg += `<text x="${{(padL + pw + 8).toFixed(1)}}" y="${{(ym + 3.5).toFixed(1)}}" font-size="9.6" font-family="monospace" font-weight="600" fill="${{col}}">${{(sh >= 0 ? '+' : '') + sh.toFixed(3)}} &middot; p=${{t.p_value_two_sided}}</text>`;
   }});
 
+  const topHeading = viewMode === 'corr'
+    ? 'Lineage-Deconfounded (Crimson/Blue) vs Raw Unadjusted (Gray) Trigger-to-Guide:Passenger Correlation'
+    : 'Within-Hairpin Guide : Passenger (*) Depletion Shift (&Delta;log2, Active TDMD vs Low Trigger &middot; Amber Diamond = ZSWIM8-Loss Rescue)';
+  const botAxis = viewMode === 'corr'
+    ? 'Pearson r Across N = 9,353 Tumours (Lineage Deconfounding Eliminates Brain Artifact in CYRANO -> let-7a Control)'
+    : '&Delta;log2((Guide RPM + 1) / (Passenger* RPM + 1)) &middot; Negative = Selective Mature Guide Destruction (Eq. F21)';
+
   box.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${{W}} ${{H}}" width="100%" height="${{H}}">
-    <text x="${{padL}}" y="20" font-size="11.5" font-weight="600" fill="#202124">Within-Hairpin Guide : Passenger (*) Depletion Shift (&Delta;log2, Active TDMD vs Low Trigger &middot; Amber Diamond = ZSWIM8-Loss Rescue)</text>
+    <text x="${{padL}}" y="20" font-size="11.5" font-weight="600" fill="#202124">${{topHeading}}</text>
     ${{svg}}
     <rect x="${{padL}}" y="${{padT}}" width="${{pw}}" height="${{ph}}" fill="none" stroke="#dadce0"/>
-    <text x="${{padL + pw / 2}}" y="${{H - 7}}" font-size="10.5" font-weight="600" fill="#202124" text-anchor="middle">&Delta;log2((Guide RPM + 1) / (Passenger* RPM + 1)) &middot; Negative = Selective Mature Guide Destruction (Eq. F21)</text>
+    <text x="${{padL + pw / 2}}" y="${{H - 7}}" font-size="10.5" font-weight="600" fill="#202124" text-anchor="middle">${{botAxis}}</text>
   </svg>`;
 }}
 
@@ -6485,14 +6848,16 @@ function escSvg(s) {{
   return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }}
 
-function downloadContainerSVG(elId, filename) {{
-  const box = document.getElementById(elId);
-  if (!box) return;
-  const svgEl = box.querySelector('svg');
-  if (!svgEl) return;
+function prepareCleanSvgClone(box) {{
+  const svgEl = box ? box.querySelector('svg') : null;
+  if (!svgEl) return null;
   const clone = svgEl.cloneNode(true);
+  clone.querySelectorAll('.svg-crosshair-overlay').forEach(n => n.remove());
+  clone.querySelectorAll('.svg-hover-active').forEach(n => n.classList.remove('svg-hover-active'));
+  const origVb = svgEl.getAttribute('data-orig-vb') || svgEl.getAttribute('viewBox') || '0 0 1040 360';
+  clone.setAttribute('viewBox', origVb);
   clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
-  const vb = (clone.getAttribute('viewBox') || '0 0 1040 360').split(/\\s+/);
+  const vb = origVb.split(/\\s+/);
   const bg = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
   bg.setAttribute('x', vb[0] || '0');
   bg.setAttribute('y', vb[1] || '0');
@@ -6500,31 +6865,304 @@ function downloadContainerSVG(elId, filename) {{
   bg.setAttribute('height', vb[3] || '360');
   bg.setAttribute('fill', '#ffffff');
   clone.insertBefore(bg, clone.firstChild);
-  const xml = '<?xml version="1.0" encoding="UTF-8"?>\\n' + new XMLSerializer().serializeToString(clone);
+  return {{ clone, w: parseFloat(vb[2] || '1040'), h: parseFloat(vb[3] || '360') }};
+}}
+
+function downloadContainerSVG(elId, filename) {{
+  const prep = prepareCleanSvgClone(document.getElementById(elId));
+  if (!prep) return;
+  const xml = '<?xml version="1.0" encoding="UTF-8"?>\\n' + new XMLSerializer().serializeToString(prep.clone);
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([xml], {{type: 'image/svg+xml;charset=utf-8'}}));
   a.download = filename || 'miRBioGenAtlas_plot.svg';
   a.click();
 }}
 
-/* 1. Observed TCGA Variants: ESM-2 Evolutionary LLR vs ESM-IF1 3D Fold Stability Scatter */
+function downloadContainerPNG(elId, filename) {{
+  const prep = prepareCleanSvgClone(document.getElementById(elId));
+  if (!prep || typeof Image === 'undefined') return;
+  const scale = 2.0;
+  const xml = new XMLSerializer().serializeToString(prep.clone);
+  const url = URL.createObjectURL(new Blob([xml], {{type: 'image/svg+xml;charset=utf-8'}}));
+  const img = new Image();
+  img.onload = () => {{
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.round(prep.w * scale);
+    canvas.height = Math.round(prep.h * scale);
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+    URL.revokeObjectURL(url);
+    const a = document.createElement('a');
+    a.href = canvas.toDataURL('image/png');
+    a.download = filename || ((elId || 'miRBioGenAtlas_plot') + '_2x.png');
+    a.click();
+  }};
+  img.src = url;
+}}
+
+function ensureSvgOrigVb(svgEl) {{
+  if (!svgEl) return [0, 0, 1040, 360];
+  if (!svgEl.getAttribute('data-orig-vb')) {{
+    svgEl.setAttribute('data-orig-vb', svgEl.getAttribute('viewBox') || '0 0 1040 360');
+  }}
+  return (svgEl.getAttribute('data-orig-vb') || '0 0 1040 360').split(/\\s+/).map(Number);
+}}
+
+function zoomSvgBox(elId, factor, cxFrac, cyFrac) {{
+  const box = document.getElementById(elId);
+  const svgEl = box ? box.querySelector('svg') : null;
+  if (!svgEl) return;
+  const [ox, oy, ow, oh] = ensureSvgOrigVb(svgEl);
+  const cur = (svgEl.getAttribute('viewBox') || `${{ox}} ${{oy}} ${{ow}} ${{oh}}`).split(/\\s+/).map(Number);
+  const nw = Math.min(ow, Math.max(ow / 8, cur[2] / factor));
+  const nh = Math.min(oh, Math.max(oh / 8, cur[3] / factor));
+  const fx = cxFrac !== undefined ? cxFrac : 0.5;
+  const fy = cyFrac !== undefined ? cyFrac : 0.5;
+  let nx = cur[0] + (cur[2] - nw) * fx;
+  let ny = cur[1] + (cur[3] - nh) * fy;
+  nx = Math.max(ox, Math.min(ox + ow - nw, nx));
+  ny = Math.max(oy, Math.min(oy + oh - nh, ny));
+  svgEl.setAttribute('viewBox', `${{nx.toFixed(1)}} ${{ny.toFixed(1)}} ${{nw.toFixed(1)}} ${{nh.toFixed(1)}}`);
+  if (box.classList) box.classList.toggle('is-zoomed', nw < ow - 1);
+}}
+
+function resetSvgZoom(elId) {{
+  const box = document.getElementById(elId);
+  const svgEl = box ? box.querySelector('svg') : null;
+  if (!svgEl) return;
+  const [ox, oy, ow, oh] = ensureSvgOrigVb(svgEl);
+  svgEl.setAttribute('viewBox', `${{ox}} ${{oy}} ${{ow}} ${{oh}}`);
+  if (box.classList) box.classList.remove('is-zoomed');
+}}
+
+function openPlotLightbox(elId) {{
+  const srcBox = document.getElementById(elId);
+  const modal = document.getElementById('plot-lightbox-modal');
+  const stage = document.getElementById('lightbox-svg-stage');
+  if (!srcBox || !modal || !stage) return;
+  const svgEl = srcBox.querySelector('svg');
+  if (!svgEl) return;
+  const clone = svgEl.cloneNode(true);
+  const origVb = svgEl.getAttribute('data-orig-vb') || svgEl.getAttribute('viewBox') || '0 0 1040 360';
+  clone.setAttribute('viewBox', origVb);
+  clone.setAttribute('data-orig-vb', origVb);
+  clone.setAttribute('height', Math.max(460, Number(clone.getAttribute('height') || 360) * 1.28));
+  stage.innerHTML = '';
+  stage.appendChild(clone);
+  const card = srcBox.closest ? srcBox.closest('.card') : null;
+  const h2 = card ? card.querySelector('h2') : null;
+  const tEl = document.getElementById('lightbox-title');
+  if (tEl) tEl.textContent = h2 ? h2.textContent : 'Interactive Plot Inspector';
+  modal.classList.add('open');
+}}
+
+function closePlotLightbox() {{
+  const modal = document.getElementById('plot-lightbox-modal');
+  if (modal) modal.classList.remove('open');
+}}
+
+function decorateSvgTrackToolbar(track) {{
+  if (!track || !track.id || track.id === 'lightbox-svg-stage' || !track.querySelector) return;
+  const svgEl = track.querySelector('svg');
+  if (!svgEl) return;
+  ensureSvgOrigVb(svgEl);
+  if (track.querySelector('.plot-hud-bar')) return;
+  const bar = document.createElement('div');
+  bar.className = 'plot-hud-bar no-print';
+  const id = track.id;
+  bar.innerHTML = `
+    <button type="button" class="plot-hud-btn" title="Zoom in (or Shift + Scroll)" onclick="zoomSvgBox('${{id}}',1.35)">+</button>
+    <button type="button" class="plot-hud-btn" title="Zoom out" onclick="zoomSvgBox('${{id}}',0.74)">&minus;</button>
+    <button type="button" class="plot-hud-btn" title="Reset 1:1 view" onclick="resetSvgZoom('${{id}}')">1:1</button>
+    <button type="button" class="plot-hud-btn" title="Export 2x Retina PNG" onclick="downloadContainerPNG('${{id}}','miRBioGenAtlas_${{id}}.png')">PNG</button>
+    <button type="button" class="plot-hud-btn" title="Export Vector SVG" onclick="downloadContainerSVG('${{id}}','miRBioGenAtlas_${{id}}.svg')">SVG</button>
+    <button type="button" class="plot-hud-btn" title="Expand fullscreen interactive plot" onclick="openPlotLightbox('${{id}}')">&#10530;</button>
+  `;
+  track.appendChild(bar);
+}}
+
+function initUniversalDynamicPlots() {{
+  if (typeof MutationObserver === 'undefined' || !document.body) return;
+  const tip = document.getElementById('dyn-plot-tip');
+  let activeEl = null;
+  let panState = null;
+
+  document.querySelectorAll('.svg-track').forEach(decorateSvgTrackToolbar);
+  const obs = new MutationObserver(muts => {{
+    muts.forEach(m => {{
+      const t = m.target && m.target.classList && m.target.classList.contains('svg-track')
+        ? m.target
+        : (m.target && m.target.closest ? m.target.closest('.svg-track') : null);
+      if (t) decorateSvgTrackToolbar(t);
+    }});
+  }});
+  obs.observe(document.body, {{ childList: true, subtree: true }});
+
+  function formatTipHtml(raw) {{
+    const parts = String(raw || '').split(/\\s*(?:·|\\|)\\s*/).filter(Boolean);
+    if (!parts.length) return '';
+    const head = `<div class="dt-head">${{escSvg(parts[0])}}</div>`;
+    const rest = parts.slice(1).map(p => `<div class="dt-row">&bull; ${{escSvg(p)}}</div>`).join('');
+    return head + rest;
+  }}
+
+  function positionTip(ev) {{
+    if (!tip || tip.style.display === 'none') return;
+    const pad = 14;
+    let x = ev.clientX + pad, y = ev.clientY + pad;
+    const w = tip.offsetWidth || 280, h = tip.offsetHeight || 72;
+    if (x + w + 10 > window.innerWidth) x = Math.max(8, ev.clientX - w - pad);
+    if (y + h + 10 > window.innerHeight) y = Math.max(8, ev.clientY - h - pad);
+    tip.style.left = x + 'px';
+    tip.style.top = y + 'px';
+  }}
+
+  document.addEventListener('pointerover', ev => {{
+    const t = ev.target;
+    if (!t || !t.closest) return;
+    const svg = t.closest('.svg-track svg');
+    if (!svg) return;
+    let node = t;
+    while (node && node !== svg) {{
+      if (!node.dataset.tip) {{
+        const titleNode = node.querySelector ? node.querySelector(':scope > title') : null;
+        if (titleNode && titleNode.textContent) {{
+          node.dataset.tip = titleNode.textContent.trim();
+          titleNode.remove();
+        }}
+      }}
+      if (node.dataset && node.dataset.tip) break;
+      node = node.parentElement;
+    }}
+    if (node && node !== svg && node.dataset && node.dataset.tip) {{
+      if (activeEl && activeEl !== node) activeEl.classList.remove('svg-hover-active');
+      activeEl = node;
+      activeEl.classList.add('svg-hover-active');
+      if (tip) {{
+        tip.innerHTML = formatTipHtml(node.dataset.tip);
+        tip.style.display = 'block';
+        positionTip(ev);
+      }}
+    }}
+  }});
+
+  document.addEventListener('pointermove', ev => {{
+    if (panState) {{
+      const {{ svg, track, startX, startY, vb0, ox, oy, ow, oh }} = panState;
+      const rect = svg.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0) {{
+        const dx = ((ev.clientX - startX) / rect.width) * vb0[2];
+        const dy = ((ev.clientY - startY) / rect.height) * vb0[3];
+        const nx = Math.max(ox, Math.min(ox + ow - vb0[2], vb0[0] - dx));
+        const ny = Math.max(oy, Math.min(oy + oh - vb0[3], vb0[1] - dy));
+        svg.setAttribute('viewBox', `${{nx.toFixed(1)}} ${{ny.toFixed(1)}} ${{vb0[2].toFixed(1)}} ${{vb0[3].toFixed(1)}}`);
+      }}
+      return;
+    }}
+    if (tip && tip.style.display === 'block') positionTip(ev);
+  }});
+
+  document.addEventListener('pointerout', ev => {{
+    if (!activeEl) return;
+    const rel = ev.relatedTarget;
+    if (rel && activeEl.contains && activeEl.contains(rel)) return;
+    activeEl.classList.remove('svg-hover-active');
+    activeEl = null;
+    if (tip) tip.style.display = 'none';
+  }});
+
+  document.addEventListener('wheel', ev => {{
+    if (!ev.shiftKey && !ev.ctrlKey && !ev.metaKey) return;
+    const track = ev.target && ev.target.closest ? ev.target.closest('.svg-track') : null;
+    if (!track || !track.id) return;
+    const svg = track.querySelector('svg');
+    if (!svg) return;
+    ev.preventDefault();
+    const rect = svg.getBoundingClientRect();
+    const fx = rect.width > 0 ? (ev.clientX - rect.left) / rect.width : 0.5;
+    const fy = rect.height > 0 ? (ev.clientY - rect.top) / rect.height : 0.5;
+    zoomSvgBox(track.id, ev.deltaY < 0 ? 1.24 : 0.80, fx, fy);
+  }}, {{ passive: false }});
+
+  document.addEventListener('pointerdown', ev => {{
+    const track = ev.target && ev.target.closest ? ev.target.closest('.svg-track') : null;
+    if (!track || ev.target.closest('.plot-hud-bar')) return;
+    const svg = track.querySelector('svg');
+    if (!svg) return;
+    const [ox, oy, ow, oh] = ensureSvgOrigVb(svg);
+    const vb0 = (svg.getAttribute('viewBox') || `${{ox}} ${{oy}} ${{ow}} ${{oh}}`).split(/\\s+/).map(Number);
+    if (vb0[2] >= ow - 1) return;
+    panState = {{ svg, track, startX: ev.clientX, startY: ev.clientY, vb0, ox, oy, ow, oh }};
+    track.classList.add('is-panning');
+  }});
+
+  window.addEventListener('pointerup', () => {{
+    if (panState) {{
+      panState.track.classList.remove('is-panning');
+      panState = null;
+    }}
+  }});
+
+  document.addEventListener('keydown', ev => {{
+    if (ev.key === 'Escape') closePlotLightbox();
+  }});
+}}
+
+/* 1. Observed TCGA Variants: Live Multi-Axis & Threshold-Recomputing 3D Scatter */
 function renderTcgaScatterPlot() {{
   const wrap = document.getElementById('tcga-plm-if1-plot');
   if (!wrap) return;
-  const pts = (currentFilteredVars || []).filter(v => v.esm !== null && v.if1 !== null);
+  const xMode = (document.getElementById('tcga-x-axis') || {{}}).value || 'esm';
+  const if1Cut = parseFloat((document.getElementById('tcga-if1-cut') || {{}}).value || '-1.5');
+  const evoCut = parseFloat((document.getElementById('tcga-evo-cut') || {{}}).value || '-5.0');
+  const colMode = (document.getElementById('tcga-col-mode') || {{}}).value || 'live_mech';
+
+  const if1Badge = document.getElementById('tcga-if1-val');
+  if (if1Badge) if1Badge.textContent = (if1Cut >= 0 ? '+' : '') + if1Cut.toFixed(1);
+  const evoBadge = document.getElementById('tcga-evo-val');
+  if (evoBadge) evoBadge.textContent = evoCut.toFixed(1);
+  const evoWrap = document.getElementById('tcga-evo-wrap');
+  if (evoWrap && evoWrap.style) evoWrap.style.display = (xMode === 'esm' || xMode === 'esm1v') ? 'inline-flex' : 'none';
+
+  const getX = v => {{
+    if (xMode === 'esm1v') return v.esm1v;
+    if (xMode === 'am') return v.am;
+    if (xMode === 'dpocket') {{
+      const ds = [v.dna, v.dmet].filter(d => d !== null && d !== undefined);
+      return ds.length ? Math.min(...ds) : null;
+    }}
+    return v.esm;
+  }};
+
+  const pts = (currentFilteredVars || []).filter(v => getX(v) !== null && getX(v) !== undefined && v.if1 !== null);
   if (!pts.length) {{
-    wrap.innerHTML = '<div style="padding:18px;text-align:center;color:var(--ink-3);font-size:12.5px;">No missense variants with paired ESM-2 &amp; ESM-IF1 3D coordinates match the current filter (truncating variants lack missense fold scores).</div>';
+    wrap.innerHTML = '<div style="padding:18px;text-align:center;color:var(--ink-3);font-size:12.5px;">No missense variants with paired coordinates match the current filter (truncating variants lack missense fold scores).</div>';
     return;
   }}
   const W = 1040, H = 295, padL = 64, padR = 28, padT = 28, padB = 42;
   const pw = W - padL - padR, ph = H - padT - padB;
-  const xMin = -16.5, xMax = 2.0, yMin = -12.5, yMax = 4.0;
+  const yMin = -12.5, yMax = 4.0;
+  let xMin = -16.5, xMax = 2.0, xTicks = [-15, -12, -9, -6, -3, 0], xAxisLbl = 'ESM-2 Evolutionary Sequence Log-Likelihood Ratio (Δℓ · more negative = stronger evolutionary constraint)', xCutVal = evoCut;
+  if (xMode === 'esm1v') {{
+    xAxisLbl = 'ESM-1v (650M) Zero-Shot Log-Likelihood Ratio (Δℓ · more negative = stronger evolutionary constraint)';
+    xCutVal = evoCut;
+  }} else if (xMode === 'am') {{
+    xMin = 0.0; xMax = 1.02; xTicks = [0, 0.2, 0.4, 0.564, 0.8, 1.0];
+    xAxisLbl = 'AlphaMissense Pathogenicity Probability (0–1 · ≥ 0.564 Pathogenic)';
+    xCutVal = 0.564;
+  }} else if (xMode === 'dpocket') {{
+    xMin = 0.0; xMax = 35.0; xTicks = [0, 6, 12, 18, 25, 32];
+    xAxisLbl = 'Minimum Heavy-Atom Distance to Bound RNA / Catalytic Metal in Cryo-EM PDB (Å · ≤ 6.0 Å Active Pocket)';
+    xCutVal = 6.0;
+  }}
   const sx = x => padL + ((Math.max(xMin, Math.min(xMax, x)) - xMin) / (xMax - xMin)) * pw;
   const sy = y => padT + (1 - (Math.max(yMin, Math.min(yMax, y)) - yMin) / (yMax - yMin)) * ph;
 
-  const xThr = sx(-5.0), yThr = sy(-1.5);
+  const xThr = sx(xCutVal), yThr = sy(if1Cut);
   let grid = '';
-  [-15, -12, -9, -6, -3, 0].forEach(xv => {{
+  xTicks.forEach(xv => {{
     const x = sx(xv);
     grid += `<line x1="${{x.toFixed(1)}}" y1="${{padT}}" x2="${{x.toFixed(1)}}" y2="${{padT + ph}}" stroke="#eef1f5" stroke-width="1"/>`;
     grid += `<text x="${{x.toFixed(1)}}" y="${{padT + ph + 15}}" font-size="10.5" font-family="monospace" fill="#5f6368" text-anchor="middle">${{xv}}</text>`;
@@ -6535,22 +7173,47 @@ function renderTcgaScatterPlot() {{
     grid += `<text x="${{padL - 8}}" y="${{(y + 3.5).toFixed(1)}}" font-size="10.5" font-family="monospace" fill="#5f6368" text-anchor="end">${{yv > 0 ? '+' + yv : yv}}</text>`;
   }});
 
-  const sortedPts = (pts.length > 800
-    ? [...pts.filter(v => v.n >= 2 || v.mech === 'Fold_Preserving_Catalytic_or_Interface' || v.cv), ...pts.filter(v => v.n < 2 && v.mech !== 'Fold_Preserving_Catalytic_or_Interface' && !v.cv).filter((_, i) => i % 2 === 0)]
+  const isConstrainedLive = v => {{
+    const xv = getX(v);
+    if (xMode === 'am') return xv >= 0.564;
+    if (xMode === 'dpocket') return xv <= 6.0 && (v.am === null || v.am >= 0.564 || (v.esm !== null && v.esm <= -5.0));
+    return xv <= evoCut || (v.am !== null && v.am >= 0.564);
+  }};
+
+  let nAct = 0, nUnf = 0, nNeu = 0;
+  pts.forEach(v => {{
+    if (isConstrainedLive(v)) {{
+      if (v.if1 > if1Cut) nAct++; else nUnf++;
+    }} else {{
+      nNeu++;
+    }}
+  }});
+
+  const genePalette = {{ DICER1: '#c5221f', DROSHA: '#00709b', DGCR8: '#0284c7', AGO2: '#7c3aed', AGO1: '#8b5cf6', SMAD4: '#137333', TP53: '#d97706' }};
+  const sortedPts = (pts.length > 850
+    ? [...pts.filter(v => v.n >= 2 || isConstrainedLive(v) || v.cv), ...pts.filter(v => v.n < 2 && !isConstrainedLive(v) && !v.cv).filter((_, i) => i % 2 === 0)]
     : [...pts]
   ).sort((a, b) => a.n - b.n);
+
   let dots = '';
   sortedPts.forEach(v => {{
-    const x = sx(v.esm), y = sy(v.if1);
+    const xv = getX(v);
+    const x = sx(xv), y = sy(v.if1);
     const r = (2.8 + Math.min(5.8, Math.log2(v.n + 1) * 1.15)).toFixed(1);
-    const col = v.mech === 'Fold_Preserving_Catalytic_or_Interface' ? '#c5221f'
-      : (v.mech === 'Thermodynamic_Fold_Destabilizing' ? '#d97706' : '#00709b');
-    const op = v.n >= 3 ? '0.88' : '0.62';
+    const cns = isConstrainedLive(v);
+    const liveCls = cns ? (v.if1 > if1Cut ? 'Fold-Preserving Active/Interface' : 'Thermodynamic Unfolding') : 'Tolerated / Neutral';
+    let col = cns ? (v.if1 > if1Cut ? '#c5221f' : '#d97706') : '#00709b';
+    if (colMode === 'clinvar') {{
+      col = /Pathogenic/i.test(v.cv) ? '#c5221f' : (/Benign/i.test(v.cv) ? '#137333' : '#94a3b8');
+    }} else if (colMode === 'gene') {{
+      col = genePalette[v.g] || '#64748b';
+    }}
+    const op = v.n >= 3 ? '0.88' : '0.64';
     const cleanP = v.p.replace(/^p\\./i, '');
     const jumpArg = /^[A-Z]\\d+[A-Z]$/.test(cleanP) ? cleanP : (v.pos > 0 ? String(v.pos) : '');
     const clickAttr = jumpArg ? `style="cursor:pointer" onclick="openVariantIn3D('${{v.g}}','${{jumpArg}}')"` : '';
     dots += `<circle cx="${{x.toFixed(1)}}" cy="${{y.toFixed(1)}}" r="${{r}}" fill="${{col}}" fill-opacity="${{op}}" stroke="#ffffff" stroke-width="0.7" ${{clickAttr}}>
-      <title>${{escSvg(v.g + ' ' + v.p)}} (TCGA n=${{v.n}}) · ESM-2 Δℓ=${{v.esm.toFixed(2)}} · ESM-IF1 ΔlogP=${{v.if1.toFixed(2)}} · AM=${{v.am !== null ? v.am.toFixed(3) : '—'}} · Click to view in 3D</title>
+      <title>${{escSvg(v.g + ' ' + v.p)}} (TCGA n=${{v.n}}) · ${{liveCls}} · ESM-2=${{v.esm !== null ? v.esm.toFixed(2) : '—'}} · ESM-IF1 ΔlogP=${{v.if1.toFixed(2)}} · AM=${{v.am !== null ? v.am.toFixed(3) : '—'}} · Click to view in 3D</title>
     </circle>`;
   }});
 
@@ -6558,7 +7221,7 @@ function renderTcgaScatterPlot() {{
   const placed = [];
   let lbls = '';
   topHot.forEach(v => {{
-    const x = sx(v.esm), y = sy(v.if1);
+    const x = sx(getX(v)), y = sy(v.if1);
     let ly = y - 8;
     for (let k = 0; k < placed.length; k++) {{
       if (Math.abs(placed[k][0] - x) < 78 && Math.abs(placed[k][1] - ly) < 13) ly += 14;
@@ -6570,38 +7233,64 @@ function renderTcgaScatterPlot() {{
     lbls += `<text x="${{lx.toFixed(1)}}" y="${{ly.toFixed(1)}}" font-size="10" font-family="monospace" font-weight="600" fill="#202124" text-anchor="${{anchor}}">${{escSvg(v.g + ' ' + v.p.replace(/^p\\./i, ''))}} (n=${{v.n}})</text>`;
   }});
 
-  const nAct = pts.filter(v => v.mech === 'Fold_Preserving_Catalytic_or_Interface').length;
-  const nUnf = pts.filter(v => v.mech === 'Thermodynamic_Fold_Destabilizing').length;
-  const nNeu = pts.length - nAct - nUnf;
-
+  const qX0 = xMode === 'am' ? xThr : padL;
+  const qW = xMode === 'am' ? (padL + pw - xThr) : (xThr - padL);
   wrap.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${{W}} ${{H}}" width="100%" height="${{H}}">
-    <rect x="${{padL}}" y="${{padT}}" width="${{(xThr - padL).toFixed(1)}}" height="${{(yThr - padT).toFixed(1)}}" fill="rgba(197,34,31,0.045)"/>
-    <rect x="${{padL}}" y="${{yThr.toFixed(1)}}" width="${{(xThr - padL).toFixed(1)}}" height="${{(padT + ph - yThr).toFixed(1)}}" fill="rgba(217,119,6,0.045)"/>
+    <rect x="${{qX0.toFixed(1)}}" y="${{padT}}" width="${{Math.max(0, qW).toFixed(1)}}" height="${{Math.max(0, yThr - padT).toFixed(1)}}" fill="rgba(197,34,31,0.048)"/>
+    <rect x="${{qX0.toFixed(1)}}" y="${{yThr.toFixed(1)}}" width="${{Math.max(0, qW).toFixed(1)}}" height="${{Math.max(0, padT + ph - yThr).toFixed(1)}}" fill="rgba(217,119,6,0.048)"/>
     ${{grid}}
-    <line x1="${{xThr.toFixed(1)}}" y1="${{padT}}" x2="${{xThr.toFixed(1)}}" y2="${{padT + ph}}" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="4,3"/>
-    <line x1="${{padL}}" y1="${{yThr.toFixed(1)}}" x2="${{padL + pw}}" y2="${{yThr.toFixed(1)}}" stroke="#c5221f" stroke-width="1.2" stroke-dasharray="5,3"/>
+    <line x1="${{xThr.toFixed(1)}}" y1="${{padT}}" x2="${{xThr.toFixed(1)}}" y2="${{padT + ph}}" stroke="#64748b" stroke-width="1.3" stroke-dasharray="4,3"/>
+    <line x1="${{padL}}" y1="${{yThr.toFixed(1)}}" x2="${{padL + pw}}" y2="${{yThr.toFixed(1)}}" stroke="#c5221f" stroke-width="1.4" stroke-dasharray="5,3"/>
     <rect x="${{padL}}" y="${{padT}}" width="${{pw}}" height="${{ph}}" fill="none" stroke="#dadce0" stroke-width="1"/>
-    <text x="${{padL + 8}}" y="${{padT + 14}}" font-size="10.5" font-weight="600" fill="#c5221f">Fold-Preserving Active-Site / Interface (&Delta;logP &gt; &minus;1.5, n = ${{nAct}})</text>
-    <text x="${{padL + 8}}" y="${{padT + ph - 8}}" font-size="10.5" font-weight="600" fill="#b06000">Thermodynamic Core-Unfolding (&Delta;logP &le; &minus;1.5, n = ${{nUnf}})</text>
+    <text x="${{padL + 8}}" y="${{padT + 14}}" font-size="10.5" font-weight="600" fill="#c5221f">Fold-Preserving Active-Site / Interface (&Delta;logP &gt; ${{if1Cut.toFixed(1)}}, n = ${{nAct}})</text>
+    <text x="${{padL + 8}}" y="${{padT + ph - 8}}" font-size="10.5" font-weight="600" fill="#b06000">Thermodynamic Core-Unfolding (&Delta;logP &le; ${{if1Cut.toFixed(1)}}, n = ${{nUnf}})</text>
     <text x="${{padL + pw - 8}}" y="${{padT + 14}}" font-size="10.5" fill="#00709b" text-anchor="end">Tolerated / Neutral (n = ${{nNeu}})</text>
     ${{dots}}${{lbls}}
-    <text x="${{padL + pw / 2}}" y="${{H - 7}}" font-size="11.5" font-weight="600" fill="#202124" text-anchor="middle">ESM-2 Evolutionary Sequence Log-Likelihood Ratio (&Delta;&ell; &middot; more negative = stronger evolutionary constraint)</text>
+    <text x="${{padL + pw / 2}}" y="${{H - 7}}" font-size="11.5" font-weight="600" fill="#202124" text-anchor="middle">${{escSvg(xAxisLbl)}}</text>
     <text x="16" y="${{padT + ph / 2}}" font-size="11.5" font-weight="600" fill="#202124" text-anchor="middle" transform="rotate(-90 16 ${{padT + ph / 2}})">ESM-IF1 3D Fold &Delta;logP</text>
   </svg>
   <div class="plot-legend">
     <span class="leg-item"><i class="dot dot-crimson"></i>Fold-preserving catalytic / interface (${{nAct}})</span>
     <span class="leg-item"><i class="dot dot-amber"></i>Thermodynamic core-unfolding (${{nUnf}})</span>
     <span class="leg-item"><i class="dot dot-petrol"></i>Tolerated / passenger (${{nNeu}})</span>
-    <span class="meta-note" style="margin-left:auto;">Circle size = somatic tumour count &middot; Click any dot to inspect 3D rotamer</span>
+    <span class="meta-note" style="margin-left:auto;">Drag sliders above to recompute quadrant counts live &middot; Click any dot for 3D rotamer</span>
   </div>`;
 }}
 
-/* 2. 32-Study Pan-Cancer Pathway Burden Dumbbell Plot (Strict vs Broad GISTIC2 Deconfounding) */
+let selectedBurdenStudy = '';
+function highlightCohortRow(acronym) {{
+  selectedBurdenStudy = selectedBurdenStudy === acronym ? '' : acronym;
+  renderPathwayBurdenPlot();
+  const tb = document.querySelector('#cohort-burden-table tbody');
+  if (!tb) return;
+  Array.from(tb.querySelectorAll('tr') || []).forEach(tr => {{
+    const match = selectedBurdenStudy && tr.textContent.includes(selectedBurdenStudy);
+    tr.classList.toggle('row-flash', Boolean(match));
+    if (match && tr.scrollIntoView) tr.scrollIntoView({{ behavior: 'smooth', block: 'nearest' }});
+  }});
+}}
+
+/* 2. 32-Study Pan-Cancer Pathway Burden Dumbbell Plot (Dynamic Sort & Layer Toggles) */
 function renderPathwayBurdenPlot() {{
   const wrap = document.getElementById('pc-burden-plot');
   if (!wrap || !ATLAS.top_tumours || !ATLAS.top_tumours.length) return;
-  const rows = ATLAS.top_tumours;
-  const rowH = 19.5, padL = 78, padR = 48, padT = 30, padB = 38;
+  const sortBy = (document.getElementById('pc-sort-by') || {{}}).value || 'c10';
+  const ck = id => {{ const el = document.getElementById(id); return el ? (el.checked !== false) : true; }};
+  const shC10 = ck('pc-sh-c10'), shE12 = ck('pc-sh-e12'), shP14 = ck('pc-sh-p14'), shBrd = ck('pc-sh-brd');
+  const hideLowN = Boolean((document.getElementById('pc-hide-lown') || {{}}).checked);
+
+  let rows = [...ATLAS.top_tumours];
+  if (hideLowN) rows = rows.filter(r => r.low_coverage_N_lt_100 !== '1');
+  rows.sort((a, b) => {{
+    if (sortBy === 'e12') return Number(b.patient_prop_extended12_strict) - Number(a.patient_prop_extended12_strict);
+    if (sortBy === 'p14') return Number(b.patient_prop_panel14_strict) - Number(a.patient_prop_panel14_strict);
+    if (sortBy === 'brd') return Number(b.patient_prop_core10_any_alter) - Number(a.patient_prop_core10_any_alter);
+    if (sortBy === 'infl') return (Number(b.patient_prop_core10_any_alter) - Number(b.patient_prop_core10_strict)) - (Number(a.patient_prop_core10_any_alter) - Number(a.patient_prop_core10_strict));
+    if (sortBy === 'n') return Number(b.N) - Number(a.N);
+    return Number(b.patient_prop_core10_strict) - Number(a.patient_prop_core10_strict);
+  }});
+
+  const rowH = 19.5, padL = 78, padR = 54, padT = 30, padB = 38;
   const W = 1040, H = Math.round(padT + rows.length * rowH + padB);
   const pw = W - padL - padR, ph = rows.length * rowH;
   const sx = pct => padL + (Math.max(0, Math.min(100, pct)) / 100) * pw;
@@ -6622,21 +7311,26 @@ function renderPathwayBurdenPlot() {{
     const brd = Number(r.patient_prop_core10_any_alter) * 100;
     const x10 = sx(c10), x12 = sx(e12), x14 = sx(p14), xBrd = sx(brd);
     const lowFlag = r.low_coverage_N_lt_100 === '1' ? '*' : '';
-    if (idx % 2 === 1) {{
+    const isSel = selectedBurdenStudy === r.tumour_acronym;
+    if (isSel) {{
+      items += `<rect x="${{padL - 70}}" y="${{(padT + idx * rowH).toFixed(1)}}" width="${{pw + 115}}" height="${{rowH}}" fill="rgba(0,112,155,0.10)"/>`;
+    }} else if (idx % 2 === 1) {{
       items += `<rect x="${{padL}}" y="${{(padT + idx * rowH).toFixed(1)}}" width="${{pw}}" height="${{rowH}}" fill="#fafbfc"/>`;
     }}
-    items += `<line x1="${{x10.toFixed(1)}}" y1="${{y.toFixed(1)}}" x2="${{xBrd.toFixed(1)}}" y2="${{y.toFixed(1)}}" stroke="#cbd5e1" stroke-width="2"/>`;
-    items += `<line x1="${{x10.toFixed(1)}}" y1="${{y.toFixed(1)}}" x2="${{x14.toFixed(1)}}" y2="${{y.toFixed(1)}}" stroke="#00709b" stroke-width="2" stroke-opacity="0.55"/>`;
-    items += `<circle cx="${{xBrd.toFixed(1)}}" cy="${{y.toFixed(1)}}" r="3.6" fill="#ffffff" stroke="#64748b" stroke-width="1.6"><title>${{r.tumour_acronym}} (N=${{r.N}}) · Core-10 Broad (GISTIC2≠0 + Mut): ${{brd.toFixed(1)}}% (arm-level aneuploidy included)</title></circle>`;
-    items += `<circle cx="${{x14.toFixed(1)}}" cy="${{y.toFixed(1)}}" r="3.5" fill="#00709b"><title>${{r.tumour_acronym}} · Panel-14 Strict (+SMAD2/4): ${{p14.toFixed(1)}}%</title></circle>`;
-    items += `<circle cx="${{x12.toFixed(1)}}" cy="${{y.toFixed(1)}}" r="3.1" fill="#d97706"><title>${{r.tumour_acronym}} · Extended-12 Strict (+LIN28A/B): ${{e12.toFixed(1)}}%</title></circle>`;
-    items += `<circle cx="${{x10.toFixed(1)}}" cy="${{y.toFixed(1)}}" r="4.3" fill="#c5221f" stroke="#ffffff" stroke-width="0.9"><title>${{r.tumour_acronym}} (N=${{r.N}}) · Core-10 Strict (Mut or Focal ±2): ${{c10.toFixed(1)}}%</title></circle>`;
-    items += `<text x="${{padL - 8}}" y="${{(y + 3.5).toFixed(1)}}" font-size="10.5" font-family="monospace" font-weight="600" fill="#202124" text-anchor="end">${{r.tumour_acronym}}${{lowFlag}}</text>`;
-    items += `<text x="${{(Math.max(xBrd, x14) + 6).toFixed(1)}}" y="${{(y + 3.5).toFixed(1)}}" font-size="9.5" font-family="monospace" fill="#5f6368">${{c10.toFixed(1)}}%</text>`;
+    items += `<g style="cursor:pointer" onclick="highlightCohortRow('${{r.tumour_acronym}}')">`;
+    if (shC10 && shBrd) items += `<line x1="${{x10.toFixed(1)}}" y1="${{y.toFixed(1)}}" x2="${{xBrd.toFixed(1)}}" y2="${{y.toFixed(1)}}" stroke="#cbd5e1" stroke-width="2"/>`;
+    if (shC10 && shP14) items += `<line x1="${{x10.toFixed(1)}}" y1="${{y.toFixed(1)}}" x2="${{x14.toFixed(1)}}" y2="${{y.toFixed(1)}}" stroke="#00709b" stroke-width="2" stroke-opacity="0.55"/>`;
+    if (shBrd) items += `<circle cx="${{xBrd.toFixed(1)}}" cy="${{y.toFixed(1)}}" r="3.6" fill="#ffffff" stroke="#64748b" stroke-width="1.6"><title>${{r.tumour_acronym}} (N=${{r.N}}) · Core-10 Broad (GISTIC2≠0 + Mut): ${{brd.toFixed(1)}}% · Arm inflation removed = ${{(brd - c10).toFixed(1)}}%</title></circle>`;
+    if (shP14) items += `<circle cx="${{x14.toFixed(1)}}" cy="${{y.toFixed(1)}}" r="3.5" fill="#00709b"><title>${{r.tumour_acronym}} (N=${{r.N}}) · Panel-14 Strict (+SMAD2/4): ${{p14.toFixed(1)}}%</title></circle>`;
+    if (shE12) items += `<circle cx="${{x12.toFixed(1)}}" cy="${{y.toFixed(1)}}" r="3.1" fill="#d97706"><title>${{r.tumour_acronym}} (N=${{r.N}}) · Extended-12 Strict (+LIN28A/B): ${{e12.toFixed(1)}}%</title></circle>`;
+    if (shC10) items += `<circle cx="${{x10.toFixed(1)}}" cy="${{y.toFixed(1)}}" r="4.3" fill="#c5221f" stroke="#ffffff" stroke-width="0.9"><title>${{r.tumour_acronym}} (N=${{r.N}}) · Core-10 Strict (Mut or Focal ±2): ${{c10.toFixed(1)}}% · Click row to highlight in table</title></circle>`;
+    items += `<text x="${{padL - 8}}" y="${{(y + 3.5).toFixed(1)}}" font-size="10.5" font-family="monospace" font-weight="${{isSel ? '700' : '600'}}" fill="${{isSel ? '#00709b' : '#202124'}}" text-anchor="end">${{r.tumour_acronym}}${{lowFlag}}</text>`;
+    const rightMost = Math.max(shBrd ? xBrd : padL, shP14 ? x14 : padL, shE12 ? x12 : padL, shC10 ? x10 : padL);
+    items += `<text x="${{(rightMost + 6).toFixed(1)}}" y="${{(y + 3.5).toFixed(1)}}" font-size="9.5" font-family="monospace" fill="#5f6368">${{c10.toFixed(1)}}%</text></g>`;
   }});
 
   wrap.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${{W}} ${{H}}" width="100%" height="${{H}}">
-    <text x="${{padL}}" y="18" font-size="11.5" font-weight="600" fill="#202124">32 TCGA Cohorts Ranked by Synteny-Aware Core-10 Strict Alteration Burden (N = 10,195 Matched Tumours)</text>
+    <text x="${{padL}}" y="18" font-size="11.5" font-weight="600" fill="#202124">${{rows.length}} TCGA Cohorts &middot; Synteny-Aware Pathway Burden vs Arm-Level CNA Inflation</text>
     ${{grid}}${{items}}
     <rect x="${{padL}}" y="${{padT}}" width="${{pw}}" height="${{ph.toFixed(1)}}" fill="none" stroke="#dadce0" stroke-width="1"/>
     <text x="${{padL + pw / 2}}" y="${{H - 7}}" font-size="11.5" font-weight="600" fill="#202124" text-anchor="middle">Percentage of Sequenced + CNA-Profiled Patients Altered (%)</text>
@@ -6646,7 +7340,7 @@ function renderPathwayBurdenPlot() {{
     <span class="leg-item"><i class="dot dot-amber"></i>Extended-12 Strict (+LIN28A/B)</span>
     <span class="leg-item"><i class="dot dot-petrol"></i>Panel-14 Strict (+SMAD2/4)</span>
     <span class="leg-item"><span style="display:inline-block;width:9px;height:9px;border-radius:50%;border:1.6px solid #64748b;background:#fff;"></span>Core-10 Broad (any GISTIC2 &ne; 0)</span>
-    <span class="meta-note" style="margin-left:auto;">Gray connector = arm-level CNA inflation removed by strict GISTIC2 &plusmn;2 filtering</span>
+    <span class="meta-note" style="margin-left:auto;">Click any study row to highlight in table &middot; Toggle layers or sort order above</span>
   </div>`;
 }}
 
@@ -6746,11 +7440,15 @@ function renderMirBenchPlot() {{
   </div>`;
 }}
 
-/* 4. ClinVar Empirical Multi-Predictor ROC Curves + Hanley-McNeil AUC Forest Plot */
+/* 4. ClinVar Empirical Multi-Predictor ROC Curves + Live Operating Point & AUC Forest */
 function renderClinvarRocPlot() {{
   const wrap = document.getElementById('clinvar-roc-plot');
   if (!wrap || !ATLAS.plots || !ATLAS.plots.roc) return;
   const subKey = (document.getElementById('roc-sub-sel') || {{}}).value || 'All15_Missense_AllStars';
+  const focusKey = (document.getElementById('roc-pred-focus') || {{}}).value || 'AlphaMissense';
+  const targetSpec = parseFloat((document.getElementById('roc-spec-slider') || {{}}).value || '0.95');
+  const specBadge = document.getElementById('roc-spec-val');
+  if (specBadge) specBadge.textContent = Math.round(targetSpec * 100) + '%';
   const rocObj = ATLAS.plots.roc[subKey];
   if (!rocObj) return;
 
@@ -6780,11 +7478,36 @@ function renderClinvarRocPlot() {{
   preds.slice().reverse().forEach(pr => {{
     const pts = rocObj[pr.curveKey] || [];
     if (!pts.length) return;
+    const isFocus = pr.curveKey === focusKey;
     const d = pts.map((pt, i) => `${{i === 0 ? 'M' : 'L'}}${{sx(pt[0]).toFixed(1)}},${{sy(pt[1]).toFixed(1)}}`).join(' ');
-    paths += `<path d="${{d}}" fill="none" stroke="${{pr.col}}" stroke-width="${{pr.sw}}" ${{pr.dash ? `stroke-dasharray="${{pr.dash}}"` : ''}}>
+    paths += `<path d="${{d}}" fill="none" stroke="${{pr.col}}" stroke-width="${{isFocus ? pr.sw + 0.9 : pr.sw}}" stroke-opacity="${{isFocus ? '1.0' : '0.68'}}" ${{pr.dash ? `stroke-dasharray="${{pr.dash}}"` : ''}}>
       <title>${{pr.label}} empirical ROC curve (${{rocObj.n_pos}} Pathogenic vs ${{rocObj.n_neg}} Benign)</title>
     </path>`;
   }});
+
+  /* Interpolate exact empirical operating point at targetFpr = 1 - targetSpec */
+  const targetFpr = Math.max(0.01, 1.0 - targetSpec);
+  const fPred = preds.find(p => p.curveKey === focusKey) || preds[0];
+  const fPts = rocObj[fPred.curveKey] || [];
+  let opTpr = 0.0;
+  for (let i = 0; i < fPts.length; i++) {{
+    if (fPts[i][0] <= targetFpr + 1e-6) opTpr = Math.max(opTpr, fPts[i][1]);
+    else if (i > 0 && fPts[i - 1][0] < targetFpr) {{
+      const span = Math.max(1e-6, fPts[i][0] - fPts[i - 1][0]);
+      opTpr = Math.max(opTpr, fPts[i - 1][1] + ((targetFpr - fPts[i - 1][0]) / span) * (fPts[i][1] - fPts[i - 1][1]));
+      break;
+    }}
+  }}
+  const lrPlus = opTpr / Math.max(0.005, targetFpr);
+  const acmgStrength = lrPlus >= 18.70 ? 'PP3_Strong (+4 pts)' : (lrPlus >= 4.33 ? 'PP3_Moderate (+2 pts)' : (lrPlus >= 2.08 ? 'PP3_Supporting (+1 pt)' : 'Below PP3'));
+  const ox = sx(targetFpr), oy = sy(opTpr);
+  paths += `<line x1="${{ox.toFixed(1)}}" y1="${{y0}}" x2="${{ox.toFixed(1)}}" y2="${{y0 + sq}}" stroke="${{fPred.col}}" stroke-width="1.1" stroke-dasharray="3,3" stroke-opacity="0.7"/>`;
+  paths += `<line x1="${{x0}}" y1="${{oy.toFixed(1)}}" x2="${{x0 + sq}}" y2="${{oy.toFixed(1)}}" stroke="${{fPred.col}}" stroke-width="1.1" stroke-dasharray="3,3" stroke-opacity="0.7"/>`;
+  paths += `<circle cx="${{ox.toFixed(1)}}" cy="${{oy.toFixed(1)}}" r="6.2" fill="${{fPred.col}}" stroke="#ffffff" stroke-width="1.8">
+    <title>${{fPred.label}} Operating Point · Sensitivity = ${{(opTpr*100).toFixed(1)}}% · Specificity = ${{(targetSpec*100).toFixed(0)}}% · Empirical LR+ = ${{lrPlus.toFixed(1)}} (${{acmgStrength}})</title>
+  </circle>`;
+  const roEl = document.getElementById('roc-live-readout');
+  if (roEl) roEl.innerHTML = `Sens = <strong>${{(opTpr*100).toFixed(1)}}%</strong> &middot; LR+ = <strong>${{lrPlus.toFixed(1)}}</strong> &rarr; <span style="color:${{fPred.col}};font-weight:700;">${{acmgStrength}}</span>`;
 
   const csvSub = 'ClinVar_' + subKey;
   const subStats = (ATLAS.clinvar_roc || []).filter(r => r.benchmark_subset === csvSub);
@@ -7100,6 +7823,32 @@ function selectSurvBenchmark(testId) {{
   }}
 }}
 
+function evalKmStepAt(pts, tVal) {{
+  if (!pts || !pts.length) return [1.0, 1.0, 1.0];
+  let cur = pts[0];
+  for (let i = 0; i < pts.length; i++) {{
+    if (pts[i][0] <= tVal) cur = pts[i];
+    else break;
+  }}
+  return [cur[1], cur[2], cur[3]];
+}}
+
+function scrubKmFromPointer(ev) {{
+  const sl = document.getElementById('km-cursor-t');
+  const svg = ev.currentTarget;
+  if (!sl || !svg || !svg.getBoundingClientRect) return;
+  const rect = svg.getBoundingClientRect();
+  if (rect.width <= 0) return;
+  const xSvg = ((ev.clientX - rect.left) / rect.width) * 1040;
+  if (xSvg < 58 || xSvg > 496) return;
+  const maxT = Number(svg.getAttribute('data-km-maxt') || 120);
+  const t = Math.max(4, Math.min(maxT, Math.round(((xSvg - 58) / (496 - 58)) * maxT)));
+  if (Number(sl.value) !== t) {{
+    sl.value = String(t);
+    renderSurvKmAndForestPlot();
+  }}
+}}
+
 function renderSurvKmAndForestPlot() {{
   const wrap = document.getElementById('surv-km-forest-plot');
   if (!wrap || !ATLAS.plots || !ATLAS.plots.km) return;
@@ -7109,18 +7858,38 @@ function renderSurvKmAndForestPlot() {{
   const metaRow = (ATLAS.surv_bench || []).find(s => s.test_id === selId) || {{}};
   if (!km) return;
 
+  const horizonVal = (document.getElementById('km-horizon') || {{}}).value || 'AUTO';
+  const showCiEl = document.getElementById('km-show-ci');
+  const showCi = showCiEl ? (showCiEl.checked !== false) : true;
+  const forestSort = (document.getElementById('surv-forest-sort') || {{}}).value || 'default';
+
   const W = 1040, H = 416;
   const kmX0 = 58, kmX1 = 496, kmW = kmX1 - kmX0, kmY0 = 36, kmH = 252;
-  const maxT = km.maxT || 120;
+  const nativeMax = km.maxT || 120;
+  const maxT = horizonVal === 'AUTO' ? nativeMax : Math.min(nativeMax, Number(horizonVal));
+  const curSl = document.getElementById('km-cursor-t');
+  let cursorT = parseFloat((curSl && curSl.value) || '60') || 60;
+  cursorT = Math.min(maxT, Math.max(4, cursorT));
+  const curBadge = document.getElementById('km-cursor-val');
+  if (curBadge) curBadge.textContent = Math.round(cursorT) + 'm';
+
   const sxT = t => kmX0 + (Math.max(0, Math.min(maxT, t)) / maxT) * kmW;
   const syS = s => kmY0 + (1 - Math.max(0, Math.min(1, s))) * kmH;
+
+  const clipPts = pts => {{
+    if (!pts || !pts.length) return [];
+    const sub = pts.filter(p => p[0] <= maxT);
+    const endS = evalKmStepAt(pts, maxT);
+    if (!sub.length || sub[sub.length - 1][0] < maxT) sub.push([maxT, endS[0], endS[1], endS[2]]);
+    return sub;
+  }};
+  const ptsA = clipPts(km.A.pts), ptsB = clipPts(km.B.pts);
 
   const buildStepPath = (pts, idxVal) => {{
     if (!pts || !pts.length) return '';
     let d = `M${{sxT(pts[0][0]).toFixed(1)}},${{syS(pts[0][idxVal]).toFixed(1)}}`;
     for (let i = 1; i < pts.length; i++) {{
       const x = sxT(pts[i][0]).toFixed(1);
-      const yPrev = syS(pts[i - 1][idxVal]).toFixed(1);
       const yCur = syS(pts[i][idxVal]).toFixed(1);
       d += ` H${{x}} V${{yCur}}`;
     }}
@@ -7140,7 +7909,8 @@ function renderSurvKmAndForestPlot() {{
     return fwd + ' ' + rev + ' Z';
   }};
 
-  const timeTicks = maxT === 72 ? [0, 24, 48, 72] : [0, 24, 48, 72, 96, 120];
+  const fullTicks = nativeMax === 72 ? [0, 24, 48, 72] : [0, 24, 48, 72, 96, 120];
+  const timeTicks = maxT === 36 ? [0, 12, 24, 36] : (maxT === 60 ? [0, 12, 24, 36, 48, 60] : fullTicks);
   let kmGrid = '';
   timeTicks.forEach(t => {{
     const x = sxT(t);
@@ -7153,10 +7923,23 @@ function renderSurvKmAndForestPlot() {{
     kmGrid += `<text x="${{kmX0 - 8}}" y="${{(y + 3.5).toFixed(1)}}" font-size="10" font-family="monospace" fill="#5f6368" text-anchor="end">${{(s * 100).toFixed(0)}}%</text>`;
   }});
 
+  /* Live vertical time cursor & S(t) markers */
+  const [sAt, loA, hiA] = evalKmStepAt(km.A.pts, cursorT);
+  const [sBt, loB, hiB] = evalKmStepAt(km.B.pts, cursorT);
+  const xCur = sxT(cursorT);
+  const deltaS = (sAt - sBt) * 100;
+  let cursorSvg = `<line x1="${{xCur.toFixed(1)}}" y1="${{kmY0}}" x2="${{xCur.toFixed(1)}}" y2="${{kmY0 + kmH}}" stroke="#1e293b" stroke-width="1.2" stroke-dasharray="3,3" stroke-opacity="0.65"/>`;
+  cursorSvg += `<circle cx="${{xCur.toFixed(1)}}" cy="${{syS(sAt).toFixed(1)}}" r="4.5" fill="#c5221f" stroke="#ffffff" stroke-width="1.4">
+    <title>Altered at t=${{Math.round(cursorT)}}m · S(t) = ${{(sAt*100).toFixed(1)}}% [95% CI ${{(loA*100).toFixed(1)}}–${{(hiA*100).toFixed(1)}}%]</title>
+  </circle>`;
+  cursorSvg += `<circle cx="${{xCur.toFixed(1)}}" cy="${{syS(sBt).toFixed(1)}}" r="4.5" fill="#00709b" stroke="#ffffff" stroke-width="1.4">
+    <title>Control at t=${{Math.round(cursorT)}}m · S(t) = ${{(sBt*100).toFixed(1)}}% [95% CI ${{(loB*100).toFixed(1)}}–${{(hiB*100).toFixed(1)}}%]</title>
+  </circle>`;
+
   let riskSvg = `<text x="${{kmX0}}" y="${{kmY0 + kmH + 46}}" font-size="10" font-weight="600" fill="#5f6368">Number at risk</text>`;
   riskSvg += `<text x="${{kmX0 - 6}}" y="${{kmY0 + kmH + 63}}" font-size="10" font-family="monospace" font-weight="600" fill="#c5221f" text-anchor="end">Altered</text>`;
   riskSvg += `<text x="${{kmX0 - 6}}" y="${{kmY0 + kmH + 80}}" font-size="10" font-family="monospace" font-weight="600" fill="#00709b" text-anchor="end">Control</text>`;
-  timeTicks.forEach((t, ti) => {{
+  fullTicks.filter(t => t <= maxT).forEach((t, ti) => {{
     const x = sxT(t);
     riskSvg += `<text x="${{x.toFixed(1)}}" y="${{kmY0 + kmH + 63}}" font-size="10" font-family="monospace" fill="#c5221f" text-anchor="middle">${{km.A.risk[ti] ?? ''}}</text>`;
     riskSvg += `<text x="${{x.toFixed(1)}}" y="${{kmY0 + kmH + 80}}" font-size="10" font-family="monospace" fill="#00709b" text-anchor="middle">${{km.B.risk[ti] ?? ''}}</text>`;
@@ -7169,11 +7952,12 @@ function renderSurvKmAndForestPlot() {{
 
   /* Right panel: Paired Forest Plot across all 12 survival benchmarks */
   const fx0 = 665, fx1 = 955, fw = fx1 - fx0, fy0 = 36, fH = 342;
-  const allS = ATLAS.surv_bench || [];
+  const allS = [...(ATLAS.surv_bench || [])];
+  if (forestSort === 'hr') allS.sort((a, b) => Number(b.multivar_cox_hr || b.hazard_ratio_stratified) - Number(a.multivar_cox_hr || a.hazard_ratio_stratified));
+  else if (forestSort === 'p') allS.sort((a, b) => parseFloat(a.p_value_two_sided) - parseFloat(b.p_value_two_sided));
   const fRowH = fH / Math.max(1, allS.length);
   const logMin = Math.log(0.75), logMax = Math.log(2.05);
   const sxHR = hr => fx0 + ((Math.log(Math.max(0.75, Math.min(2.05, hr))) - logMin) / (logMax - logMin)) * fw;
-  const xOne = sxHR(1.0);
 
   let forest = '';
   [0.8, 1.0, 1.25, 1.5, 2.0].forEach(v => {{
@@ -7218,24 +8002,25 @@ function renderSurvKmAndForestPlot() {{
     </g>`;
   }});
 
-  wrap.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${{W}} ${{H}}" width="100%" height="${{H}}">
+  wrap.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${{W}} ${{H}}" width="100%" height="${{H}}" data-km-maxt="${{maxT}}" onmousemove="scrubKmFromPointer(event)">
     <text x="${{kmX0}}" y="21" font-size="11.5" font-weight="600" fill="#202124">A. Kaplan&ndash;Meier (${{escSvg(metaRow.endpoint || 'OS')}}): ${{escSvg(km.lblA)}} vs ${{escSvg(km.lblB)}}</text>
     <text x="${{fx0}}" y="21" font-size="11.5" font-weight="600" fill="#202124">B. Stratified vs Multivariable Cox Forest (Click Row)</text>
     ${{kmGrid}}
-    <path d="${{buildCiPolygon(km.B.pts)}}" fill="rgba(0,112,155,0.11)"/>
-    <path d="${{buildCiPolygon(km.A.pts)}}" fill="rgba(197,34,31,0.13)"/>
-    <path d="${{buildStepPath(km.B.pts, 1)}}" fill="none" stroke="#00709b" stroke-width="2.3">
+    ${{showCi ? `<path d="${{buildCiPolygon(ptsB)}}" fill="rgba(0,112,155,0.11)"/><path d="${{buildCiPolygon(ptsA)}}" fill="rgba(197,34,31,0.13)"/>` : ''}}
+    <path d="${{buildStepPath(ptsB, 1)}}" fill="none" stroke="#00709b" stroke-width="2.3">
       <title>${{escSvg(km.lblB)}} (n=${{km.B.n}}, events=${{km.B.ev}}, median=${{medB}})</title>
     </path>
-    <path d="${{buildStepPath(km.A.pts, 1)}}" fill="none" stroke="#c5221f" stroke-width="2.5">
+    <path d="${{buildStepPath(ptsA, 1)}}" fill="none" stroke="#c5221f" stroke-width="2.5">
       <title>${{escSvg(km.lblA)}} (n=${{km.A.n}}, events=${{km.A.ev}}, median=${{medA}})</title>
     </path>
+    ${{cursorSvg}}
     <rect x="${{kmX0}}" y="${{kmY0}}" width="${{kmW}}" height="${{kmH}}" fill="none" stroke="#dadce0"/>
-    <rect x="${{kmX1 - 214}}" y="${{kmY0 + 8}}" width="206" height="58" rx="6" fill="rgba(255,255,255,0.92)" stroke="#e2e8f0"/>
-    <text x="${{kmX1 - 205}}" y="${{kmY0 + 23}}" font-size="10" font-family="monospace" font-weight="600" fill="#c5221f">Altered: med ${{medA}} (${{km.A.ev}}/${{km.A.n}})</text>
-    <text x="${{kmX1 - 205}}" y="${{kmY0 + 38}}" font-size="10" font-family="monospace" font-weight="600" fill="#00709b">Control: med ${{medB}} (${{km.B.ev}}/${{km.B.n}})</text>
-    <text x="${{kmX1 - 205}}" y="${{kmY0 + 54}}" font-size="10" font-family="monospace" fill="#202124">Strat HR ${{hrStr}} &middot; Cox HR ${{coxStr}} (p=${{metaRow.multivar_p_value || metaRow.p_value_two_sided || '—'}})</text>
-    <text x="${{kmX0 + kmW / 2}}" y="${{kmY0 + kmH + 31}}" font-size="11" font-weight="600" fill="#202124" text-anchor="middle">Follow-Up Time (Months)</text>
+    <rect x="${{kmX1 - 224}}" y="${{kmY0 + 6}}" width="218" height="70" rx="6" fill="rgba(255,255,255,0.93)" stroke="#e2e8f0"/>
+    <text x="${{kmX1 - 215}}" y="${{kmY0 + 20}}" font-size="9.8" font-family="monospace" font-weight="600" fill="#c5221f">Altered: med ${{medA}} &middot; S(${{Math.round(cursorT)}}m)=${{(sAt*100).toFixed(1)}}%</text>
+    <text x="${{kmX1 - 215}}" y="${{kmY0 + 34}}" font-size="9.8" font-family="monospace" font-weight="600" fill="#00709b">Control: med ${{medB}} &middot; S(${{Math.round(cursorT)}}m)=${{(sBt*100).toFixed(1)}}%</text>
+    <text x="${{kmX1 - 215}}" y="${{kmY0 + 48}}" font-size="9.8" font-family="monospace" fill="#1e293b">&Delta;Survival(${{Math.round(cursorT)}}m) = ${{(deltaS>=0?'+':'')+deltaS.toFixed(1)}}%</text>
+    <text x="${{kmX1 - 215}}" y="${{kmY0 + 63}}" font-size="9.6" font-family="monospace" fill="#202124">Strat HR ${{hrStr}} &middot; Cox HR ${{coxStr}} (p=${{metaRow.multivar_p_value || metaRow.p_value_two_sided || '—'}})</text>
+    <text x="${{kmX0 + kmW / 2}}" y="${{kmY0 + kmH + 31}}" font-size="11" font-weight="600" fill="#202124" text-anchor="middle">Follow-Up Time (Months &middot; Move Cursor Over Plot to Scrub S(t))</text>
     <text x="16" y="${{kmY0 + kmH / 2}}" font-size="11" font-weight="600" fill="#202124" text-anchor="middle" transform="rotate(-90 16 ${{kmY0 + kmH / 2}})">Survival Probability S(t)</text>
     ${{riskSvg}}
     ${{forest}}
@@ -7250,23 +8035,31 @@ function renderSurvKmAndForestPlot() {{
   </div>`;
 }}
 
-/* 9. 8q24.3 AGO2 GISTIC2 Copy-Number States vs HRD Score Box/Jitter + Pan-Immune Shifts */
+/* 9. 8q24.3 AGO2 GISTIC2 Copy-Number States vs HRD Score Box/Jitter (Live Cutoff) */
 function renderHrdBoxPlot() {{
   const wrap = document.getElementById('hrd-gistic-plot');
   if (!wrap || !ATLAS.plots || !ATLAS.plots.hrd_boxes) return;
   const boxes = ATLAS.plots.hrd_boxes;
+  const hrdCut = parseFloat((document.getElementById('hrd-cut-slider') || {{}}).value || '42');
+  const showJitEl = document.getElementById('hrd-show-jitter');
+  const showJit = showJitEl ? (showJitEl.checked !== false) : true;
+  const hrdBadge = document.getElementById('hrd-cut-val');
+  if (hrdBadge) hrdBadge.textContent = '≥' + Math.round(hrdCut);
+
   const W = 1040, H = 310, padT = 34, padB = 44;
   const L_x0 = 62, L_x1 = 590, L_w = L_x1 - L_x0, ph = H - padT - padB;
   const yMax = 96;
   const sy = v => padT + (1 - Math.max(0, Math.min(yMax, v)) / yMax) * ph;
 
   let left = '';
-  [0, 20, 42, 60, 80].forEach(v => {{
+  [0, 20, 40, 60, 80].forEach(v => {{
     const y = sy(v);
-    left += `<line x1="${{L_x0}}" y1="${{y.toFixed(1)}}" x2="${{L_x1}}" y2="${{y.toFixed(1)}}" stroke="${{v===42?'#c5221f':'#eef1f5'}}" stroke-width="${{v===42?1.3:1}}" ${{v===42?'stroke-dasharray="5,3"':''}}/>`;
-    left += `<text x="${{L_x0 - 8}}" y="${{(y + 3.5).toFixed(1)}}" font-size="10" font-family="monospace" fill="${{v===42?'#c5221f':'#5f6368'}}" text-anchor="end">${{v}}</text>`;
+    left += `<line x1="${{L_x0}}" y1="${{y.toFixed(1)}}" x2="${{L_x1}}" y2="${{y.toFixed(1)}}" stroke="#eef1f5" stroke-width="1"/>`;
+    left += `<text x="${{L_x0 - 8}}" y="${{(y + 3.5).toFixed(1)}}" font-size="10" font-family="monospace" fill="#5f6368" text-anchor="end">${{v}}</text>`;
   }});
-  left += `<text x="${{L_x1 - 6}}" y="${{(sy(42) - 5).toFixed(1)}}" font-size="9.5" font-weight="600" fill="#c5221f" text-anchor="end">Clinical HRD Cutoff (&ge;42)</text>`;
+  const yCut = sy(hrdCut);
+  left += `<line x1="${{L_x0}}" y1="${{yCut.toFixed(1)}}" x2="${{L_x1}}" y2="${{yCut.toFixed(1)}}" stroke="#c5221f" stroke-width="1.5" stroke-dasharray="5,3"/>`;
+  left += `<text x="${{L_x1 - 6}}" y="${{(yCut - 5).toFixed(1)}}" font-size="9.5" font-weight="700" fill="#c5221f" text-anchor="end">HRD Cutoff (&ge;${{Math.round(hrdCut)}})</text>`;
 
   const colW = L_w / boxes.length;
   boxes.forEach((b, i) => {{
@@ -7274,19 +8067,25 @@ function renderHrdBoxPlot() {{
     const bw = 42;
     const col = b.state === 2 ? '#c5221f' : (b.state === 1 ? '#d97706' : (b.state === 0 ? '#00709b' : '#6366f1'));
     const y10 = sy(b.q10), y25 = sy(b.q25), yMed = sy(b.med), y75 = sy(b.q75), y90 = sy(b.q90);
-    (b.pts || []).forEach((pt, pi) => {{
-      const jx = cx + ((pi * 37) % 29 - 14);
-      left += `<circle cx="${{jx.toFixed(1)}}" cy="${{sy(pt).toFixed(1)}}" r="2.2" fill="${{col}}" fill-opacity="0.32"/>`;
-    }});
+    const ptsArr = b.pts || [];
+    const posPct = ptsArr.length ? Math.round((ptsArr.filter(p => p >= hrdCut).length / ptsArr.length) * 100) : 0;
+    if (showJit) {{
+      ptsArr.forEach((pt, pi) => {{
+        const jx = cx + ((pi * 37) % 29 - 14);
+        left += `<circle cx="${{jx.toFixed(1)}}" cy="${{sy(pt).toFixed(1)}}" r="2.3" fill="${{pt >= hrdCut ? '#c5221f' : col}}" fill-opacity="${{pt >= hrdCut ? '0.52' : '0.28'}}">
+          <title>AGO2 ${{b.label}} tumour · HRD Scar = ${{pt}} (${{pt >= hrdCut ? 'HRD-Positive' : 'Below cutoff'}})</title>
+        </circle>`;
+      }});
+    }}
     left += `<line x1="${{cx.toFixed(1)}}" y1="${{y90.toFixed(1)}}" x2="${{cx.toFixed(1)}}" y2="${{y75.toFixed(1)}}" stroke="${{col}}" stroke-width="1.5"/>`;
     left += `<line x1="${{cx.toFixed(1)}}" y1="${{y25.toFixed(1)}}" x2="${{cx.toFixed(1)}}" y2="${{y10.toFixed(1)}}" stroke="${{col}}" stroke-width="1.5"/>`;
     left += `<line x1="${{(cx - 10).toFixed(1)}}" y1="${{y90.toFixed(1)}}" x2="${{(cx + 10).toFixed(1)}}" y2="${{y90.toFixed(1)}}" stroke="${{col}}" stroke-width="1.5"/>`;
     left += `<line x1="${{(cx - 10).toFixed(1)}}" y1="${{y10.toFixed(1)}}" x2="${{(cx + 10).toFixed(1)}}" y2="${{y10.toFixed(1)}}" stroke="${{col}}" stroke-width="1.5"/>`;
     left += `<rect x="${{(cx - bw / 2).toFixed(1)}}" y="${{y75.toFixed(1)}}" width="${{bw}}" height="${{Math.max(2, y25 - y75).toFixed(1)}}" rx="3" fill="${{col}}" fill-opacity="0.18" stroke="${{col}}" stroke-width="1.8">
-      <title>AGO2 ${{b.label}} (n=${{b.n.toLocaleString()}}) · Median HRD = ${{b.med}} [IQR ${{b.q25}}–${{b.q75}}, P10–P90 ${{b.q10}}–${{b.q90}}]</title>
+      <title>AGO2 ${{b.label}} (n=${{b.n.toLocaleString()}}) · Median HRD = ${{b.med}} [IQR ${{b.q25}}–${{b.q75}}] · ~${{posPct}}% ≥ ${{Math.round(hrdCut)}}</title>
     </rect>`;
     left += `<line x1="${{(cx - bw / 2).toFixed(1)}}" y1="${{yMed.toFixed(1)}}" x2="${{(cx + bw / 2).toFixed(1)}}" y2="${{yMed.toFixed(1)}}" stroke="${{col}}" stroke-width="2.8"/>`;
-    left += `<text x="${{cx.toFixed(1)}}" y="${{(y75 - 6).toFixed(1)}}" font-size="10" font-family="monospace" font-weight="700" fill="${{col}}" text-anchor="middle">${{b.med}}</text>`;
+    left += `<text x="${{cx.toFixed(1)}}" y="${{(Math.min(y75, y90) - 5).toFixed(1)}}" font-size="9.2" font-family="monospace" font-weight="700" fill="${{col}}" text-anchor="middle">${{b.med}} (${{posPct}}%)</text>`;
     left += `<text x="${{cx.toFixed(1)}}" y="${{padT + ph + 15}}" font-size="10" font-weight="600" fill="#202124" text-anchor="middle">${{b.label}}</text>`;
     left += `<text x="${{cx.toFixed(1)}}" y="${{padT + ph + 28}}" font-size="9.5" font-family="monospace" fill="#5f6368" text-anchor="middle">n=${{b.n.toLocaleString()}}</text>`;
   }});
@@ -7451,13 +8250,17 @@ function renderPgxBoxPlot(benchId) {{
   }}
 
   const isSens = Number(row.fold_ic50_ratio || 1) < 1.0;
+  const showDotsEl = document.getElementById('pgx-show-dots');
+  const showDots = showDotsEl ? (showDotsEl.checked !== false) : true;
   const colA = isSens ? '#137333' : '#c5221f';
   const drawHorizBox = (grp, y, col, label) => {{
     let g = `<text x="${{padL - 10}}" y="${{(y + 4).toFixed(1)}}" font-size="10.5" font-weight="600" fill="#202124" text-anchor="end">${{escSvg(label)}} (n=${{grp.n}})</text>`;
-    (grp.pts || []).forEach((v, idx) => {{
-      const jy = y + ((idx * 29) % 19 - 9);
-      g += `<circle cx="${{sx(v).toFixed(1)}}" cy="${{jy.toFixed(1)}}" r="2.7" fill="${{col}}" fill-opacity="0.42"><title>${{escSvg(label)}} cell line · IC50 = ${{v.toFixed(3)}} µM</title></circle>`;
-    }});
+    if (showDots) {{
+      (grp.pts || []).forEach((v, idx) => {{
+        const jy = y + ((idx * 29) % 19 - 9);
+        g += `<circle cx="${{sx(v).toFixed(1)}}" cy="${{jy.toFixed(1)}}" r="2.7" fill="${{col}}" fill-opacity="0.44"><title>${{escSvg(label)}} cell line · IC50 = ${{v.toFixed(3)}} µM</title></circle>`;
+      }});
+    }}
     const x10 = sx(grp.q10), x25 = sx(grp.q25), xMed = sx(grp.med), x75 = sx(grp.q75), x90 = sx(grp.q90);
     g += `<line x1="${{x10.toFixed(1)}}" y1="${{y.toFixed(1)}}" x2="${{x25.toFixed(1)}}" y2="${{y.toFixed(1)}}" stroke="${{col}}" stroke-width="1.6"/>`;
     g += `<line x1="${{x75.toFixed(1)}}" y1="${{y.toFixed(1)}}" x2="${{x90.toFixed(1)}}" y2="${{y.toFixed(1)}}" stroke="${{col}}" stroke-width="1.6"/>`;
@@ -8306,6 +9109,7 @@ window.addEventListener('DOMContentLoaded', () => {{
   renderApiSnippet();
   renderGlossaryCards();
   initUniversalTableSorting();
+  initUniversalDynamicPlots();
   renderLollipopAndLoadSat();
   applyUrlState();
   window.addEventListener('hashchange', applyUrlState);

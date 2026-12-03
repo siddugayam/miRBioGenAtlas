@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>miRBioGenAtlas (v2.0.2): User Manual (ArchWiki Reference Edition)</title>
+<meta name="description" content="Concise ArchWiki-style technical user manual, interactive plot guide, CLI man-page synopses, and REST API schema reference for miRBioGenAtlas (v2.0.2).">
+<link rel="canonical" href="https://siddugayam.github.io/miRBioGenAtlas/manual.html">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23111315'/%3E%3Ccircle cx='11.5' cy='16' r='5' fill='%23009f4d'/%3E%3Ccircle cx='20.5' cy='16' r='5' fill='%2300709b'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="vendor/katex/katex.min.css">
+<script src="vendor/katex/katex.min.js"></script>
+<script src="vendor/katex/contrib/auto-render.min.js" onerror="window.__noAutoRender=true"></script>
+<style>
+  :root {
+    --arch-bg: #f6f9fc;
+    --arch-sheet: #ffffff;
+    --arch-border: #c7d0d9;
+    --arch-bar: #333333;
+    --arch-blue: #0088cc;
+    --arch-link: #0077bb;
+    --arch-link-hover: #005588;
+    --arch-ink: #222222;
+    --arch-muted: #555c66;
+    --arch-code-bg: #f4f6f9;
+    --arch-code-border: #d6dee6;
+    --mono: "SF Mono", "JetBrains Mono", "DejaVu Sans Mono", ui-monospace, Menlo, Consolas, monospace;
+    --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", "Liberation Sans", Roboto, Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--arch-bg);
+    color: var(--arch-ink);
+    font-family: var(--sans);
+    font-size: 14.5px;
+    line-height: 1.62;
+  }
+  a { color: var(--arch-link); text-decoration: none; }
+  a:hover { color: var(--arch-link-hover); text-decoration: underline; }
+
+  /* ArchWiki-inspired top bar */
+  .arch-navbar {
+    background: var(--arch-bar);
+    border-bottom: 5px solid var(--arch-blue);
+    color: #ffffff;
+    padding: 0 22px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .arch-navbar-inner {
+    max-width: 1240px;
+    margin: 0 auto;
+    min-height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .arch-brand {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 16px;
+    letter-spacing: -0.01em;
+  }
+  .arch-brand:hover { color: #ffffff; text-decoration: none; }
+  .arch-brand-badge {
+    background: var(--arch-blue);
+    color: #ffffff;
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 3px;
+  }
+  .arch-navlinks {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .arch-navlinks a { color: #d7e2ec; }
+  .arch-navlinks a:hover { color: #ffffff; text-decoration: underline; }
+  .arch-navlinks .active-pill {
+    color: #ffffff;
+    border-bottom: 2px solid #59c2ff;
+    padding-bottom: 2px;
+  }
+
+  /* Main Wiki Content Sheet */
+  .wiki-wrap {
+    max-width: 1240px;
+    margin: 20px auto 44px;
+    padding: 0 18px;
+  }
+  .wiki-sheet {
+    background: var(--arch-sheet);
+    border: 1px solid var(--arch-border);
+    padding: 26px 34px 40px;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+  }
+  .wiki-title-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    border-bottom: 1px solid #aaaaaa;
+    padding-bottom: 8px;
+    margin-bottom: 16px;
+  }
+  .wiki-title-row h1 {
+    margin: 0;
+    font-size: 26px;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    color: #111111;
+  }
+  .wiki-print-btn {
+    font-family: var(--sans);
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #1e293b;
+    background: #f1f5f9;
+    border: 1px solid #cbd5e1;
+    border-radius: 3px;
+    padding: 5px 11px;
+    cursor: pointer;
+  }
+  .wiki-print-btn:hover { background: #e2e8f0; }
+
+  /* Right-floated Related Articles box */
+  .arch-related {
+    float: right;
+    width: 270px;
+    margin: 0 0 16px 22px;
+    background: #f9faff;
+    border: 1px solid #cbd7e6;
+    font-size: 12.8px;
+  }
+  .arch-related-head {
+    background: #e6eff8;
+    border-bottom: 1px solid #cbd7e6;
+    padding: 6px 12px;
+    font-weight: 700;
+    color: #1b365d;
+  }
+  .arch-related ul {
+    margin: 0;
+    padding: 8px 12px 10px 26px;
+  }
+  .arch-related li { margin: 4px 0; }
+
+  /* Table of Contents (#toc) */
+  .arch-toc {
+    display: inline-block;
+    min-width: 320px;
+    max-width: 100%;
+    background: #f8fafd;
+    border: 1px solid #cbd5e1;
+    padding: 12px 18px;
+    margin: 8px 0 20px;
+    font-size: 13.3px;
+  }
+  .arch-toc-title {
+    font-weight: 700;
+    margin-bottom: 6px;
+    color: #111827;
+  }
+  .arch-toc ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .arch-toc li { margin: 3px 0; }
+  .tocnumber {
+    color: #475569;
+    font-family: var(--mono);
+    font-size: 12px;
+    margin-right: 5px;
+  }
+
+  /* Headings */
+  .wiki-sec { margin-top: 30px; clear: both; }
+  .wiki-sec h2 {
+    font-size: 20.5px;
+    font-weight: 600;
+    color: #111111;
+    border-bottom: 1px solid #b8c2cc;
+    padding-bottom: 4px;
+    margin: 26px 0 12px;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+  .sec-anchor {
+    font-size: 14px;
+    color: #94a3b8;
+    opacity: 0.4;
+    padding-left: 8px;
+  }
+  .wiki-sec h2:hover .sec-anchor { opacity: 1; }
+  .wiki-sec h3 {
+    font-size: 16px;
+    font-weight: 700;
+    color: #1e293b;
+    margin: 18px 0 8px;
+  }
+
+  /* Code & Pre blocks */
+  code {
+    font-family: var(--mono);
+    font-size: 12.6px;
+    background: var(--arch-code-bg);
+    border: 1px solid #e2e8f0;
+    padding: 1px 4px;
+    border-radius: 2px;
+    color: #0f172a;
+  }
+  pre.arch-code {
+    position: relative;
+    background: var(--arch-code-bg);
+    border: 1px solid var(--arch-code-border);
+    border-left: 3px solid var(--arch-blue);
+    padding: 11px 14px;
+    overflow-x: auto;
+    margin: 10px 0 14px;
+    border-radius: 2px;
+  }
+  pre.arch-code code {
+    background: transparent;
+    border: none;
+    padding: 0;
+    font-size: 12.5px;
+    line-height: 1.52;
+    display: block;
+  }
+  .copy-btn {
+    position: absolute;
+    top: 7px;
+    right: 8px;
+    font-family: var(--sans);
+    font-size: 11px;
+    font-weight: 600;
+    background: #ffffff;
+    color: #334155;
+    border: 1px solid #cbd5e1;
+    border-radius: 2px;
+    padding: 2px 8px;
+    cursor: pointer;
+  }
+  .copy-btn:hover { background: #e2e8f0; }
+
+  /* ArchWiki Note / Tip / Warning Admonitions */
+  .arch-box {
+    margin: 14px 0;
+    padding: 10px 14px;
+    border: 1px solid transparent;
+    border-left-width: 5px;
+    font-size: 13.6px;
+  }
+  .arch-box p { margin: 4px 0 0; }
+  .arch-box-title { font-weight: 700; font-size: 13.5px; }
+  .arch-note {
+    background: #eaf4fc;
+    border-color: #bcd9f2;
+    border-left-color: #2b80cf;
+  }
+  .arch-note .arch-box-title { color: #15538c; }
+  .arch-tip {
+    background: #ebf7ee;
+    border-color: #bfe3c8;
+    border-left-color: #2e9b47;
+  }
+  .arch-tip .arch-box-title { color: #186329; }
+  .arch-warning {
+    background: #fdf2f2;
+    border-color: #f1c4c4;
+    border-left-color: #cc2929;
+  }
+  .arch-warning .arch-box-title { color: #991b1b; }
+
+  /* ArchWiki Tables */
+  table.wikitable {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 12px 0 16px;
+    font-size: 13.2px;
+    background: #ffffff;
+  }
+  table.wikitable th, table.wikitable td {
+    border: 1px solid #cbd5e1;
+    padding: 7px 10px;
+    text-align: left;
+    vertical-align: top;
+  }
+  table.wikitable th {
+    background: #eef3f8;
+    color: #0f172a;
+    font-weight: 700;
+  }
+  table.wikitable tr:nth-child(even) td { background: #fafcfe; }
+
+  /* Math display */
+  .arch-math {
+    background: #fbfcfe;
+    border: 1px solid #e2e8f0;
+    padding: 8px 14px;
+    margin: 10px 0 14px;
+    overflow-x: auto;
+    text-align: center;
+  }
+
+  /* Screen Grab Figures */
+  figure.manual-shot {
+    margin: 16px 0 22px;
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    padding: 10px;
+  }
+  figure.manual-shot img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 1px solid #dde4ec;
+    cursor: zoom-in;
+  }
+  figure.manual-shot figcaption {
+    margin-top: 8px;
+    font-size: 12.6px;
+    color: var(--arch-muted);
+    line-height: 1.48;
+  }
+
+  /* Footer */
+  .wiki-footer {
+    margin-top: 34px;
+    padding-top: 14px;
+    border-top: 1px solid #cbd5e1;
+    font-size: 12.5px;
+    color: var(--arch-muted);
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  /* Screenshot Lightbox */
+  #manual-lightbox {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.86);
+    z-index: 999;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    cursor: zoom-out;
+  }
+  #manual-lightbox img {
+    max-width: 96vw;
+    max-height: 92vh;
+    border: 2px solid #ffffff;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+    background: #ffffff;
+  }
+
+  @media (max-width: 820px) {
+    .arch-related { float: none; width: 100%; margin: 0 0 16px 0; }
+    .wiki-sheet { padding: 18px 16px 28px; }
+  }
+  @media print {
+    body { background: #ffffff; font-size: 11.5pt; }
+    .arch-navbar, .wiki-print-btn, .copy-btn { display: none !important; }
+    .wiki-wrap { max-width: 100%; margin: 0; padding: 0; }
+    .wiki-sheet { border: none; padding: 0; box-shadow: none; }
+    figure.manual-shot { break-inside: avoid; page-break-inside: avoid; }
+    .arch-box { break-inside: avoid; page-break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<header class="arch-navbar">
+  <div class="arch-navbar-inner">
+    <a class="arch-brand" href="index.html">
+      <span>miRBioGenAtlas</span>
+      <span class="arch-brand-badge">v2.0.2 Wiki Manual</span>
+    </a>
+    <nav class="arch-navlinks" aria-label="Manual navigation">
+      <a href="index.html">&larr; Interactive Explorer</a>
+      <a href="manual.html" class="active-pill">User Manual</a>
+      <a href="index.html#tab=docs">Formulas (F1&ndash;F21)</a>
+      <a href="api/v2/index.json" target="_blank" rel="noopener">REST API v2</a>
+      <a href="https://doi.org/10.5281/zenodo.24455067" target="_blank" rel="noopener">Zenodo DOI</a>
+      <a href="https://github.com/siddugayam/miRBioGenAtlas" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wiki-wrap">
+  <article class="wiki-sheet">
+    <div class="wiki-title-row">
+      <h1>miRBioGenAtlas (v2.0.2): User Manual</h1>
+      <button class="wiki-print-btn" onclick="window.print()">Print / Save PDF</button>
+    </div>
+
+    <aside class="arch-related" aria-label="Related resources">
+      <div class="arch-related-head">Quick Jump &amp; Resources</div>
+      <ul>
+        <li><a href="index.html">Live 3D &amp; Cohort Explorer</a></li>
+        <li><a href="index.html#variant=DICER1:E1705K">Preset: <code>DICER1 E1705K</code> (3D)</a></li>
+        <li><a href="index.html#tab=mirna">Kinetic <i>t</i><sub>1/2</sub> &amp; <code>ZSWIM8</code> TDMD</a></li>
+        <li><a href="index.html#tab=clinical">Survival Scrubber &amp; Patient MTB</a></li>
+        <li><a href="api/v2/miRBioGenAtlas_gene_sets.gmt">Download <code>.GMT</code> Gene Sets</a></li>
+        <li><a href="api/v2/kinetic_decay_and_tdmd.json">Kinetic &amp; TDMD JSON API</a></li>
+        <li><a href="https://doi.org/10.5281/zenodo.24455067" target="_blank" rel="noopener">Frozen Snapshot Archive (DOI)</a></li>
+      </ul>
+    </aside>
+
+    <p>This document is the canonical technical manual for <strong>miRBioGenAtlas (<code>v2.0.2</code>)</strong>, structured after the <strong>ArchWiki</strong> concise reference standard and paired with step-by-step laboratory workflows, Unix <code>man(1)</code> command-line synopses, and input/output schema specifications. Click any embedded screenshot to inspect it at full <code>1440 &times; 940</code> resolution.</p>
+
+    <nav class="arch-toc" aria-label="Table of contents">
+      <div class="arch-toc-title">Contents</div>
+      <ul>
+        <li><a href="#overview"><span class="tocnumber">1</span> <span class="toctext">Overview and Architecture</span></a></li>
+          <li><a href="#installation"><span class="tocnumber">2</span> <span class="toctext">Installation and Deterministic Offline Rebuild</span></a></li>
+          <li><a href="#interactive-plots"><span class="tocnumber">3</span> <span class="toctext">Dynamic Plot Engine, HUD Controls and Keyboard Shortcuts</span></a></li>
+          <li><a href="#structural-explorer"><span class="tocnumber">4</span> <span class="toctext">3D Structural Explorer, DMS Matrix and Clinical .VCF Triage</span></a></li>
+          <li><a href="#pancancer-deconfounding"><span class="tocnumber">5</span> <span class="toctext">Pan-Cancer Cohort Deconfounding and Syntenic Burden</span></a></li>
+          <li><a href="#small-rna-kinetics-tdmd"><span class="tocnumber">6</span> <span class="toctext">Small-RNA Cleavage (5p:3p), Kinetic mRNA Half-Life and ZSWIM8 TDMD</span></a></li>
+          <li><a href="#clinical-survival-mtb"><span class="tocnumber">7</span> <span class="toctext">Clinical Survival, HRD Scar and Single-Patient Molecular Tumour Board</span></a></li>
+          <li><a href="#cli-reference"><span class="tocnumber">8</span> <span class="toctext">Command-Line Interface Reference (man Style)</span></a></li>
+          <li><a href="#schemas-and-api"><span class="tocnumber">9</span> <span class="toctext">Input File Schemas and Static REST JSON/GMT API (v2)</span></a></li>
+          <li><a href="#troubleshooting"><span class="tocnumber">10</span> <span class="toctext">Troubleshooting, Common Pitfalls and Citation</span></a></li>
+      </ul>
+    </nav>
+
+    <section class="wiki-sec" id="overview">
+  <h2><span class="mw-headline">1 Overview and Architecture</span><a class="sec-anchor" href="#overview" title="Permalink to section">&para;</a></h2>
+<p><strong>miRBioGenAtlas (<code>v2.0.2</code>)</strong> is a deterministic, zero-backend structural, genomic, kinetic, and clinical reference for the <strong>15 canonical human microRNA (miRNA) biogenesis and regulatory proteins</strong> across <strong>24,651 sequenced human tumours</strong> (<code>10,195</code> TCGA PanCancer Atlas primary tumours, <code>10,945</code> prospective Memorial Sloan Kettering <code>MSK-IMPACT</code> clinical tumours, and <code>3,511</code> childhood tumours across 6 pediatric cohorts). Every browser view, vector graphic, statistical test, and command-line query executes locally without server round-trips or external data transmission.</p>
+
+<h3 id="overview-denominators">1.1 Multi-Modal Reference Denominators</h3>
+<table class="wikitable">
+  <thead>
+    <tr>
+      <th>Analytical Layer</th>
+      <th>Cohort / Source</th>
+      <th>Frozen Sample or Feature Size</th>
+      <th>Primary Key / Coordinate Standard</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td>Adult primary pan-cancer genomics</td><td>TCGA PanCancer Atlas (32 studies)</td><td><code>N = 10,195</code> (<code>WES &cap; GISTIC2</code>)</td><td><code>TCGA-XX-XXXX-01</code> (<code>152,925</code> gene-sample rows)</td></tr>
+    <tr><td>Prospective clinical replication</td><td>MSK-IMPACT (<code>msk_impact_2017</code>)</td><td><code>N = 10,945</code> tumours</td><td>Somatic truncating, 3D pocket, focal CNA</td></tr>
+    <tr><td>Pediatric solid &amp; brain cohorts</td><td>TARGET (<code>WT</code>, <code>NBL</code>, <code>OS</code>, <code>RT</code>) + <code>PBTA</code></td><td><code>N = 3,511</code> childhood tumours</td><td>Microprocessor (<code>DROSHA</code>/<code>DGCR8</code>) &amp; <code>DICER1</code></td></tr>
+    <tr><td>Proteome-scale 3D saturation DMS</td><td><code>ESM-2 3B</code> + <code>ESM-1v</code> + <code>ESM-IF1</code> + <code>AlphaMissense</code></td><td><code>213,940</code> single-AA variants (<code>11,260</code> codons)</td><td>Canonical MANE Select (<code>GRCh38</code> &amp; <code>GRCh37</code>)</td></tr>
+    <tr><td>Experimental structural complexes</td><td>RCSB PDB Cryo-EM &amp; X-ray</td><td><code>16</code> human macromolecular structures</td><td>Heavy-atom RNA/DNA/ion pocket &le; 6.0 &Aring;</td></tr>
+    <tr><td>Clinical germline/somatic assertions</td><td>NCBI ClinVar + gnomAD <code>v4</code></td><td><code>16,569</code> ClinVar (<code>612</code> missense ROC controls)</td><td><code>ROC-AUC = 0.9784</code> (<code>ClinGen SVI</code> LR+ calibrated)</td></tr>
+    <tr><td>Mature small-RNA cleavage (<code>5p:3p</code>)</td><td>TCGA batch-corrected <code>miRNA-seq</code></td><td><code>N = 9,578</code> tumours &times; <code>192</code> duplexes</td><td>Within-hairpin <code>log2((5p + 1) / (3p + 1))</code></td></tr>
+    <tr><td>Kinetic mRNA half-life (<i>t</i><sub>1/2</sub>) &amp; <code>ZSWIM8</code> TDMD</td><td>Saluki 4sU metabolic labeling + TargetScan <code>v8.0</code></td><td><code>N = 9,353</code> dual <code>miRNA &cap; mRNA</code> tumours</td><td><code>21,324</code> calibrated human mRNA half-lives (h)</td></tr>
+    <tr><td>Proteomics, CRISPR &amp; Pharmacogenomics</td><td><code>CPTAC</code> (<code>1,002</code>), <code>DepMap</code> (<code>1,208</code>), <code>GDSC/CCLE</code></td><td><code>266</code> oncology drugs (<code>224,202</code> IC50 curves)</td><td>Lineage-deconfounded <code>ln(IC50)</code> residuals</td></tr>
+  </tbody>
+</table>
+
+<h3 id="overview-panel">1.2 The 15-Gene Panel and Syntenic Locus Architecture</h3>
+<p>The atlas partitions its 15 proteins into nested functional tiers so that high-frequency pan-cancer drivers (<code>TP53</code>) and tandem chromosomal clusters never distort core miRNA processing burden:</p>
+<ul>
+  <li><strong>Core-10 Biogenesis Machinery:</strong> Nuclear Microprocessor (<code>DROSHA</code>, <code>DGCR8</code>), nuclear exportin (<code>XPO5</code>), cytoplasmic Dicer-TRBP-PACT dicing complex (<code>DICER1</code>, <code>TARBP2</code>, <code>PRKRA</code>), and Argonaute effector clade (<code>AGO1</code>, <code>AGO2</code>, <code>AGO3</code>, <code>AGO4</code>).</li>
+  <li><strong>Extended-12 (+ Let-7 Terminal Uridylylation Switch):</strong> Adds oncofetal RNA-binding proteins <code>LIN28A</code> (<code>1p36.11</code>) and <code>LIN28B</code> (<code>6q16.3</code>).</li>
+  <li><strong>Panel-14 (+ Pri-miRNA Transcriptional Modulators):</strong> Adds R-SMAD/Co-SMAD factors <code>SMAD2</code> and <code>SMAD4</code> (<code>18q21.1</code>).</li>
+  <li><strong>15th Mechanistic Benchmark Control:</strong> <code>TP53</code> (<code>17p13.1</code>), tracked in parallel as a somatic positive control and excluded from pathway-level burden totals (<code>Core-10</code>, <code>Extended-12</code>, <code>Panel-14</code>) so <i>TP53</i> prevalence (~37% pan-cancer) does not mask genuine miRNA-machinery alterations.</li>
+</ul>
+
+<div class="arch-box arch-warning">
+  <div class="arch-box-title">Warning</div>
+  <p>Three loci exhibit recurrent chromosomal synteny or arm-level passenger aneuploidy: tandem <code>1p34.3</code> (<code>AGO1</code>/<code>AGO3</code>/<code>AGO4</code> within <code>330 kb</code>), tandem <code>18q21.1</code> (<code>SMAD2</code>/<code>SMAD4</code>), and <code>8q24.3</code> (<code>AGO2</code> co-amplified with <i>MYC</i> on chr8q). Always report <strong>Synteny-Collapsed Strict Burden</strong> (<code>GISTIC2 |CNA| = 2</code> or coding mutation) rather than naive gene sums or broad <code>GISTIC2 &ne; 0</code> frequencies.</p>
+</div>
+
+<figure class="manual-shot">
+  <img src="assets/manual/01_omnisearch_and_lollipop_track.png" alt="Omni-Search Bar and Interactive Codon Lollipop Track" onclick="openManualLightbox(this)">
+  <figcaption><strong>Figure 1.</strong> Top navigation bar, Omni-Search input (<code>&#8984;K</code> or <code>/</code>), preset action chips, and <code>DICER1</code> multi-track lollipop map showing 3D active-pocket codons (&le; 6.0 &Aring; from dsRNA or catalytic Mg<sup>2+</sup>), clickable UniProt domain capsules, and residue-level <code>AlphaMissense</code> constraint.</figcaption>
+</figure>
+</section>
+
+<section class="wiki-sec" id="installation">
+  <h2><span class="mw-headline">2 Installation and Deterministic Offline Rebuild</span><a class="sec-anchor" href="#installation" title="Permalink to section">&para;</a></h2>
+<h3 id="install-reqs">2.1 System Requirements</h3>
+<ul>
+  <li><strong>Web Explorer (<code>docs/index.html</code>):</strong> Any modern Chromium, Firefox, or Safari browser with WebGL enabled (<code>3Dmol.js</code> and <code>KaTeX</code> are bundled locally under <code>docs/vendor/</code>).</li>
+  <li><strong>Offline Build &amp; CLI Suite (<code>scripts/</code>):</strong> <code>Python &ge; 3.9</code> using <strong>only the Python standard library</strong> (<code>argparse</code>, <code>bisect</code>, <code>csv</code>, <code>gzip</code>, <code>hashlib</code>, <code>json</code>, <code>math</code>, <code>pathlib</code>, <code>re</code>, <code>unittest</code>). Zero third-party packages are required to rebuild tables, run CLI profilers, or pass unit tests.</li>
+  <li><strong>Optional Static Journal Figures (<code>miRBioGenAtlas_figures.R</code>):</strong> <code>R &ge; 4.2</code> with <code>ggplot2</code>, <code>patchwork</code>, <code>dplyr</code>, and <code>scales</code>.</li>
+</ul>
+
+<h3 id="install-rebuild">2.2 Rebuilding From Frozen SHA-256 Snapshots</h3>
+<p>From the repository root, execute the deterministic build pipeline:</p>
+<pre class="arch-code"><code># 1. Verify 48 frozen raw archives (SHA-256) and rebuild core v2 tables (~6 s)
+python3 scripts/build_mirbiogen_v2_dataset.py
+
+# 2. Build Saluki metabolic-labeling mRNA half-life (t1/2) &amp; ZSWIM8 TDMD layers (~2 s)
+python3 scripts/build_kinetic_halflife_and_tdmd_layers.py
+
+# 3. Compile standalone HTML explorer (docs/index.html) and 20 REST JSON/GMT endpoints (~2 s)
+python3 scripts/build_web_explorer.py
+
+# 4. Regenerate this ArchWiki user manual (USER_MANUAL.md + docs/manual.html)
+python3 scripts/build_user_manual.py</code></pre>
+
+<h3 id="install-tests">2.3 Verification Test Suite</h3>
+<p>Execute the 10-check verification suite (<code>tests/test_atlas_integrity.py</code>) to validate raw SHA-256 checksums, exact sample denominators, syntenic cluster collapsing, kinetic half-life deconfounding, and single-hairpin TDMD paralogue merging:</p>
+<pre class="arch-code"><code>python3 -W default -m unittest discover -s tests -v</code></pre>
+
+<h3 id="install-local-server">2.4 Serving the Web Portal Locally</h3>
+<div class="arch-box arch-note">
+  <div class="arch-box-title">Note</div>
+  <p>Opening <code>docs/index.html</code> via <code>file://</code> renders the preloaded <code>DICER1</code> 3D scene and all pan-cancer, small-RNA, and clinical plots, whereas browser security policies block lazy <code>fetch()</code> calls to per-gene saturation shards (<code>docs/sat_shards/*.json</code>) on <code>file://</code> origins. Launch a local static HTTP server for unrestricted offline multi-gene browsing:</p>
+</div>
+<pre class="arch-code"><code>python3 -m http.server 8000 --directory docs
+# Navigate to http://localhost:8000/</code></pre>
+</section>
+
+<section class="wiki-sec" id="interactive-plots">
+  <h2><span class="mw-headline">3 Dynamic Plot Engine, HUD Controls and Keyboard Shortcuts</span><a class="sec-anchor" href="#interactive-plots" title="Permalink to section">&para;</a></h2>
+<p>Every <code>.SVG</code> figure across all five portal tabs runs on a unified <strong>Universal Dynamic Plot Engine</strong> providing zero-latency dark HUD tooltips (<code>#dyn-plot-tip</code>), pointer-centred coordinate zoom/pan, live parameter recalculation, and one-click vector/retina export.</p>
+
+<h3 id="plots-shortcuts">3.1 Keyboard, Pointer, and Plot HUD Reference</h3>
+<table class="wikitable">
+  <thead>
+    <tr>
+      <th>Input / Control</th>
+      <th>Context</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td><code>&#8984;K</code> (macOS) or <code>/</code></td><td>Global</td><td>Focus the Omni-Search input (<code>Gene</code>, <code>HGVSp</code>, <code>cDNA</code>, <code>VCF</code>, <code>rsID</code>, or equation ID)</td></tr>
+    <tr><td><code>&larr;</code> / <code>&rarr;</code> or <code>&lsaquo;</code> / <code>&rsaquo;</code></td><td>Explorer Codon Stepper</td><td>Step residue-by-residue along the canonical protein backbone in 3D</td></tr>
+    <tr><td><code>Hover</code> over point / bar / step</td><td>All 17+ <code>.SVG</code> plots</td><td>Show instant dark HUD tooltip (<code>#dyn-plot-tip</code>) with exact coordinates &amp; <i>p</i>-values</td></tr>
+    <tr><td><code>Shift + Scroll</code></td><td>Any <code>.SVG</code> plot canvas</td><td>Smooth <code>viewBox</code> zoom centred on cursor position (<code>1&times;</code> to <code>8&times;</code>)</td></tr>
+    <tr><td><code>Click + Drag</code></td><td>Zoomed <code>.SVG</code> plot</td><td>Pan viewport across dense mutation clusters or multi-study axes</td></tr>
+    <tr><td><code>Double-Click</code> or HUD <code>1:1</code></td><td>Any <code>.SVG</code> plot</td><td>Reset <code>viewBox</code> zoom and pan to exact <code>1:1</code> bounds</td></tr>
+    <tr><td>HUD <code>+</code> / <code>&minus;</code></td><td>Top-right <code>.plot-hud-bar</code></td><td>Stepwise zoom in (<code>1.28&times;</code>) or zoom out</td></tr>
+    <tr><td>HUD <code>PNG</code></td><td>Top-right <code>.plot-hud-bar</code></td><td>Rasterise current plot view to <strong>2&times; Retina <code>.PNG</code></strong> on white background</td></tr>
+    <tr><td>HUD <code>SVG</code></td><td>Top-right <code>.plot-hud-bar</code></td><td>Download editable publication vector <code>.SVG</code> reflecting current slider state</td></tr>
+    <tr><td>HUD <code>&#10530;</code> (Lightbox)</td><td>Top-right <code>.plot-hud-bar</code></td><td>Expand plot into full-screen modal inspection view (<code>Esc</code> to dismiss)</td></tr>
+  </tbody>
+</table>
+
+<h3 id="plots-live-controls">3.2 Live Per-Plot Parameter Controls</h3>
+<p>Six primary discovery plots expose dedicated <strong>Live Plot Controls</strong> bars (<code>.dyn-ctrl-strip</code>) directly above the SVG canvas:</p>
+<ol>
+  <li><strong>Observed TCGA Variants (<code>#tcga-plm-if1-plot</code>):</strong> Switch X-axis across <code>ESM-2 (3B)</code>, <code>ESM-1v</code>, <code>AlphaMissense</code>, or <code>3D Pocket Distance (&Aring;)</code>; drag <code>ESM-IF1 Fold Cutoff</code> and <code>Seq Constraint Cutoff</code> sliders to recompute biophysical quadrant counts live; click any point to inspect its 3D rotamer.</li>
+  <li><strong>Pan-Cancer Pathway Burden (<code>#pc-burden-plot</code>):</strong> Re-rank 32 TCGA cohorts live by <code>Core-10 Strict %</code>, <code>Extended-12 %</code>, <code>Panel-14 %</code>, <code>Arm-Level CNA Inflation &Delta;</code>, or <code>Cohort Sample Size (N)</code>, and toggle individual burden layers or <code>Exclude N &lt; 100</code>.</li>
+  <li><strong>Kinetic mRNA Half-Life Decay (<code>#kinetic-hl-svg</code>):</strong> Switch between <code>Lineage + cis-CNA Deconfounded (Eq. F20)</code>, <code>cis-CNA Adjusted Only</code>, and <code>Raw Unadjusted</code>; scrub <strong>Simulated miRNA Dose (<code>0.5&times;</code> to <code>2.5&times;</code>)</strong> to project effective <i>t</i><sub>1/2</sub> shifts; toggle Panel B between <code>Conserved Seed Sites</code> and <code>3'UTR Length (nt)</code>.</li>
+  <li><strong><code>ZSWIM8</code> TDMD Surveillance (<code>#tdmd-zswim8-svg</code>):</strong> Toggle between <code>Guide : Passenger* Depletion Shift (&Delta;log2)</code> and <code>Absolute Median Guide/Passenger Ratio</code>, plus <code>10q22.2 ZSWIM8-Loss Rescue Diamonds</code>.</li>
+  <li><strong>ClinVar ROC Calibration (<code>#clinvar-roc-plot</code>):</strong> Scrub the live operating threshold across any predictor to read empirical <code>Sensitivity</code>, <code>Specificity</code>, <code>LR+</code>, and <code>ClinGen SVI</code> tier (<code>PP3_Strong</code>, <code>PP3_Moderate</code>, <code>BP4</code>).</li>
+  <li><strong>Survival Time Scrubber (<code>#surv-km-forest-plot</code>) &amp; HRD Scar Cutoff (<code>#hrd-gistic-plot</code>):</strong> Scrub follow-up months (<code>6m..120m</code>) on the Kaplan-Meier curve to inspect <code>S(t)</code> and <code>&Delta;Survival(t)</code>, click any Cox forest row to switch cohorts, or slide the clinical <code>HRD Scar Cutoff</code> (default <code>&ge; 42</code>) across <code>AGO2</code> GISTIC2 states.</li>
+</ol>
+
+<figure class="manual-shot">
+  <img src="assets/manual/03_tcga_dynamic_scatter_hud.png" alt="Observed TCGA Somatic Variants Dynamic Scatter With HUD" onclick="openManualLightbox(this)">
+  <figcaption><strong>Figure 2.</strong> Dynamic multi-axis scatter (<code>#exp-tcga</code>) contrasting <code>ESM-2</code> evolutionary constraint against <code>ESM-IF1</code> 3D fold stability (<code>&Delta;logP</code>), illustrating live threshold sliders, quadrant counts, top-right HUD export controls, and zero-latency hover readout on <code>DICER1 E1705K</code>.</figcaption>
+</figure>
+</section>
+
+<section class="wiki-sec" id="structural-explorer">
+  <h2><span class="mw-headline">4 3D Structural Explorer, DMS Matrix and Clinical .VCF Triage</span><a class="sec-anchor" href="#structural-explorer" title="Permalink to section">&para;</a></h2>
+<h3 id="explorer-3d">4.1 Inspecting 3D Mutant Side-Chain Rotamers and Biophysical Regimes</h3>
+<ol>
+  <li>Select the <strong>Explorer</strong> tab and enter a variant in any clinical or structural syntax in the Omni-Search bar (for example <code>DICER1 E1705K</code>, <code>DROSHA c.3439G&gt;A</code>, <code>chr14:95094139:C&gt;T</code>, or <code>rs121909225</code>), or click any lollipop stem / UniProt domain capsule.</li>
+  <li>Use the WebGL toolbar (<code>3Dmol.js</code>) to toggle:
+    <ul>
+      <li><code>Overlay: WT + Mutant</code> vs <code>Experimental PDB</code> (loading Cryo-EM/X-ray structures such as <code>7XW2</code> for <code>DICER1</code> or <code>6V5B</code> for <code>DROSHA-DGCR8</code> where resolved).</li>
+      <li><code>Color: pLDDT</code>, <code>Color: Domains</code>, <code>Color: AlphaMissense</code>, or <code>Color: Active Pocket</code>.</li>
+      <li><code>8&Aring; Focus</code> (centres on the 8.0 &Aring; atomic contact shell), <code>Surface</code> (translucent pocket surface), <code>2D Map</code> (&le; 24 &Aring; C&alpha; packing matrix), and <code>PDB</code> (atomic coordinate export).</li>
+    </ul>
+  </li>
+  <li>Inspect the right-hand <strong>Scorecard</strong> to separate the three biophysical missense classes (Eq. <code>F11</code>-<code>F15</code>):
+    <ul>
+      <li><strong>Fold-Preserving Catalytic / Interface (<code>AlphaMissense &ge; 0.564</code> or <code>ESM-2 &le; &minus;5.0</code>, with <code>ESM-IF1 &gt; &minus;1.5</code>):</strong> Preserves the global 3D fold while disrupting Mg<sup>2+</sup> coordination or dsRNA binding (canonical RNase IIIb hotspot mechanism: <code>DICER1 E1705K/D1709N/D1810Y</code>, <code>DROSHA E1147K</code>).</li>
+      <li><strong>Thermodynamic Core-Unfolding (<code>ESM-IF1 &le; &minus;1.5</code> or steric clash <code>&lt; 2.4 &Aring;</code>):</strong> Destabilises core packing and reduces steady-state protein abundance.</li>
+      <li><strong>Tolerated / Passenger (<code>AlphaMissense &lt; 0.34</code> and <code>ESM-2 &gt; &minus;5.0</code>):</strong> Evolutionarily and structurally benign (<code>BP4</code>).</li>
+    </ul>
+  </li>
+</ol>
+
+<figure class="manual-shot">
+  <img src="assets/manual/02_3d_rotamer_and_acmg_scorecard.png" alt="3D WebGL Mutant Rotamer Pocket and ClinGen ACMG Scorecard" onclick="openManualLightbox(this)">
+  <figcaption><strong>Figure 3.</strong> 3D atomic rotamer workbench (<code>DICER1 E1705K</code>, RNase IIIb active site <code>1.89 &Aring;</code> from catalytic metal in PDB <code>7XW2</code>) paired with the 2D C&alpha; packing matrix, <code>ClinGen SVI</code> <code>PP3_Strong+PM1 (+6 pts)</code> evidence card, 19-AA substitution strip, and 5-axis biophysical radar.</figcaption>
+</figure>
+
+<h3 id="explorer-dms">4.2 2D Deep Mutational Scanning (DMS) Landscape</h3>
+<p>Select <strong>2D DMS Landscape</strong> below the 3D viewer to inspect the <code>20 amino acids &times; sequence window</code> saturation matrix across all <code>11,260</code> canonical codons (<code>213,940</code> missense variants). Switch between <code>AlphaMissense Pathogenicity</code>, <code>ESM-IF1 3D Fold &Delta;logP</code>, and <code>ESM-2 (3B) &Delta;&ell;</code>; click any cell to render its 3D rotamer immediately.</p>
+
+<h3 id="explorer-vcf">4.3 Clinical <code>.VCF</code> Batch Triage and Two-Hit <i>DICER1</i> Syndrome Detection</h3>
+<ol>
+  <li>Open <strong><code>.VCF Variant Triage</code></strong> (<code>#exp-batch</code>) and upload an uncompressed <code>.vcf</code> file or paste <code>GRCh38</code> / <code>GRCh37</code> (<code>hg19</code>) VCF rows, <code>HGVSc</code>, or <code>HGVSp</code> strings.</li>
+  <li>The browser-native MANE Select CDS mapper auto-detects genome build (<code>GRCh38</code> vs <code>GRCh37</code>), complements minus-strand transcripts, and computes <strong>ClinGen SVI ACMG/AMP Bayesian points</strong> (Eq. <code>F17</code>, calibrated against <code>612</code> ClinVar controls):
+    <ul>
+      <li><code>PVS1_LoF (+8 pts)</code>: Nonsense, frameshift, or canonical splice-site LoF in constrained biogenesis genes.</li>
+      <li><code>PP3_Strong (+4 pts)</code>: <code>AlphaMissense &ge; 0.86</code> (<code>LR+ = 21.8</code>); <code>PP3_Moderate (+2 pts)</code>: <code>0.80 - 0.86</code> (<code>LR+ = 4.8</code>); <code>+PM1 (+2 pts)</code>: experimental 3D pocket &le; 6.0 &Aring; from RNA/metal without benign ClinVar assertion; <code>BP4_Moderate (-2 pts)</code>: <code>0.15 - 0.34</code>; <code>BP4_Strong (-4 pts)</code>: <code>&lt; 0.15</code>.</li>
+    </ul>
+  </li>
+  <li><strong>Two-Hit <i>DICER1</i> Syndrome Rule:</strong> Co-occurrence of a truncating first hit (<code>PVS1_LoF</code>) with a fold-preserving RNase IIIb/IIIa catalytic missense hotspot triggers an explicit clinical syndrome alert banner.</li>
+  <li>Click <strong><code>Export .ipynb</code></strong> to download a reproducible Python Jupyter notebook pre-loaded with your triaged variants.</li>
+</ol>
+
+<figure class="manual-shot">
+  <img src="assets/manual/04_vcf_clingen_acmg_twohit_triage.png" alt="Batch VCF Clinical Triage and Two-Hit DICER1 Alert" onclick="openManualLightbox(this)">
+  <figcaption><strong>Figure 4.</strong> Client-side <code>GRCh38</code>/<code>GRCh37</code> <code>.VCF</code> triage engine illustrating compound <code>DICER1 Q84*</code> (<code>PVS1_LoF +8</code>) + <code>DICER1 E1705K</code> (<code>PP3_Strong+PM1 +6</code>) Two-Hit syndrome detection.</figcaption>
+</figure>
+</section>
+
+<section class="wiki-sec" id="pancancer-deconfounding">
+  <h2><span class="mw-headline">5 Pan-Cancer Cohort Deconfounding and Syntenic Burden</span><a class="sec-anchor" href="#pancancer-deconfounding" title="Permalink to section">&para;</a></h2>
+<h3 id="pancan-inflation">5.1 Arm-Level CNA Inflation and Hypermutator Stratification</h3>
+<p>Unfiltered queries that include shallow <code>GISTIC2 = &plusmn;1</code> arm gains/losses or sum tandem paralogues inflate apparent miRNA pathway prevalence to <strong>76.4%</strong> pan-cancer (<code>Core-10 Broad</code>). Restricting to focal <code>GISTIC2 = &plusmn;2</code> + coding somatic mutations establishes a <strong>Synteny-Aware Core-10 Strict Burden</strong> of <strong>20.87%</strong> (<code>2,128 / 10,195</code> TCGA tumours; <strong>18.08%</strong> in non-hypermutated tumours), isolating chr8q (<code>AGO2</code>) and chr20q (<code>XPO5</code>) aneuploidy artefacts.</p>
+
+<h3 id="pancan-views">5.2 Exploring the 32-Cohort Matrix and Dumbbell Ranking</h3>
+<ul>
+  <li><strong>Cohort &times; Gene Matrix (<code>#pc-matrix</code>):</strong> Toggle between <code>Strict Focal &plusmn;2 + Coding Mut</code>, <code>Coding Somatic Mutation Only</code>, <code>Non-Hypermutated Strict</code>, and <code>Broad GISTIC2 &ne; 0</code>.</li>
+  <li><strong>32-Study Pathway Burden (<code>#pc-ranking</code>):</strong> Compare <code>Core-10</code>, <code>Extended-12</code>, <code>Panel-14</code>, and hollow <code>Broad CNA</code> inflation markers; use <code>Live Ranking &amp; Layers</code> to sort by inflation magnitude or filter <code>N &lt; 100</code> cohorts.</li>
+  <li><strong>Co-Occurrence &amp; Exclusivity (<code>#pc-codes</code>):</strong> Separate functional mutual exclusivity from syntenic <code>1p34.3</code> (<code>AGO1/3/4</code>) and <code>18q21.1</code> (<code>SMAD2/4</code>) co-deletions.</li>
+</ul>
+
+<h3 id="pancan-custom">5.3 Deconfounding Your Own Cohort (<code>#pc-custom</code>)</h3>
+<p>Open <strong>Deconfound Custom Cohort</strong> (or run <code>python3 scripts/standalone_profiler.py deconfound --input cohort.tsv</code>) to process any institutional or cBioPortal sample-by-gene TSV/CSV. The engine strips shallow <code>|GISTIC2| = 1</code> calls, stratifies <code>TMB &ge; 10 mut/Mb</code> hypermutators, collapses tandem <code>1p34.3</code> and <code>18q21.1</code> hits per patient, and exports clean per-sample indicators.</p>
+
+<figure class="manual-shot">
+  <img src="assets/manual/05_pancancer_synteny_pathway_burden.png" alt="32-Cohort Synteny-Aware Pathway Burden Plot" onclick="openManualLightbox(this)">
+  <figcaption><strong>Figure 5.</strong> 32-cohort synteny-aware pathway burden ranking (<code>#pc-ranking</code>) contrasting strict <code>Core-10</code> (crimson), <code>Extended-12</code> (amber), and <code>Panel-14</code> (blue) frequencies against broad <code>GISTIC2 &ne; 0</code> arm-level inflation (hollow circles).</figcaption>
+</figure>
+</section>
+
+<section class="wiki-sec" id="small-rna-kinetics-tdmd">
+  <h2><span class="mw-headline">6 Small-RNA Cleavage (5p:3p), Kinetic mRNA Half-Life and ZSWIM8 TDMD</span><a class="sec-anchor" href="#small-rna-kinetics-tdmd" title="Permalink to section">&para;</a></h2>
+<h3 id="mirna-cleavage">6.1 Within-Hairpin <code>5p:3p</code> Strand Ratio vs <i>AGO2</i>-Dependent <code>miR-451a</code> Control</h3>
+<p>In <strong>Small-RNA &rarr; Functional Benchmarks (<code>#mir-bench</code>)</strong> and <strong>DICER1 Domain Series (<code>#mir-dicer</code>)</strong>, catalytic asymmetric cleavage is quantified across <code>N = 9,578</code> TCGA tumours using the mean within-hairpin log<sub>2</sub> ratio across <code>192</code> canonical duplexes (Eq. <code>F8</code>):</p>
+<div class="arch-math">$$S_{\text{5p:3p}}(s) = \frac{1}{|\mathcal{D}|}\sum_{d \in \mathcal{D}} \log_2\!\left(\frac{\text{RPM}_{d,\text{5p}}(s) + 1}{\text{RPM}_{d,\text{3p}}(s) + 1}\right)$$</div>
+<ul>
+  <li><strong>Selective <code>5p</code> Collapse in <i>DICER1</i> RNase IIIb Mutants:</strong> Tumours harbouring 3D RNase IIIb pocket mutations exhibit a <code>&minus;0.59 log2</code> shift (<i>p</i> = 1.46 &times; 10<sup>&minus;15</sup>), whereas likely benign <i>DICER1</i> missense variants remain indistinguishable from wild-type (<i>p</i> = 0.35).</li>
+  <li><strong>Internal Slicer Control (<code>hsa-miR-451a</code>):</strong> Because <code>pre-miR-451a</code> bypasses Dicer and requires <strong>AGO2</strong> endonucleolytic slicing, <code>miR-451a &minus; miR-144</code> stays flat (<i>p</i> = 0.97) in <i>DICER1</i> RNase IIIb mutants.</li>
+</ul>
+
+<h3 id="mirna-halflife">6.2 Kinetic mRNA Half-Life (<i>t</i><sub>1/2</sub>) Decay and Lineage/<i>cis</i>-CNA Deconfounding (Eq. <code>F20</code>)</h3>
+<p>Raw tumour <code>miRNA &times; mRNA</code> correlations conflate post-transcriptional decay with tissue-of-origin lineage programmes and local copy-number changes. In <strong>Small-RNA &rarr; Kinetic Half-Life &amp; TDMD (<code>#mir-tdmd</code>)</strong>, the atlas pairs <strong>21,324 calibrated human metabolic-labeling mRNA half-lives</strong> (Saluki 4sU/TimeLapse-seq compendium; Agarwal &amp; Kelley, <i>Genome Biol.</i> 2022) with <strong>TargetScan <code>v8.0</code> conserved <code>3'UTR</code> seed counts</strong> across <code>N = 9,353</code> dual-profiled TCGA tumours, regressing out 32 cancer-type intercepts (&alpha;<sub><i>c</i></sub>) and target-gene <i>cis</i>-<code>log2CNA</code> (&gamma;<sub><i>g</i></sub>):</p>
+<div class="arch-math">$$y_{g,i}^{\perp} = \log_2(\text{RSEM}_{g,i}+1) - \hat{\alpha}_{c(i)} - \hat{\gamma}_g\,\text{CNA}_{g,i}, \qquad t_{1/2,\text{eff}}(m) = \frac{\ln 2}{k_{\text{deg},0} + \Delta k_{\text{miRNA}}(m)}$$</div>
+
+<div class="arch-box arch-tip">
+  <div class="arch-box-title">Tip</div>
+  <p>Why does <code>MYC</code> (<code>7</code> conserved <code>let-7</code> seed sites) exhibit a near-zero steady-state mRNA correlation (<i>r</i><sub>deconf</sub> = +0.015, <i>p</i> = 0.153) while <code>ZEB1</code> (<i>r</i> = &minus;0.299, <i>p</i> = 3.2 &times; 10<sup>&minus;201</sup>, <i>t</i><sub>1/2</sub>: 2.68 h &rarr; 1.44 h) and <code>HMGA2</code>/<code>IGF2BP1</code> drop sharply? <code>MYC</code> mRNA turns over rapidly at baseline (<i>t</i><sub>1/2</sub> = 1.18 h, intrinsic <i>k</i><sub>deg,0</sub> = 0.59 h<sup>&minus;1</sup>), rendering steady-state mRNA levels insensitive to moderate RISC deadenylation increments compared with stable mesenchymal/oncofetal transcripts (<i>t</i><sub>1/2</sub> = 2.7 - 19.6 h).</p>
+</div>
+
+<figure class="manual-shot">
+  <img src="assets/manual/06_kinetic_mrna_halflife_decay.png" alt="Kinetic mRNA Half-Life Decay and 3'UTR Seed Architecture" onclick="openManualLightbox(this)">
+  <figcaption><strong>Figure 6.</strong> Kinetic mRNA half-life decay panel (<code>#kinetic-hl-svg</code>) displaying (A) lineage- and <i>cis</i>-CNA-deconfounded half-life shifts (<i>t</i><sub>1/2</sub>, hours) across 15 benchmarks and (B) human 4sU mRNA half-life vs TargetScan <code>v8.0</code> conserved <code>3'UTR</code> seed counts across 126 transcripts.</figcaption>
+</figure>
+
+<h3 id="mirna-tdmd">6.3 Mature miRNA Turnover: <code>ZSWIM8</code> and Endogenous Trigger-RNA TDMD (Eq. <code>F21</code>)</h3>
+<p>Whereas <i>DICER1</i> RNase IIIb mutations collapse <code>5p</code> strands globally, <strong>Target-Directed miRNA Degradation (TDMD)</strong> selectively eliminates individual mature guide strands when extensively paired endogenous trigger RNAs recruit the <strong>ZSWIM8-CUL3-ELOB/C</strong> E3 ubiquitin ligase to degrade Argonaute while sparing the co-processed passenger (<code>*</code>) strand:</p>
+<div class="arch-math">$$\Delta_{\text{TDMD}}(g,p^*) = \text{median}_{\text{Trigger}^{\text{high}} \cap \text{ZSWIM8}^{\text{WT}}}\!\left[\log_2\frac{\text{RPM}_g+1}{\text{RPM}_{p^*}+1}\right] - \text{median}_{\text{Trigger}^{\text{low}}}\!\left[\log_2\frac{\text{RPM}_g+1}{\text{RPM}_{p^*}+1}\right]$$</div>
+<p>All five canonical human TDMD triggers (<code>NREP &rarr; miR-29b-3p</code>, <code>OIP5-AS1/CYRANO &rarr; miR-7-5p</code>, <code>SERPINE1 &rarr; miR-30c-5p</code>, <code>BCL2L11 &rarr; miR-221-3p / miR-222-3p</code>) exhibit steep guide-to-passenger depletion across <code>9,353</code> TCGA tumours (<i>p</i> = 6.95 &times; 10<sup>&minus;10</sup> to 5.23 &times; 10<sup>&minus;69</sup>) and partial rescue upon <code>10q22.2 ZSWIM8</code> loss (amber diamonds in Figure 7).</p>
+
+<figure class="manual-shot">
+  <img src="assets/manual/07_zswim8_tdmd_guide_depletion.png" alt="ZSWIM8 and Trigger-RNA TDMD Benchmarks" onclick="openManualLightbox(this)">
+  <figcaption><strong>Figure 7.</strong> Mature miRNA TDMD surveillance plot (<code>#tdmd-zswim8-svg</code>) showing within-hairpin <code>Guide : Passenger (*)</code> depletion shifts and <code>10q22.2 ZSWIM8</code>-loss rescue diamonds.</figcaption>
+</figure>
+
+<h3 id="mirna-custom">6.4 Scoring Custom Small-RNA Matrices &amp; Offline Hypergeometric ORA (<code>#mir-custom</code>)</h3>
+<p>In <strong>Small-RNA &rarr; Score Custom miRNA &amp; ORA (<code>#mir-custom</code>)</strong> (mirrored in CLI by <code>scripts/standalone_profiler.py mirna</code> and <code>enrich</code>):</p>
+<ol>
+  <li>Paste or upload a <code>miRNA_ID &times; Sample</code> matrix (<code>.tsv</code>/<code>.csv</code>). Split-locus paralogue stems (such as <code>hsa-mir-7-1-3p</code> + <code>hsa-mir-7-2-3p</code>) are automatically consolidated onto their canonical stem, scored against the empirical <code>N = 9,578</code> TCGA distribution, checked for <code>miR-451a</code> slicer integrity, and screened for single-hairpin TDMD guide depletion.</li>
+  <li>Run exact offline log-gamma hypergeometric enrichment (<code>BH-FDR</code>) on any differential gene list across all <code>19</code> curated regulons and machinery sets, complete with median Saluki target mRNA half-life (<i>t</i><sub>1/2</sub>, h) annotation.</li>
+</ol>
+
+<figure class="manual-shot">
+  <img src="assets/manual/08_standalone_mirna_scorer_overlay.png" alt="Standalone User Small-RNA Scorer Overlay" onclick="openManualLightbox(this)">
+  <figcaption><strong>Figure 8.</strong> Standalone small-RNA cleavage and TDMD scorer (<code>#mir-custom</code>) overlaying user samples onto <code>N = 9,578</code> TCGA transcriptomes and reporting per-sample TDMD guide depletion.</figcaption>
+</figure>
+</section>
+
+<section class="wiki-sec" id="clinical-survival-mtb">
+  <h2><span class="mw-headline">7 Clinical Survival, HRD Scar and Single-Patient Molecular Tumour Board</span><a class="sec-anchor" href="#clinical-survival-mtb" title="Permalink to section">&para;</a></h2>
+<h3 id="clin-survival">7.1 Kaplan-Meier Survival Scrubber and Multivariable Breslow Cox Regression (<code>#clin-surv</code>)</h3>
+<p>Pooling heterogeneous tumour types into unstratified pan-cancer survival curves introduces Simpson's paradox whenever an alteration concentrates in lethal histologies. In <strong>Clinical &amp; Biology &rarr; Survival &amp; HRD (<code>#clin-surv</code>)</strong>:</p>
+<ul>
+  <li>All TCGA-CDR (<code>OS</code>/<code>DSS</code>/<code>PFI</code>) and <code>MSK-IMPACT</code> (<code>OS</code>) benchmarks are evaluated using both <strong>cancer-type-stratified Mantel-Haenszel log-rank</strong> and <strong>multivariable Breslow Cox proportional hazards</strong> adjusting simultaneously for <strong>age, sex, AJCC stage, and hypermutator status</strong> (Eq. <code>F18</code>-<code>F19</code>).</li>
+  <li>Move the pointer across Panel A (or scrub <code>Time Cursor</code>) to read exact <code>S(t)</code> and <code>&Delta;Survival(t)</code> at any follow-up month (<code>6m..120m</code>); click any row in Panel B to load its corresponding Kaplan-Meier curve.</li>
+</ul>
+
+<figure class="manual-shot">
+  <img src="assets/manual/09_kaplan_meier_scrubber_and_cox_forest.png" alt="Kaplan-Meier Survival Scrubber and Multivariable Cox Forest Plot" onclick="openManualLightbox(this)">
+  <figcaption><strong>Figure 9.</strong> Interactive Kaplan-Meier survival scrubber (at <code>60m</code> follow-up) with Greenwood 95% CIs and risk table paired with stratified vs multivariable Breslow Cox hazard ratios (<code>#clin-surv</code>).</figcaption>
+</figure>
+
+<h3 id="clin-drug">7.2 8q24.3 <code>AGO2</code> Amplification, HRD Scar, and 266-Drug Pharmacogenomics (<code>#clin-drug</code>)</h3>
+<ul>
+  <li><strong>HRD Genomic Scar (<code>#hrd-gistic-plot</code>):</strong> Focal <code>AGO2 +2</code> amplification associates strongly with homologous recombination deficiency (median HRD <code>32.0</code> vs <code>13.0</code> diploid; <i>p</i> = 3.23 &times; 10<sup>&minus;128</sup>). Drag the live <code>HRD Scar Cutoff</code> slider (clinical threshold <code>&ge; 42</code>) to recompute HRD positivity per <code>GISTIC2</code> class.</li>
+  <li><strong>DepMap &amp; GDSC/CCLE Pharmacogenomics (<code>#clin-drug</code>):</strong> <code>1p34.3</code> <i>AGO1/3/4</i> co-loss heightens <i>AGO2</i> CRISPR dependency (<i>p</i> = 5.4 &times; 10<sup>&minus;4</sup>), and all <code>266</code> oncology compounds (<code>224,202</code> curves) are tested on lineage-deconfounded <code>ln(IC50)</code> residuals.</li>
+</ul>
+
+<h3 id="clin-mtb">7.3 Single-Patient Molecular Tumour Board (MTB) Simulator (<code>#clin-mtb</code>)</h3>
+<p>Open <strong>Clinical &amp; Biology &rarr; Patient MTB (<code>#clin-mtb</code>)</strong> to combine patient variants, focal CNA state, <code>LIN28A/B</code> expression Z-score, <code>5p:3p</code> cleavage shift, and HRD scar into an integrated variant/prognostic/pharmacogenomic summary exportable as <code>.JSON</code> or <code>.SVG</code>.</p>
+
+<div class="arch-box arch-warning">
+  <div class="arch-box-title">Warning (Research Use Only)</div>
+  <p><code>ClinGen SVI</code> computational point calibrations (<code>PP3</code>/<code>BP4</code>/<code>PM1</code>), survival hazard ratios, and preclinical cell-line <code>IC50</code> sensitivities in miRBioGenAtlas are intended strictly for research and hypothesis generation and must not be used for direct clinical decision-making without accredited molecular pathology review.</p>
+</div>
+
+<figure class="manual-shot">
+  <img src="assets/manual/10_patient_mtb_and_pharmacogenomics.png" alt="Single-Patient Molecular Tumour Board Simulator" onclick="openManualLightbox(this)">
+  <figcaption><strong>Figure 10.</strong> Single-Patient Molecular Tumour Board simulator (<code>#clin-mtb</code>) integrating <code>DROSHA E1147K</code> (<code>PP3_Strong+PM1</code>), <code>6q16.3 LIN28B</code> gain, multivariable survival context, and lineage-deconfounded compound sensitivities.</figcaption>
+</figure>
+</section>
+
+<section class="wiki-sec" id="cli-reference">
+  <h2><span class="mw-headline">8 Command-Line Interface Reference (man Style)</span><a class="sec-anchor" href="#cli-reference" title="Permalink to section">&para;</a></h2>
+<p>Both CLI tools execute 100% offline using only the Python standard library and output structured JSON for integration into Nextflow, Snakemake, WDL, or shell pipelines.</p>
+
+<h3 id="cli-query">8.1 <code>scripts/query_variant.py</code> (213,940-Variant Lookup)</h3>
+<p><strong>SYNOPSIS</strong></p>
+<pre class="arch-code"><code>python3 scripts/query_variant.py [--json] &lt;GENE|VCF&gt; [VARIANT|HGVSc]
+python3 scripts/query_variant.py [--json] --codon &lt;GENE&gt; &lt;CODON_POS&gt;</code></pre>
+<p><strong>SUPPORTED GRAMMARS</strong></p>
+<ul>
+  <li><strong>1-letter / 3-letter HGVSp:</strong> <code>DICER1 E1705K</code> or <code>DICER1 p.Glu1705Lys</code></li>
+  <li><strong>MANE Select cDNA HGVSc:</strong> <code>DROSHA c.3439G&gt;A</code> or <code>DICER1 c.5113G&gt;A</code></li>
+  <li><strong>GRCh38 / GRCh37 VCF Coordinate:</strong> <code>chr14:95094139:C&gt;T</code> or <code>hg19:chr14:95560386:C&gt;T</code></li>
+  <li><strong>19-AA Codon Saturation Scan:</strong> <code>--codon DICER1 1705</code></li>
+</ul>
+<p><strong>EXAMPLES</strong></p>
+<pre class="arch-code"><code># Human-readable biophysical, 3D PDB distance, ClinVar, and TCGA summary
+python3 scripts/query_variant.py DICER1 E1705K
+
+# Resolve a minus-strand GRCh38 VCF coordinate directly to JSON
+python3 scripts/query_variant.py chr14:95094139:C&gt;T --json
+
+# Enumerate all 19 single-AA substitutions at DROSHA catalytic E1147
+python3 scripts/query_variant.py --codon DROSHA 1147</code></pre>
+
+<h3 id="cli-profiler">8.2 <code>scripts/standalone_profiler.py</code> (Deconfounder, Small-RNA &amp; ORA)</h3>
+<p><strong>SYNOPSIS</strong></p>
+<pre class="arch-code"><code>python3 scripts/standalone_profiler.py deconfound --input &lt;COHORT_TSV_OR_CSV&gt;
+python3 scripts/standalone_profiler.py mirna      --input &lt;MIRNA_MATRIX_TSV_OR_CSV&gt;
+python3 scripts/standalone_profiler.py enrich     --genes "&lt;GENE1,GENE2,...&gt;"</code></pre>
+<p><strong>SUBCOMMANDS</strong></p>
+<ul>
+  <li><code>deconfound</code>: Removes <code>|GISTIC2| = 1</code> arm-level passenger CNAs, flags <code>TMB &ge; 10 mut/Mb</code> hypermutators, collapses syntenic <code>1p34.3</code> (<code>AGO1/3/4</code>) and <code>18q21.1</code> (<code>SMAD2/4</code>) clusters, and writes JSON to <code>stdout</code>.</li>
+  <li><code>mirna</code>: Computes within-hairpin <code>5p:3p</code> duplex <code>log2</code> ratios, empirical <code>N = 9,578</code> TCGA percentiles, <code>miR-451a &minus; miR-144</code> AGO2-slicer controls, and single-hairpin <code>ZSWIM8</code> TDMD guide-depletion flags as JSON.</li>
+  <li><code>enrich</code>: Runs exact log-gamma hypergeometric enrichment (<code>BH-FDR</code>) across <code>19</code> curated miRNA/biogenesis/TDMD regulons with median Saluki mRNA half-life (<i>t</i><sub>1/2</sub>, h) annotations.</li>
+</ul>
+<pre class="arch-code"><code># Score an institutional small-RNA RPM matrix
+python3 scripts/standalone_profiler.py mirna --input my_smallrna_rpm.tsv &gt; mirna_scores.json
+
+# Test upregulated mRNAs for de-repressed 5p let-7 target enrichment
+python3 scripts/standalone_profiler.py enrich --genes "HMGA2,IGF2BP1,IGF2BP2,IGF2BP3,LIN28B,NRAS"</code></pre>
+</section>
+
+<section class="wiki-sec" id="schemas-and-api">
+  <h2><span class="mw-headline">9 Input File Schemas and Static REST JSON/GMT API (v2)</span><a class="sec-anchor" href="#schemas-and-api" title="Permalink to section">&para;</a></h2>
+<h3 id="schemas-files">9.1 Input File Format Specifications</h3>
+<ol>
+  <li><strong>Clinical / Somatic <code>.VCF</code> (<code>#exp-batch</code>):</strong> Uncompressed <code>VCFv4.1</code>/<code>v4.2</code> (<code>#CHROM POS ID REF ALT ...</code>) in <code>GRCh38</code> or <code>GRCh37</code>/<code>hg19</code>, or line-separated <code>chr:pos:ref&gt;alt</code> / <code>HGVSc</code> / <code>HGVSp</code> strings.</li>
+  <li><strong>Custom Cohort CNA + Mutation Table (<code>#pc-custom</code> &amp; <code>deconfound</code>):</strong> TSV or CSV containing:
+    <ul>
+      <li><code>sampleId</code> (aliases: <code>Sample_ID</code>, <code>sample</code>)</li>
+      <li><code>geneSymbol</code> (aliases: <code>Gene</code>, <code>Hugo_Symbol</code>)</li>
+      <li><code>gistic2</code> discrete value in <code>{-2, -1, 0, 1, 2}</code> (aliases: <code>CNA</code>, <code>gistic2DiscreteCNA</code>)</li>
+      <li><code>nonsynMut</code> indicator or variant label (aliases: <code>Mutation</code>, <code>nonsynMutationCount</code>)</li>
+      <li>Optional <code>tmb</code> in <code>mut/Mb</code> or binary <code>isHypermutated</code></li>
+    </ul>
+  </li>
+  <li><strong>Custom Mature Small-RNA Matrix (<code>#mir-custom</code> &amp; <code>mirna</code>):</strong> Wide TSV or CSV with mature miRBase IDs in column 1 (<code>hsa-let-7a-5p</code>, <code>hsa-let-7a-3p</code>, <code>hsa-miR-7-5p</code>, <code>hsa-miR-7-1-3p</code>, <code>hsa-miR-451a</code>, ...) and linear RPM or read counts in columns <code>2..K</code>.</li>
+</ol>
+
+<h3 id="schemas-api">9.2 Static CORS-Open REST JSON and GMT Endpoints (<code>docs/api/v2/</code>)</h3>
+<p>All 20 static endpoints are served directly over HTTPS from <code>https://siddugayam.github.io/miRBioGenAtlas/api/v2/</code>:</p>
+<table class="wikitable">
+  <thead>
+    <tr><th>Endpoint Path</th><th>Contents</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>api/v2/index.json</code></td><td>Version manifest (<code>v2.0.2</code>), Zenodo DOI, and endpoint directory</td></tr>
+    <tr><td><code>api/v2/panel.json</code></td><td>15-gene MANE Select metadata, Cryo-EM/X-ray PDB IDs, <code>gnomAD v4</code> constraint, and <code>GTEx</code> &tau;</td></tr>
+    <tr><td><code>api/v2/pancancer.json</code></td><td>32-study synteny-aware pathway burden and <code>480</code> gene-study alteration frequencies</td></tr>
+    <tr><td><code>api/v2/kinetic_decay_and_tdmd.json</code></td><td><code>126</code>-gene Saluki half-life catalog, <code>15</code> kinetic decay benchmarks, and <code>8</code> <code>ZSWIM8</code> TDMD benchmarks</td></tr>
+    <tr><td><code>api/v2/pediatric_and_drugs.json</code></td><td><code>3,511</code>-tumour pediatric replication and <code>266</code>-drug GDSC/CCLE pharmacogenomic hits</td></tr>
+    <tr><td><code>api/v2/miRBioGenAtlas_gene_sets.gmt</code></td><td>MSigDB/GSEA/<code>fgsea</code>-ready <code>.GMT</code> gene sets (<code>19</code> biogenesis, <code>5p</code>/<code>3p</code> regulon &amp; TDMD sets)</td></tr>
+    <tr><td><code>api/v2/genes/&lt;GENE&gt;.json</code></td><td>Per-gene <code>GRCh38</code>/<code>GRCh37</code> CDS exons, TCGA calls, ClinVar P/LP calls, and full codon track (<code>DICER1.json</code> .. <code>TP53.json</code>)</td></tr>
+  </tbody>
+</table>
+<pre class="arch-code"><code>curl -sL https://siddugayam.github.io/miRBioGenAtlas/api/v2/kinetic_decay_and_tdmd.json | python3 -m json.tool | head -n 25</code></pre>
+</section>
+
+<section class="wiki-sec" id="troubleshooting">
+  <h2><span class="mw-headline">10 Troubleshooting, Common Pitfalls and Citation</span><a class="sec-anchor" href="#troubleshooting" title="Permalink to section">&para;</a></h2>
+<h3 id="trouble-matrix">10.1 Diagnostic Symptom-Cause-Resolution Matrix</h3>
+<table class="wikitable">
+  <thead>
+    <tr>
+      <th>Symptom / Observation</th>
+      <th>Underlying Cause</th>
+      <th>Resolution</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Switching genes in 3D Explorer stalls on <code>file:///.../docs/index.html</code></td>
+      <td>Browsers block <code>fetch()</code> requests to <code>docs/sat_shards/*.json</code> on <code>file://</code> origins</td>
+      <td>Run <code>python3 -m http.server 8000 --directory docs</code> and open <code>http://localhost:8000/</code>, or use the hosted GitHub Pages URL</td>
+    </tr>
+    <tr>
+      <td>Custom cohort reports &gt; 50% <code>AGO2</code> or <code>XPO5</code> CNA prevalence</td>
+      <td>Shallow <code>GISTIC2 = &plusmn;1</code> chr8q / chr20q aneuploidy included in raw count</td>
+      <td>Use <code>core10_strict_pct</code> (<code>|GISTIC2| = 2</code> or coding mutation) from <code>#pc-custom</code> or <code>standalone_profiler.py deconfound</code></td>
+    </tr>
+    <tr>
+      <td><code>hsa-miR-7-5p</code> lacks a paired passenger arm in ad-hoc scripts</td>
+      <td>miRBase names passengers by genomic locus (<code>hsa-mir-7-1-3p</code>, <code>hsa-mir-7-2-3p</code>) while mature guide is <code>hsa-miR-7-5p</code></td>
+      <td>Use <code>#mir-custom</code> or <code>standalone_profiler.py mirna</code>, which normalises <code>-[1-9]$</code> paralogue suffixes automatically</td>
+    </tr>
+    <tr>
+      <td>Canonical <code>let-7</code> target <code>MYC</code> shows flat steady-state mRNA shift (<i>p</i> = 0.15)</td>
+      <td>Rapid basal turnover (<i>t</i><sub>1/2</sub> = 1.18 h, high intrinsic <i>k</i><sub>deg,0</sub>) buffers steady-state mRNA against additive RISC decay</td>
+      <td>Benchmark against moderate/long-lived <code>let-7</code> targets (<code>HMGA2</code>, <code>IGF2BP1/2/3</code>, <i>t</i><sub>1/2</sub> = 3.2 - 6.8 h) in <code>#mir-tdmd</code></td>
+    </tr>
+    <tr>
+      <td>Compressed <code>.vcf.gz</code> upload rejected in <code>#exp-batch</code></td>
+      <td>Client-side parser reads plain-text UTF-8 <code>.vcf</code> files</td>
+      <td>Run <code>gunzip -k sample.vcf.gz</code> locally and upload <code>sample.vcf</code> (zero network upload occurs)</td>
+    </tr>
+    <tr>
+      <td>3D canvas appears blank on remote desktop / VM</td>
+      <td>WebGL hardware acceleration disabled in browser profile</td>
+      <td>Enable hardware acceleration in browser settings (verify via <code>chrome://gpu</code>)</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3 id="trouble-cite">10.2 See Also and Permanent Identifiers</h3>
+<ul>
+  <li><strong>Live Interactive Portal:</strong> <a href="https://siddugayam.github.io/miRBioGenAtlas/">https://siddugayam.github.io/miRBioGenAtlas/</a></li>
+  <li><strong>ArchWiki Web Manual:</strong> <a href="https://siddugayam.github.io/miRBioGenAtlas/manual.html">https://siddugayam.github.io/miRBioGenAtlas/manual.html</a></li>
+  <li><strong>Frozen Zenodo Deposit (<code>v2.0.2</code>):</strong> <a href="https://doi.org/10.5281/zenodo.24455067" target="_blank" rel="noopener">https://doi.org/10.5281/zenodo.24455067</a></li>
+  <li><strong>GitHub Source &amp; Automated Tests:</strong> <a href="https://github.com/siddugayam/miRBioGenAtlas" target="_blank" rel="noopener">https://github.com/siddugayam/miRBioGenAtlas</a> (<code>MIT</code> code / <code>CC BY 4.0</code> data)</li>
+</ul>
+</section>
+
+    <footer class="wiki-footer">
+      <span><strong>miRBioGenAtlas (v2.0.2)</strong> &middot; Code: <code>MIT</code> &middot; Data &amp; Figures: <code>CC BY 4.0</code></span>
+      <span>DOI: <a href="https://doi.org/10.5281/zenodo.24455067" target="_blank" rel="noopener">10.5281/zenodo.24455067</a></span>
+    </footer>
+  </article>
+</main>
+
+<div id="manual-lightbox" onclick="this.style.display='none'">
+  <img id="manual-lightbox-img" src="" alt="Full-resolution manual screenshot">
+</div>
+
+<script>
+function openManualLightbox(imgEl) {
+  var box = document.getElementById('manual-lightbox');
+  var target = document.getElementById('manual-lightbox-img');
+  if (!box || !target) return;
+  target.src = imgEl.src;
+  target.alt = imgEl.alt || '';
+  box.style.display = 'flex';
+}
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') {
+    var box = document.getElementById('manual-lightbox');
+    if (box) box.style.display = 'none';
+  }
+});
+document.querySelectorAll('pre.arch-code').forEach(function(pre) {
+  var btn = document.createElement('button');
+  btn.className = 'copy-btn';
+  btn.type = 'button';
+  btn.textContent = 'Copy';
+  btn.onclick = function() {
+    var code = pre.querySelector('code');
+    if (!code || !navigator.clipboard) return;
+    navigator.clipboard.writeText(code.innerText).then(function() {
+      btn.textContent = 'Copied';
+      setTimeout(function() { btn.textContent = 'Copy'; }, 1400);
+    });
+  };
+  pre.appendChild(btn);
+});
+window.addEventListener('DOMContentLoaded', function() {
+  if (window.katex) {
+    document.querySelectorAll('.arch-math').forEach(function(el) {
+      var raw = el.textContent.trim();
+      if (raw.startsWith('$$') && raw.endsWith('$$')) {
+        raw = raw.slice(2, -2).trim();
+      }
+      try {
+        window.katex.render(raw, el, { displayMode: true, throwOnError: false });
+      } catch (err) {}
+    });
+  }
+});
+</script>
+</body>
+</html>

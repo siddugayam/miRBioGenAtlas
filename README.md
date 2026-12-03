@@ -4,6 +4,7 @@
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24455067.svg)](https://doi.org/10.5281/zenodo.24455067)
 [![Interactive Web Explorer](https://img.shields.io/badge/Web_Explorer-Live_GitHub_Pages-0f5499.svg)](https://siddugayam.github.io/miRBioGenAtlas/)
+[![ArchWiki User Manual](https://img.shields.io/badge/User_Manual-ArchWiki_Edition-0088cc.svg)](https://siddugayam.github.io/miRBioGenAtlas/manual.html)
 [![CI Reproducibility](https://github.com/siddugayam/miRBioGenAtlas/actions/workflows/ci_verify_and_deploy.yml/badge.svg)](https://github.com/siddugayam/miRBioGenAtlas/actions/workflows/ci_verify_and_deploy.yml)
 [![Code License: MIT](https://img.shields.io/badge/Code_License-MIT-blue.svg)](LICENSE)
 [![Data License: CC BY 4.0](https://img.shields.io/badge/Data_License-CC_BY_4.0-green.svg)](LICENSE-data.md)
@@ -36,8 +37,11 @@
 python3 scripts/build_mirbiogen_v2_dataset.py
 python3 scripts/build_kinetic_halflife_and_tdmd_layers.py
 python3 scripts/build_web_explorer.py
+python3 scripts/build_user_manual.py
 python3 -m unittest discover -s tests -v
 ```
+
+> **Full Reference Documentation:** Read the [ArchWiki-Style User Manual (`USER_MANUAL.md`)](USER_MANUAL.md) locally or browse the formatted web manual with `1440 × 940` screen grabs at [https://siddugayam.github.io/miRBioGenAtlas/manual.html](https://siddugayam.github.io/miRBioGenAtlas/manual.html).
 
 ### 2. Instant command-line & REST JSON API variant triage (`213,940` substitutions)
 ```bash

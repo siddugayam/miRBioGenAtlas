@@ -15,7 +15,7 @@ This manual follows the **ArchWiki technical reference standard** combined with 
 4. [3D Structural Explorer, DMS Matrix and Clinical .VCF Triage](#structural-explorer)
 5. [Pan-Cancer Cohort Deconfounding and Syntenic Burden](#pancancer-deconfounding)
 6. [Small-RNA Cleavage (5p:3p), Kinetic mRNA Half-Life and ZSWIM8 TDMD](#small-rna-kinetics-tdmd)
-7. [Clinical Survival, HRD Scar and Single-Patient Molecular Tumour Board](#clinical-survival-mtb)
+7. [Clinical Survival, HRD Scar and Preclinical Multi-Omics Explorer](#clinical-survival-mtb)
 8. [Command-Line Interface Reference (man Style)](#cli-reference)
 9. [Input File Schemas and Static REST JSON/GMT API (v2)](#schemas-and-api)
 10. [Troubleshooting, Common Pitfalls and Citation](#troubleshooting)
@@ -101,6 +101,17 @@ python3 -W default -m unittest discover -s tests -v
 ```bash
 python3 -m http.server 8000 --directory docs
 # Open http://localhost:8000/ in your browser
+```
+
+### 2.5 Running via Cross-OS Container (Docker or Podman)
+
+A self-contained `Dockerfile` (`python:3.12-slim`) is provided at the repository root so the web server and command-line profilers run on Linux, macOS, or Windows without installing local dependencies:
+
+```bash
+docker build -t mirbiogenatlas:2.0.2 .
+docker run --rm -p 8000:8000 mirbiogenatlas:2.0.2
+# Or execute any CLI command directly inside the container:
+docker run --rm mirbiogenatlas:2.0.2 python3 scripts/query_variant.py chr8:140544242:C>T
 ```
 
 ---
@@ -251,7 +262,7 @@ Open **Small-RNA -> Score Custom miRNA & ORA (`#mir-custom`)** (or use `scripts/
 
 <a id="clinical-survival-mtb"></a>
 
-## 7. Clinical Survival, HRD Scar and Single-Patient Molecular Tumour Board
+## 7. Clinical Survival, HRD Scar and Preclinical Multi-Omics Explorer
 
 ### 7.1 Kaplan-Meier Survival Scrubber and Multivariable Breslow Cox Regression (`#clin-surv`)
 
@@ -267,17 +278,17 @@ Unstratified pan-cancer survival curves create severe Simpson's paradox artefact
 * **HRD Scar Coupling (`#hrd-gistic-plot`):** Focal `AGO2 +2` amplification tracks homologous recombination deficiency (`HRD` median `32.0` vs `13.0` diploid; $p = 3.23 \times 10^{-128}$), consistent with both Rad51/small-RNA DSB repair coupling and chr8q24 co-amplification in `BRCA1/2`-deficient high-grade serous carcinomas. Use the live `HRD Scar Cutoff` slider (clinical reference `>= 42`) to inspect `% >= cutoff` per `GISTIC2` state.
 * **DepMap Collateral Vulnerability & 266-Compound Screen (`#clin-drug`):** Homozygous/hemizygous `1p34.3` *AGO1/3/4* co-deletion increases *AGO2* CRISPR dependency (`DepMap Chronos` $p = 5.4 \times 10^{-4}$). Across `224,202` `CCLE/GDSC` dose-response curves (`266` oncology drugs), lineage-residualised $\ln(\text{IC}_{50})$ values prevent haematopoietic/solid-tumour baseline IC50 differences from masquerading as biomarker hits.
 
-### 7.3 Single-Patient Molecular Tumour Board (MTB) Simulator (`#clin-mtb`)
+### 7.3 Preclinical Multi-Omics & Cell-Line Pharmacogenomic Explorer (`#clin-mtb`)
 
-Open **Clinical & Biology -> Patient MTB (`#clin-mtb`)** to integrate coding variants (`.VCF`/HGVS), focal CNAs (`LIN28B_GAIN`, `AGO2_AMP_1P34_DEL`), `LIN28A/B` Z-score, `5p:3p` cleavage ratio, and clinical `HRD` score for an individual tumour case, returning:
+Open **Clinical & Biology -> Preclinical Multi-Omics (`#clin-mtb`)** to integrate coding variants (`.VCF`/HGVS), focal CNAs (`LIN28B_GAIN`, `AGO2_AMP_1P34_DEL`), `LIN28A/B` Z-score, `5p:3p` cleavage ratio, and `HRD` score for non-clinical research hypothesis generation, returning:
 1. Variant-level `ClinGen SVI` ACMG point classification and Two-Hit *DICER1* screening.
-2. Multivariable prognostic context, `1p34.3 -> AGO2` synthetic-lethality status, and `HRD` PARP/platinum context.
-3. Top lineage-deconfounded small-molecule sensitivities from the `266`-compound GDSC/CCLE screen, exportable as a structured `.JSON` report or `.SVG` chart.
+2. Multivariable prognostic context, `1p34.3 -> AGO2` synthetic-lethality status, and `HRD` context.
+3. Top lineage-deconfounded *in vitro* cell-line sensitivities from the `266`-compound GDSC/CCLE screen, exportable as `.JSON` or `.SVG`.
 
-> **Warning:** **Research Use Only (RUO).** ClinGen SVI computational point calibrations (`PP3`/`BP4`/`PM1`), survival hazard ratios, and preclinical cell-line `IC50` associations in miRBioGenAtlas are provided strictly for research and hypothesis generation and must not be used as standalone clinical diagnostic or treatment directives without accredited molecular pathology review.
+> **Warning:** **Non-Therapeutic Research Use Only.** `ClinGen SVI` computational point calibrations (`PP3`/`BP4`/`PM1`), survival hazard ratios, and *in vitro* cell-line `IC50` associations in miRBioGenAtlas are intended strictly for basic and preclinical research hypothesis generation and must never be used in a clinical therapeutic setting.
 
-![Single-Patient Molecular Tumour Board and Drug Actionability Simulator](docs/assets/manual/10_patient_mtb_and_pharmacogenomics.png)
-*Figure 10. Standalone Single-Patient Molecular Tumour Board simulator (`#clin-mtb`) integrating `DROSHA E1147K` (`PP3_Strong+PM1`), `6q16.3 LIN28B` gain, prognostic Cox context, and matched lineage-deconfounded compound sensitivities.*
+![Preclinical Multi-Omics and Cell-Line Pharmacogenomic Explorer](docs/assets/manual/10_patient_mtb_and_pharmacogenomics.png)
+*Figure 10. Preclinical Multi-Omics and Cell-Line Pharmacogenomic Explorer (`#clin-mtb`) integrating `DROSHA E1147K` (`PP3_Strong+PM1`), `6q16.3 LIN28B` gain, prognostic Cox context, and matched lineage-deconfounded compound sensitivities.*
 
 ---
 
@@ -368,7 +379,11 @@ All 20 static endpoints are served with zero rate limits from `https://siddugaya
 | `api/v2/genes/<GENE>.json` | Per-gene `GRCh38`/`GRCh37` CDS exons, TCGA variants, ClinVar P/LP calls, and full codon track (`DICER1.json` .. `TP53.json`) |
 
 ```bash
-# Fetch kinetic mRNA half-life and ZSWIM8 TDMD benchmarks over HTTPS
+# Run the modifiable Python Web-Services client template (zero third-party dependencies)
+curl -sLO https://siddugayam.github.io/miRBioGenAtlas/examples/mirbiogen_webservice_client.py
+python3 mirbiogen_webservice_client.py --gene DROSHA --codon 1147
+
+# Fetch kinetic mRNA half-life and ZSWIM8 TDMD benchmarks directly over HTTPS
 curl -sL https://siddugayam.github.io/miRBioGenAtlas/api/v2/kinetic_decay_and_tdmd.json | python3 -m json.tool | head -n 25
 ```
 

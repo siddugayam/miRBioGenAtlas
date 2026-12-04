@@ -554,10 +554,10 @@ def build_web_explorer():
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>miRBioGenAtlas — MicroRNA Biogenesis Structural &amp; Genomic Reference</title>
-<meta name="description" content="Open-access structural, genomic, and small-RNA reference of the human microRNA biogenesis machinery across 21,140 sequenced tumours and 213,940 3D missense variants.">
-<meta property="og:title" content="miRBioGenAtlas (v2.0.2) — Structural &amp; Pan-Cancer miRNA Biogenesis Reference">
-<meta property="og:description" content="Interactive 3D mutant rotamer viewer, 2D DMS saturation heatmap, GRCh38/GRCh37 VCF translator, 5p:3p small-RNA benchmarks, and static JSON API across 21,140 tumours.">
+<title>miRBioGenAtlas — Web Server for 3D Variant Biophysics, Cleavage Asymmetry &amp; TDMD Across Human miRNA Biogenesis</title>
+<meta name="description" content="Open-access web server for 3D structural variant interpretation, GRCh38/GRCh37 VCF triage, 5p:3p cleavage asymmetry, ZSWIM8 TDMD, and mRNA half-life decay across the human microRNA biogenesis machinery.">
+<meta property="og:title" content="miRBioGenAtlas (v2.0.2) — Human miRNA Biogenesis 3D Variant, Cleavage &amp; TDMD Web Server">
+<meta property="og:description" content="Interactive 3D mutant rotamer server, 2D DMS matrix, GRCh38/GRCh37 VCF triage, 5p:3p &amp; ZSWIM8 TDMD small-RNA scorer, mRNA half-life ORA, and REST Web Services.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://siddugayam.github.io/miRBioGenAtlas/">
 <meta name="twitter:card" content="summary_large_image">
@@ -2082,22 +2082,30 @@ def build_web_explorer():
 
     <div class="quick-Row">
       <button class="chip" onclick="loadPresetMutation('DICER1','E1705K')">DICER1 E1705K</button>
+      <button class="chip" onclick="loadPresetMutation('AGO2','G604R')" title="Mendelian Lessel-Kreienkamp neurodevelopmental variant (ClinVar 2* Pathogenic)">AGO2 G604R (Mendelian)</button>
       <button class="chip" onclick="runGlobalSearch('chr14:95094139:C>T')" title="Resolve GRCh38 VCF coordinate directly to 3D protein">chr14:95094139:C&gt;T</button>
       <button class="chip" onclick="loadPresetMutation('DROSHA','E1147K')">DROSHA E1147K</button>
-      <button class="chip" onclick="loadPresetMutation('TP53','R175H')">TP53 R175H</button>
       <button class="chip" onclick="openDmsLandscape()">2D DMS Heatmap</button>
       <button class="chip" onclick="openBatchTriage()">.VCF + ACMG Triage</button>
-      <button class="chip" onclick="openApiDocs()">API, .ipynb &amp; .GMT</button>
+      <button class="chip" onclick="openApiDocs()">Web Services &amp; .GMT</button>
       <button class="chip" onclick="openFormulaTab()">LaTeX Equations &rarr;</button>
     </div>
 
     <div class="stat-ribbon">
-      <span data-term="kpi_tumours"><strong>24,651</strong> tumours</span>
-      <span data-term="kpi_proteins"><strong>15</strong> proteins</span>
+      <span data-term="kpi_proteins"><strong>15</strong> human miRNA proteins</span>
       <span data-term="kpi_sat"><strong>213,940</strong> 3D variants</span>
       <span data-term="kpi_pdb"><strong>16</strong> PDB complexes</span>
-      <span data-term="gdsc_ic50_resid"><strong>266</strong> oncology drugs</span>
       <span data-term="kpi_auc"><strong>0.978</strong> ClinVar AUC</span>
+      <span><strong>21,324</strong> 4sU mRNA half-lives</span>
+      <span data-term="kpi_tumours"><strong>24,651</strong> cohort profiles</span>
+    </div>
+
+    <div class="stat-ribbon" style="margin-top:6px;font-size:11.5px;gap:14px;">
+      <span><strong>Open Licence:</strong> <a href="https://github.com/siddugayam/miRBioGenAtlas/blob/main/LICENSE" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:none;font-weight:600;">MIT (Code)</a> &middot; <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:none;font-weight:600;">CC BY 4.0 (Data)</a></span>
+      <span>No Login &middot; Zero Tracking Cookies</span>
+      <span><a href="examples/mirbiogen_webservice_client.py" download style="color:var(--accent);text-decoration:none;font-weight:600;">&#8681; Python Web-Service Template (<code>.py</code>)</a></span>
+      <span><a href="examples/sample_variants_grch38.vcf" download style="color:var(--accent);text-decoration:none;font-weight:600;">&#8681; Sample <code>.VCF</code></a> &middot; <a href="examples/sample_smallrna_rpm.tsv" download style="color:var(--accent);text-decoration:none;font-weight:600;">Sample <code>miRNA.tsv</code></a></span>
+      <span><a href="manual.html" target="_blank" rel="noopener" style="color:var(--emerald);text-decoration:none;font-weight:600;">Help &amp; Tutorial Manual &rarr;</a></span>
     </div>
   </div>
 </section>
@@ -2343,8 +2351,10 @@ def build_web_explorer():
               Upload .VCF
               <input type="file" id="vcf-file-input" accept=".vcf" style="display:none;" onchange="handleBatchFileSelect(this.files)">
             </label>
+            <button class="btn-subtle" style="height:34px;" onclick="loadBatchExample('mendelian')" title="Disease-agnostic sample: Mendelian AGO2 G604R + two-hit DICER1 + DROSHA E1147K + benign control">Sample: Mendelian &amp; 2-Hit .VCF</button>
             <button class="btn-subtle" style="height:34px;" onclick="loadBatchExample('twohit')" title="Germline DICER1 Q84* + somatic RNase IIIb E1705K + benign passenger K868R">Two-Hit DICER1 .VCF</button>
-            <button class="btn-subtle" style="height:34px;" onclick="loadBatchExample('pathway')" title="Multi-gene GRCh38 VCF across DICER1, DROSHA E1147K, and TP53 R175H">Pan-Pathway .VCF</button>
+            <a class="btn-subtle" href="examples/sample_variants_grch38.vcf" download style="height:34px;display:inline-flex;align-items:center;text-decoration:none;" title="Download raw sample VCFv4.2 file to inspect formatting">&#8681; Sample .VCF</a>
+            <button class="btn-subtle" style="height:34px;" onclick="copyCalculatorPermalink('vcf', this)" title="Copy bookmarkable URL to reproduce these interactive .VCF results">Bookmark Result Link</button>
             <button class="btn-subtle" style="height:34px;font-weight:600;color:var(--emerald);border-color:rgba(19,115,51,0.35);" onclick="runLocalOraFromVcfGenes()" title="Run built-in standalone hypergeometric ORA offline without external servers">Local ORA (.VCF)</button>
             <button class="btn-enrichr" style="height:34px;" onclick="sendBatchGenesToEnrichr()" title="Send altered genes from this .VCF directly to Ma'ayan Lab Enrichr">Enrichr (.VCF Genes) &#8599;</button>
             <button class="btn-subtle" style="height:34px;" onclick="downloadAnalysisNotebook('batch')" title="Export executable Jupyter Notebook (.ipynb) reproducing this .VCF triage">Export .ipynb</button>
@@ -2508,6 +2518,8 @@ def build_web_explorer():
               <input type="file" accept=".tsv,.csv,.txt" style="display:none;" onchange="handleCohortFileSelect(this.files)">
             </label>
             <button class="btn-subtle" style="height:34px;" onclick="loadCustomCohortDemo()">Demo: Unfiltered 24-Sample Cohort</button>
+            <a class="btn-subtle" href="examples/sample_cohort_cna_mut.tsv" download style="height:34px;display:inline-flex;align-items:center;text-decoration:none;" title="Download sample TSV cohort file to confirm required columns">&#8681; Sample .TSV</a>
+            <button class="btn-subtle" style="height:34px;" onclick="copyCalculatorPermalink('deconfound', this)" title="Copy bookmarkable URL to this interactive deconfounded output">Bookmark Result Link</button>
             <button class="btn-subtle" style="height:34px;" onclick="downloadContainerSVG('user-cohort-svg','miRBioGenAtlas_Cohort_Deconfounding.svg')">Export SVG</button>
             <button class="btn-subtle" style="height:34px;" onclick="exportUserCohortCSV()">Export Clean CSV</button>
           </div>
@@ -2794,6 +2806,8 @@ def build_web_explorer():
             <button class="btn-subtle" style="height:34px;" onclick="loadCustomMirnaDemo('dicer')">Demo: DICER1 IIIb vs WT</button>
             <button class="btn-subtle" style="height:34px;" onclick="loadCustomMirnaDemo('lin28')">Demo: LIN28B Wilms</button>
             <button class="btn-subtle" style="height:34px;" onclick="loadCustomMirnaDemo('tdmd')">Demo: CYRANO/NREP ZSWIM8 TDMD</button>
+            <a class="btn-subtle" href="examples/sample_smallrna_rpm.tsv" download style="height:34px;display:inline-flex;align-items:center;text-decoration:none;" title="Download raw sample small-RNA RPM TSV file">&#8681; Sample miRNA .TSV</a>
+            <button class="btn-subtle" style="height:34px;" onclick="copyCalculatorPermalink('mirna', this)" title="Copy bookmarkable URL to this interactive small-RNA cleavage &amp; TDMD output">Bookmark Result Link</button>
             <button class="btn-subtle" style="height:34px;" onclick="downloadContainerSVG('user-mirna-svg','miRBioGenAtlas_User_SmallRNA_5p3p.svg')">Export SVG</button>
             <button class="btn-subtle" style="height:34px;" onclick="exportUserMirnaCSV()">Export CSV</button>
           </div>
@@ -2829,6 +2843,8 @@ def build_web_explorer():
             <button class="btn-subtle" style="height:34px;" onclick="loadOraPreset('let7')">Preset: Derepressed 5p let-7 Targets</button>
             <button class="btn-subtle" style="height:34px;" onclick="loadOraPreset('mir200')">Preset: 3p miR-200 EMT Targets</button>
             <button class="btn-subtle" style="height:34px;" onclick="loadOraPreset('p53hrd')">Preset: miR-34 / 8q24 HRD Signature</button>
+            <a class="btn-subtle" href="examples/sample_target_genes.txt" download style="height:34px;display:inline-flex;align-items:center;text-decoration:none;" title="Download sample gene list file">&#8681; Sample Genes .TXT</a>
+            <button class="btn-subtle" style="height:34px;" onclick="copyCalculatorPermalink('ora', this)" title="Copy bookmarkable URL to this interactive ORA enrichment output">Bookmark ORA Link</button>
           </div>
           <div id="user-ora-svg" class="svg-track" style="margin-bottom:12px;"></div>
           <div class="table-wrap" style="max-height:280px;">
@@ -2857,7 +2873,7 @@ def build_web_explorer():
           <button class="seg-btn" onclick="switchSub('clin-sub', 'clin-gtex', this)">Germline &amp; GTEx</button>
           <button class="seg-btn" onclick="switchSub('clin-sub', 'clin-cptac', this)">Proteomics &amp; CRISPR</button>
           <button class="seg-btn" onclick="switchSub('clin-sub', 'clin-surv', this)">Survival &amp; HRD</button>
-          <button class="seg-btn" id="seg-clin-mtb" onclick="switchSub('clin-sub', 'clin-mtb', this); runPatientActionability();">Patient Actionability</button>
+          <button class="seg-btn" id="seg-clin-mtb" onclick="switchSub('clin-sub', 'clin-mtb', this); runPatientActionability();">Preclinical Multi-Omics</button>
         </div>
         <button class="guide-btn" onclick="openGuideDrawer('clinical')">&#9432; How this works</button>
       </div>
@@ -3223,15 +3239,16 @@ def build_web_explorer():
         <div class="card">
           <div class="card-head">
             <div>
-              <h2>Standalone Single-Patient Molecular Tumour Board &amp; Drug Actionability Simulator</h2>
-              <div class="meta-note" style="margin-top:2px;">Integrates coding variants (.VCF/HGVS), focal CNAs, 5p:3p small-RNA cleavage, HRD, and 266-compound lineage-deconfounded drug sensitivity locally in browser</div>
+              <h2>Preclinical Multi-Omics &amp; Cell-Line Pharmacogenomic Explorer (Research-Only CCLE/GDSC Screen)</h2>
+              <div class="meta-note" style="margin-top:2px;">Non-clinical research hypothesis generator &middot; Integrates coding variants (.VCF/HGVS), focal CNAs, 5p:3p cleavage, HRD, and in vitro 266-compound cell-line IC50 residuals (not for therapeutic decision-making)</div>
             </div>
             <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-              <button class="btn-subtle" onclick="loadMtbPreset('wilms')">Case 1: Wilms&rsquo; Tumour</button>
-              <button class="btn-subtle" onclick="loadMtbPreset('ppb')">Case 2: Two-Hit DICER1 PPB</button>
-              <button class="btn-subtle" onclick="loadMtbPreset('hgsoc')">Case 3: 8q24/1p34 Ovarian</button>
-              <button class="btn-subtle" onclick="downloadContainerSVG('mtb-drug-svg','miRBioGenAtlas_Patient_Actionability.svg')">Export SVG</button>
-              <button class="btn-action" onclick="exportMtbJson()">Export JSON Report</button>
+              <button class="btn-subtle" onclick="loadMtbPreset('wilms')">Example 1: DROSHA + LIN28B</button>
+              <button class="btn-subtle" onclick="loadMtbPreset('ppb')">Example 2: Two-Hit DICER1</button>
+              <button class="btn-subtle" onclick="loadMtbPreset('hgsoc')">Example 3: 8q24/1p34</button>
+              <button class="btn-subtle" onclick="copyCalculatorPermalink('preclinical', this)">Bookmark Link</button>
+              <button class="btn-subtle" onclick="downloadContainerSVG('mtb-drug-svg','miRBioGenAtlas_Preclinical_MultiOmics.svg')">Export SVG</button>
+              <button class="btn-action" onclick="exportMtbJson()">Export JSON</button>
             </div>
           </div>
           <div class="controls" style="margin-bottom:14px;padding:12px;background:var(--canvas);border:1px solid var(--line-soft);border-radius:10px;">
@@ -6025,7 +6042,19 @@ function openBatchTriage() {{
 }}
 
 function loadBatchExample(preset) {{
-  if (preset === 'pathway') {{
+  if (preset === 'mendelian') {{
+    document.getElementById('batch-input').value = [
+      '##fileformat=VCFv4.2',
+      '##reference=GRCh38',
+      '##sample=DiseaseAgnostic_Mendelian_and_TwoHit_Demo',
+      '#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO',
+      'chr8\t140544242\t.\tC\tT\t.\tPASS\tGENE=AGO2;CONTEXT=Mendelian_Lessel_Kreienkamp_Syndrome_p.Gly604Arg',
+      'chr14\t95132572\t.\tG\tA\t.\tPASS\tGENE=DICER1;HGVSp=p.Gln84Ter;CONTEXT=Truncating_LoF_Hit1',
+      'chr14\t95094139\trs121909225\tC\tT\t.\tPASS\tGENE=DICER1;HGVSp=p.Glu1705Lys;CONTEXT=RNaseIIIb_Pocket_Hit2',
+      'chr5\t31409348\t.\tC\tT\t.\tPASS\tGENE=DROSHA;HGVSp=p.Glu1147Lys;CONTEXT=Microprocessor_Metal_Pocket',
+      'chr14\t95108998\t.\tT\tC\t.\tPASS\tGENE=DICER1;HGVSp=p.Lys868Arg;CONTEXT=Benign_Polymorphism'
+    ].join('\\n');
+  }} else if (preset === 'pathway') {{
     document.getElementById('batch-input').value = [
       '##fileformat=VCFv4.2',
       '##reference=GRCh38',
@@ -6649,6 +6678,78 @@ function applyUrlState() {{
       openFormulaTab(kv.eq.toUpperCase());
       return;
     }}
+    if (kv.example) {{
+      const ex = kv.example.toLowerCase();
+      if (ex === 'vcf' || ex === 'mendelian') {{
+        switchTab('tab-variants', document.getElementById('btn-tab-variants'), true);
+        switchSub('exp-sub', 'exp-batch', document.getElementById('seg-exp-batch'));
+        loadBatchExample(ex === 'mendelian' ? 'mendelian' : 'twohit');
+        setTimeout(() => document.getElementById('exp-batch').scrollIntoView({{behavior: 'smooth', block: 'start'}}), 80);
+        return;
+      }}
+      if (ex === 'deconfound') {{
+        switchTab('tab-heatmap', document.getElementById('btn-tab-heatmap'), true);
+        switchSub('pc-sub', 'pc-custom', document.getElementById('seg-pc-custom'));
+        loadCustomCohortDemo();
+        setTimeout(() => document.getElementById('pc-custom').scrollIntoView({{behavior: 'smooth', block: 'start'}}), 80);
+        return;
+      }}
+      if (ex === 'mirna' || ex === 'tdmd') {{
+        switchTab('tab-mirna', document.getElementById('btn-tab-mirna'), true);
+        switchSub('mir-sub', 'mir-custom', document.getElementById('seg-mir-custom'));
+        loadCustomMirnaDemo(ex === 'tdmd' ? 'tdmd' : 'dicer');
+        setTimeout(() => document.getElementById('mir-custom').scrollIntoView({{behavior: 'smooth', block: 'start'}}), 80);
+        return;
+      }}
+      if (ex === 'ora') {{
+        switchTab('tab-mirna', document.getElementById('btn-tab-mirna'), true);
+        switchSub('mir-sub', 'mir-custom', document.getElementById('seg-mir-custom'));
+        loadOraPreset('let7');
+        setTimeout(() => document.getElementById('user-ora-input').scrollIntoView({{behavior: 'smooth', block: 'start'}}), 80);
+        return;
+      }}
+      if (ex === 'preclinical' || ex === 'multiomics') {{
+        switchTab('tab-clinical', document.getElementById('btn-tab-clinical'), true);
+        switchSub('clin-sub', 'clin-mtb', document.getElementById('seg-clin-mtb'));
+        loadMtbPreset('wilms');
+        setTimeout(() => document.getElementById('clin-mtb').scrollIntoView({{behavior: 'smooth', block: 'start'}}), 80);
+        return;
+      }}
+    }}
+    if (kv.job && kv.payload) {{
+      try {{
+        const decoded = decodeURIComponent(escape(atob(kv.payload)));
+        const jm = kv.job.toLowerCase();
+        if (jm === 'vcf') {{
+          switchTab('tab-variants', document.getElementById('btn-tab-variants'), true);
+          switchSub('exp-sub', 'exp-batch', document.getElementById('seg-exp-batch'));
+          document.getElementById('batch-input').value = decoded;
+          runBatchTriage();
+          return;
+        }}
+        if (jm === 'deconfound') {{
+          switchTab('tab-heatmap', document.getElementById('btn-tab-heatmap'), true);
+          switchSub('pc-sub', 'pc-custom', document.getElementById('seg-pc-custom'));
+          document.getElementById('user-cohort-input').value = decoded;
+          runUserCohortDeconfounder();
+          return;
+        }}
+        if (jm === 'mirna') {{
+          switchTab('tab-mirna', document.getElementById('btn-tab-mirna'), true);
+          switchSub('mir-sub', 'mir-custom', document.getElementById('seg-mir-custom'));
+          document.getElementById('user-mirna-input').value = decoded;
+          runUserMirnaScorer();
+          return;
+        }}
+        if (jm === 'ora') {{
+          switchTab('tab-mirna', document.getElementById('btn-tab-mirna'), true);
+          switchSub('mir-sub', 'mir-custom', document.getElementById('seg-mir-custom'));
+          document.getElementById('user-ora-input').value = decoded;
+          runStandaloneOraBrowser();
+          return;
+        }}
+      }} catch (err) {{}}
+    }}
     if (kv.tab) {{
       const tMap = {{
         explorer: ['tab-variants', 'btn-tab-variants'],
@@ -6673,6 +6774,33 @@ function openApiDocs() {{
   switchSub('doc-sub', 'doc-api', document.getElementById('seg-api'));
   renderApiSnippet();
   syncUrlHash('#tab=api');
+}}
+
+function copyCalculatorPermalink(mode, btn) {{
+  let hashStr = '#example=' + mode;
+  const boxMap = {{ vcf: 'batch-input', deconfound: 'user-cohort-input', mirna: 'user-mirna-input', ora: 'user-ora-input' }};
+  const boxId = boxMap[mode];
+  if (boxId) {{
+    const el = document.getElementById(boxId);
+    const txt = (el && el.value) ? el.value.trim() : '';
+    if (txt && txt.length <= 2800) {{
+      try {{
+        const b64 = btoa(unescape(encodeURIComponent(txt)));
+        hashStr = '#job=' + mode + '&payload=' + encodeURIComponent(b64);
+      }} catch (err) {{}}
+    }}
+  }}
+  syncUrlHash(hashStr);
+  const fullUrl = window.location.origin + window.location.pathname + hashStr;
+  if (navigator.clipboard) {{
+    const orig = btn ? btn.textContent : '';
+    navigator.clipboard.writeText(fullUrl).then(() => {{
+      if (btn) {{
+        btn.textContent = 'Link Copied ✓';
+        setTimeout(() => {{ btn.textContent = orig; }}, 1500);
+      }}
+    }});
+  }}
 }}
 
 function renderApiSnippet() {{

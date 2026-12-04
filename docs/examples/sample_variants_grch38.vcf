@@ -1,0 +1,11 @@
+##fileformat=VCFv4.2
+##reference=GRCh38
+##source=miRBioGenAtlas_v2.0.2_DiseaseAgnostic_Sample_VCF
+##INFO=<ID=GENE,Number=1,Type=String,Description="HGNC Gene Symbol">
+##INFO=<ID=CONTEXT,Number=1,Type=String,Description="Biological or genetic context">
+#CHROM	POS	ID	REF	ALT	QUAL	FILTER	INFO
+chr8	140544242	.	C	T	.	PASS	GENE=AGO2;CONTEXT=Mendelian_Lessel_Kreienkamp_Neurodevelopmental_Hotspot_p.Gly604Arg
+chr14	95132572	.	G	A	.	PASS	GENE=DICER1;CONTEXT=Constitutional_Truncating_LoF_Hit1
+chr14	95094139	rs121909225	C	T	.	PASS	GENE=DICER1;CONTEXT=RNaseIIIb_Catalytic_Pocket_Hit2_p.Glu1705Lys
+chr5	31409348	.	C	T	.	PASS	GENE=DROSHA;CONTEXT=Microprocessor_RNaseIIIb_Metal_Pocket_p.Glu1147Lys
+chr14	95108998	.	T	C	.	PASS	GENE=DICER1;CONTEXT=Tolerated_Benign_Missense_Control_p.Lys868Arg

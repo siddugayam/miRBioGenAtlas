@@ -132,6 +132,17 @@ python3 -W default -m unittest discover -s tests -v
 ```bash
 python3 -m http.server 8000 --directory docs
 # Open http://localhost:8000/ in your browser
+```
+
+### 2.5 Running via Cross-OS Container (Docker or Podman)
+
+A self-contained `Dockerfile` (`python:3.12-slim`) is provided at the repository root so the web server and command-line profilers run on Linux, macOS, or Windows without installing local dependencies:
+
+```bash
+docker build -t mirbiogenatlas:2.0.2 .
+docker run --rm -p 8000:8000 mirbiogenatlas:2.0.2
+# Or execute any CLI command directly inside the container:
+docker run --rm mirbiogenatlas:2.0.2 python3 scripts/query_variant.py chr8:140544242:C>T
 ```""",
         "html": """<h3 id="install-reqs">2.1 System Requirements</h3>
 <ul>
@@ -164,7 +175,14 @@ python3 scripts/build_user_manual.py</code></pre>
   <p>Opening <code>docs/index.html</code> via <code>file://</code> renders the preloaded <code>DICER1</code> 3D scene and all pan-cancer, small-RNA, and clinical plots, whereas browser security policies block lazy <code>fetch()</code> calls to per-gene saturation shards (<code>docs/sat_shards/*.json</code>) on <code>file://</code> origins. Launch a local static HTTP server for unrestricted offline multi-gene browsing:</p>
 </div>
 <pre class="arch-code"><code>python3 -m http.server 8000 --directory docs
-# Navigate to http://localhost:8000/</code></pre>"""
+# Navigate to http://localhost:8000/</code></pre>
+
+<h3 id="install-docker">2.5 Running via Cross-OS Container (Docker or Podman)</h3>
+<p>A zero-dependency <code>Dockerfile</code> is included at the repository root so both the web application and CLI profilers run across Linux, macOS, and Windows without local software installation:</p>
+<pre class="arch-code"><code>docker build -t mirbiogenatlas:2.0.2 .
+docker run --rm -p 8000:8000 mirbiogenatlas:2.0.2
+# Execute CLI variant lookup inside the container:
+docker run --rm mirbiogenatlas:2.0.2 python3 scripts/query_variant.py chr8:140544242:C&gt;T</code></pre>"""
     },
     {
         "num": "3",
@@ -449,7 +467,7 @@ Open **Small-RNA -> Score Custom miRNA & ORA (`#mir-custom`)** (or use `scripts/
     {
         "num": "7",
         "id": "clinical-survival-mtb",
-        "title": "Clinical Survival, HRD Scar and Single-Patient Molecular Tumour Board",
+        "title": "Clinical Survival, HRD Scar and Preclinical Multi-Omics Explorer",
         "md": """### 7.1 Kaplan-Meier Survival Scrubber and Multivariable Breslow Cox Regression (`#clin-surv`)
 
 Unstratified pan-cancer survival curves create severe Simpson's paradox artefacts whenever an alteration is enriched in aggressive histologies (for example `AGO2 +2` in `OV` or `LIN28B` reactivation in `ESCA`/`OV`). In **Clinical & Biology -> Survival & HRD (`#clin-surv`)**:
@@ -464,17 +482,17 @@ Unstratified pan-cancer survival curves create severe Simpson's paradox artefact
 * **HRD Scar Coupling (`#hrd-gistic-plot`):** Focal `AGO2 +2` amplification tracks homologous recombination deficiency (`HRD` median `32.0` vs `13.0` diploid; $p = 3.23 \\times 10^{-128}$), consistent with both Rad51/small-RNA DSB repair coupling and chr8q24 co-amplification in `BRCA1/2`-deficient high-grade serous carcinomas. Use the live `HRD Scar Cutoff` slider (clinical reference `>= 42`) to inspect `% >= cutoff` per `GISTIC2` state.
 * **DepMap Collateral Vulnerability & 266-Compound Screen (`#clin-drug`):** Homozygous/hemizygous `1p34.3` *AGO1/3/4* co-deletion increases *AGO2* CRISPR dependency (`DepMap Chronos` $p = 5.4 \\times 10^{-4}$). Across `224,202` `CCLE/GDSC` dose-response curves (`266` oncology drugs), lineage-residualised $\\ln(\\text{IC}_{50})$ values prevent haematopoietic/solid-tumour baseline IC50 differences from masquerading as biomarker hits.
 
-### 7.3 Single-Patient Molecular Tumour Board (MTB) Simulator (`#clin-mtb`)
+### 7.3 Preclinical Multi-Omics & Cell-Line Pharmacogenomic Explorer (`#clin-mtb`)
 
-Open **Clinical & Biology -> Patient MTB (`#clin-mtb`)** to integrate coding variants (`.VCF`/HGVS), focal CNAs (`LIN28B_GAIN`, `AGO2_AMP_1P34_DEL`), `LIN28A/B` Z-score, `5p:3p` cleavage ratio, and clinical `HRD` score for an individual tumour case, returning:
+Open **Clinical & Biology -> Preclinical Multi-Omics (`#clin-mtb`)** to integrate coding variants (`.VCF`/HGVS), focal CNAs (`LIN28B_GAIN`, `AGO2_AMP_1P34_DEL`), `LIN28A/B` Z-score, `5p:3p` cleavage ratio, and `HRD` score for non-clinical research hypothesis generation, returning:
 1. Variant-level `ClinGen SVI` ACMG point classification and Two-Hit *DICER1* screening.
-2. Multivariable prognostic context, `1p34.3 -> AGO2` synthetic-lethality status, and `HRD` PARP/platinum context.
-3. Top lineage-deconfounded small-molecule sensitivities from the `266`-compound GDSC/CCLE screen, exportable as a structured `.JSON` report or `.SVG` chart.
+2. Multivariable prognostic context, `1p34.3 -> AGO2` synthetic-lethality status, and `HRD` context.
+3. Top lineage-deconfounded *in vitro* cell-line sensitivities from the `266`-compound GDSC/CCLE screen, exportable as `.JSON` or `.SVG`.
 
-> **Warning:** **Research Use Only (RUO).** ClinGen SVI computational point calibrations (`PP3`/`BP4`/`PM1`), survival hazard ratios, and preclinical cell-line `IC50` associations in miRBioGenAtlas are provided strictly for research and hypothesis generation and must not be used as standalone clinical diagnostic or treatment directives without accredited molecular pathology review.
+> **Warning:** **Non-Therapeutic Research Use Only.** `ClinGen SVI` computational point calibrations (`PP3`/`BP4`/`PM1`), survival hazard ratios, and *in vitro* cell-line `IC50` associations in miRBioGenAtlas are intended strictly for basic and preclinical research hypothesis generation and must never be used in a clinical therapeutic setting.
 
-![Single-Patient Molecular Tumour Board and Drug Actionability Simulator](docs/assets/manual/10_patient_mtb_and_pharmacogenomics.png)
-*Figure 10. Standalone Single-Patient Molecular Tumour Board simulator (`#clin-mtb`) integrating `DROSHA E1147K` (`PP3_Strong+PM1`), `6q16.3 LIN28B` gain, prognostic Cox context, and matched lineage-deconfounded compound sensitivities.*""",
+![Preclinical Multi-Omics and Cell-Line Pharmacogenomic Explorer](docs/assets/manual/10_patient_mtb_and_pharmacogenomics.png)
+*Figure 10. Preclinical Multi-Omics and Cell-Line Pharmacogenomic Explorer (`#clin-mtb`) integrating `DROSHA E1147K` (`PP3_Strong+PM1`), `6q16.3 LIN28B` gain, prognostic Cox context, and matched lineage-deconfounded compound sensitivities.*""",
         "html": """<h3 id="clin-survival">7.1 Kaplan-Meier Survival Scrubber and Multivariable Breslow Cox Regression (<code>#clin-surv</code>)</h3>
 <p>Pooling heterogeneous tumour types into unstratified pan-cancer survival curves introduces Simpson's paradox whenever an alteration concentrates in lethal histologies. In <strong>Clinical &amp; Biology &rarr; Survival &amp; HRD (<code>#clin-surv</code>)</strong>:</p>
 <ul>
@@ -493,17 +511,17 @@ Open **Clinical & Biology -> Patient MTB (`#clin-mtb`)** to integrate coding var
   <li><strong>DepMap &amp; GDSC/CCLE Pharmacogenomics (<code>#clin-drug</code>):</strong> <code>1p34.3</code> <i>AGO1/3/4</i> co-loss heightens <i>AGO2</i> CRISPR dependency (<i>p</i> = 5.4 &times; 10<sup>&minus;4</sup>), and all <code>266</code> oncology compounds (<code>224,202</code> curves) are tested on lineage-deconfounded <code>ln(IC50)</code> residuals.</li>
 </ul>
 
-<h3 id="clin-mtb">7.3 Single-Patient Molecular Tumour Board (MTB) Simulator (<code>#clin-mtb</code>)</h3>
-<p>Open <strong>Clinical &amp; Biology &rarr; Patient MTB (<code>#clin-mtb</code>)</strong> to combine patient variants, focal CNA state, <code>LIN28A/B</code> expression Z-score, <code>5p:3p</code> cleavage shift, and HRD scar into an integrated variant/prognostic/pharmacogenomic summary exportable as <code>.JSON</code> or <code>.SVG</code>.</p>
+<h3 id="clin-mtb">7.3 Preclinical Multi-Omics &amp; Cell-Line Pharmacogenomic Explorer (<code>#clin-mtb</code>)</h3>
+<p>Open <strong>Clinical &amp; Biology &rarr; Preclinical Multi-Omics (<code>#clin-mtb</code>)</strong> to combine coding variants, focal CNA state, <code>LIN28A/B</code> expression Z-score, <code>5p:3p</code> cleavage shift, and HRD scar into an integrated non-clinical variant/prognostic/cell-line pharmacogenomic summary exportable as <code>.JSON</code> or <code>.SVG</code>.</p>
 
 <div class="arch-box arch-warning">
-  <div class="arch-box-title">Warning (Research Use Only)</div>
-  <p><code>ClinGen SVI</code> computational point calibrations (<code>PP3</code>/<code>BP4</code>/<code>PM1</code>), survival hazard ratios, and preclinical cell-line <code>IC50</code> sensitivities in miRBioGenAtlas are intended strictly for research and hypothesis generation and must not be used for direct clinical decision-making without accredited molecular pathology review.</p>
+  <div class="arch-box-title">Warning (Non-Therapeutic Research Use Only)</div>
+  <p><code>ClinGen SVI</code> computational point calibrations (<code>PP3</code>/<code>BP4</code>/<code>PM1</code>), survival hazard ratios, and <i>in vitro</i> cell-line <code>IC50</code> sensitivities in miRBioGenAtlas are provided strictly for preclinical research and hypothesis generation and must never be used for clinical therapy selection.</p>
 </div>
 
 <figure class="manual-shot">
-  <img src="assets/manual/10_patient_mtb_and_pharmacogenomics.png" alt="Single-Patient Molecular Tumour Board Simulator" onclick="openManualLightbox(this)">
-  <figcaption><strong>Figure 10.</strong> Single-Patient Molecular Tumour Board simulator (<code>#clin-mtb</code>) integrating <code>DROSHA E1147K</code> (<code>PP3_Strong+PM1</code>), <code>6q16.3 LIN28B</code> gain, multivariable survival context, and lineage-deconfounded compound sensitivities.</figcaption>
+  <img src="assets/manual/10_patient_mtb_and_pharmacogenomics.png" alt="Preclinical Multi-Omics and Cell-Line Pharmacogenomic Explorer" onclick="openManualLightbox(this)">
+  <figcaption><strong>Figure 10.</strong> Preclinical Multi-Omics and Cell-Line Pharmacogenomic Explorer (<code>#clin-mtb</code>) integrating <code>DROSHA E1147K</code> (<code>PP3_Strong+PM1</code>), <code>6q16.3 LIN28B</code> gain, multivariable survival context, and lineage-deconfounded cell-line compound sensitivities.</figcaption>
 </figure>"""
     },
     {
@@ -630,13 +648,18 @@ All 20 static endpoints are served with zero rate limits from `https://siddugaya
 | `api/v2/genes/<GENE>.json` | Per-gene `GRCh38`/`GRCh37` CDS exons, TCGA variants, ClinVar P/LP calls, and full codon track (`DICER1.json` .. `TP53.json`) |
 
 ```bash
-# Fetch kinetic mRNA half-life and ZSWIM8 TDMD benchmarks over HTTPS
+# Run the modifiable Python Web-Services client template (zero third-party dependencies)
+curl -sLO https://siddugayam.github.io/miRBioGenAtlas/examples/mirbiogen_webservice_client.py
+python3 mirbiogen_webservice_client.py --gene DROSHA --codon 1147
+
+# Fetch kinetic mRNA half-life and ZSWIM8 TDMD benchmarks directly over HTTPS
 curl -sL https://siddugayam.github.io/miRBioGenAtlas/api/v2/kinetic_decay_and_tdmd.json | python3 -m json.tool | head -n 25
 ```""",
-        "html": """<h3 id="schemas-files">9.1 Input File Format Specifications</h3>
+        "html": """<h3 id="schemas-files">9.1 Input File Format Specifications &amp; Downloadable Sample Data</h3>
+<p>Downloadable reference input files are provided so users can verify exact column and delimiter conventions prior to uploading their own data:</p>
 <ol>
-  <li><strong>Clinical / Somatic <code>.VCF</code> (<code>#exp-batch</code>):</strong> Uncompressed <code>VCFv4.1</code>/<code>v4.2</code> (<code>#CHROM POS ID REF ALT ...</code>) in <code>GRCh38</code> or <code>GRCh37</code>/<code>hg19</code>, or line-separated <code>chr:pos:ref&gt;alt</code> / <code>HGVSc</code> / <code>HGVSp</code> strings.</li>
-  <li><strong>Custom Cohort CNA + Mutation Table (<code>#pc-custom</code> &amp; <code>deconfound</code>):</strong> TSV or CSV containing:
+  <li><strong>Mendelian, Cellular &amp; Somatic <code>.VCF</code> (<code>#exp-batch</code> &middot; <a href="examples/sample_variants_grch38.vcf" download><code>examples/sample_variants_grch38.vcf</code></a>):</strong> Uncompressed <code>VCFv4.1</code>/<code>v4.2</code> (<code>#CHROM POS ID REF ALT ...</code>) in <code>GRCh38</code> or <code>GRCh37</code>/<code>hg19</code>, or line-separated <code>chr:pos:ref&gt;alt</code> / <code>HGVSc</code> / <code>HGVSp</code> strings.</li>
+  <li><strong>Custom Cohort CNA + Mutation Table (<code>#pc-custom</code> &middot; <a href="examples/sample_cohort_cna_mut.tsv" download><code>examples/sample_cohort_cna_mut.tsv</code></a>):</strong> TSV or CSV containing:
     <ul>
       <li><code>sampleId</code> (aliases: <code>Sample_ID</code>, <code>sample</code>)</li>
       <li><code>geneSymbol</code> (aliases: <code>Gene</code>, <code>Hugo_Symbol</code>)</li>
@@ -645,26 +668,29 @@ curl -sL https://siddugayam.github.io/miRBioGenAtlas/api/v2/kinetic_decay_and_td
       <li>Optional <code>tmb</code> in <code>mut/Mb</code> or binary <code>isHypermutated</code></li>
     </ul>
   </li>
-  <li><strong>Custom Mature Small-RNA Matrix (<code>#mir-custom</code> &amp; <code>mirna</code>):</strong> Wide TSV or CSV with mature miRBase IDs in column 1 (<code>hsa-let-7a-5p</code>, <code>hsa-let-7a-3p</code>, <code>hsa-miR-7-5p</code>, <code>hsa-miR-7-1-3p</code>, <code>hsa-miR-451a</code>, ...) and linear RPM or read counts in columns <code>2..K</code>.</li>
+  <li><strong>Custom Mature Small-RNA Matrix (<code>#mir-custom</code> &middot; <a href="examples/sample_smallrna_rpm.tsv" download><code>examples/sample_smallrna_rpm.tsv</code></a>):</strong> Wide TSV or CSV with mature miRBase IDs in column 1 (<code>hsa-let-7a-5p</code>, <code>hsa-let-7a-3p</code>, <code>hsa-miR-7-5p</code>, <code>hsa-miR-7-1-3p</code>, <code>hsa-miR-451a</code>, ...) and linear RPM or read counts in columns <code>2..K</code>.</li>
+  <li><strong>Target Gene List for Offline Hypergeometric ORA (<code>#mir-custom</code> &middot; <a href="examples/sample_target_genes.txt" download><code>examples/sample_target_genes.txt</code></a>):</strong> Newline-, space-, or comma-separated HGNC human gene symbols.</li>
 </ol>
 
-<h3 id="schemas-api">9.2 Static CORS-Open REST JSON and GMT Endpoints (<code>docs/api/v2/</code>)</h3>
-<p>All 20 static endpoints are served directly over HTTPS from <code>https://siddugayam.github.io/miRBioGenAtlas/api/v2/</code>:</p>
+<h3 id="schemas-api">9.2 Web Services Directory (<code>/api/v2/</code>) &amp; Modifiable Python Template Script</h3>
+<p>All 21 static CORS-open endpoints are served over HTTPS from <code>https://siddugayam.github.io/miRBioGenAtlas/api/v2/</code> with zero login or rate limits. Download the modifiable Python 3 client template directly at <a href="examples/mirbiogen_webservice_client.py" download><strong><code>examples/mirbiogen_webservice_client.py</code></strong></a>.</p>
 <table class="wikitable">
   <thead>
-    <tr><th>Endpoint Path</th><th>Contents</th></tr>
+    <tr><th>Access URL (Relative to <code>https://siddugayam.github.io/miRBioGenAtlas/</code>)</th><th>Description</th></tr>
   </thead>
   <tbody>
-    <tr><td><code>api/v2/index.json</code></td><td>Version manifest (<code>v2.0.2</code>), Zenodo DOI, and endpoint directory</td></tr>
-    <tr><td><code>api/v2/panel.json</code></td><td>15-gene MANE Select metadata, Cryo-EM/X-ray PDB IDs, <code>gnomAD v4</code> constraint, and <code>GTEx</code> &tau;</td></tr>
-    <tr><td><code>api/v2/pancancer.json</code></td><td>32-study synteny-aware pathway burden and <code>480</code> gene-study alteration frequencies</td></tr>
-    <tr><td><code>api/v2/kinetic_decay_and_tdmd.json</code></td><td><code>126</code>-gene Saluki half-life catalog, <code>15</code> kinetic decay benchmarks, and <code>8</code> <code>ZSWIM8</code> TDMD benchmarks</td></tr>
-    <tr><td><code>api/v2/pediatric_and_drugs.json</code></td><td><code>3,511</code>-tumour pediatric replication and <code>266</code>-drug GDSC/CCLE pharmacogenomic hits</td></tr>
-    <tr><td><code>api/v2/miRBioGenAtlas_gene_sets.gmt</code></td><td>MSigDB/GSEA/<code>fgsea</code>-ready <code>.GMT</code> gene sets (<code>19</code> biogenesis, <code>5p</code>/<code>3p</code> regulon &amp; TDMD sets)</td></tr>
-    <tr><td><code>api/v2/genes/&lt;GENE&gt;.json</code></td><td>Per-gene <code>GRCh38</code>/<code>GRCh37</code> CDS exons, TCGA calls, ClinVar P/LP calls, and full codon track (<code>DICER1.json</code> .. <code>TP53.json</code>)</td></tr>
+    <tr><td><a href="api/v2/index.json"><code>api/v2/index.json</code></a></td><td>Service directory, version manifest (<code>v2.0.2</code>), and Zenodo DOI</td></tr>
+    <tr><td><a href="api/v2/panel.json"><code>api/v2/panel.json</code></a></td><td>15-gene MANE Select metadata, Cryo-EM/X-ray PDB IDs, <code>gnomAD v4</code> constraint, and <code>GTEx</code> &tau;</td></tr>
+    <tr><td><a href="api/v2/pancancer.json"><code>api/v2/pancancer.json</code></a></td><td>32-study synteny-aware pathway burden and <code>480</code> gene-study alteration frequencies</td></tr>
+    <tr><td><a href="api/v2/kinetic_decay_and_tdmd.json"><code>api/v2/kinetic_decay_and_tdmd.json</code></a></td><td><code>126</code>-gene Saluki 4sU half-life catalog, <code>15</code> kinetic decay benchmarks, and <code>8</code> <code>ZSWIM8</code> TDMD benchmarks</td></tr>
+    <tr><td><a href="api/v2/pediatric_and_drugs.json"><code>api/v2/pediatric_and_drugs.json</code></a></td><td><code>3,511</code>-sample pediatric replication and <code>266</code>-compound GDSC/CCLE cell-line pharmacogenomic benchmarks</td></tr>
+    <tr><td><a href="api/v2/miRBioGenAtlas_gene_sets.gmt"><code>api/v2/miRBioGenAtlas_gene_sets.gmt</code></a></td><td>MSigDB/GSEA/<code>fgsea</code>-ready <code>.GMT</code> gene sets (<code>19</code> biogenesis, <code>5p</code>/<code>3p</code> regulon &amp; TDMD sets)</td></tr>
+    <tr><td><code>api/v2/genes/&lt;GENE&gt;.json</code> (15 endpoints)</td><td>Per-gene <code>GRCh38</code>/<code>GRCh37</code> CDS exons, ClinVar P/LP assertions, somatic calls &amp; full codon biophysical track: <a href="api/v2/genes/DROSHA.json"><code>DROSHA</code></a>, <a href="api/v2/genes/DGCR8.json"><code>DGCR8</code></a>, <a href="api/v2/genes/XPO5.json"><code>XPO5</code></a>, <a href="api/v2/genes/DICER1.json"><code>DICER1</code></a>, <a href="api/v2/genes/TARBP2.json"><code>TARBP2</code></a>, <a href="api/v2/genes/PRKRA.json"><code>PRKRA</code></a>, <a href="api/v2/genes/AGO1.json"><code>AGO1</code></a>, <a href="api/v2/genes/AGO2.json"><code>AGO2</code></a>, <a href="api/v2/genes/AGO3.json"><code>AGO3</code></a>, <a href="api/v2/genes/AGO4.json"><code>AGO4</code></a>, <a href="api/v2/genes/LIN28A.json"><code>LIN28A</code></a>, <a href="api/v2/genes/LIN28B.json"><code>LIN28B</code></a>, <a href="api/v2/genes/SMAD2.json"><code>SMAD2</code></a>, <a href="api/v2/genes/SMAD4.json"><code>SMAD4</code></a>, <a href="api/v2/genes/TP53.json"><code>TP53</code></a></td></tr>
   </tbody>
 </table>
-<pre class="arch-code"><code>curl -sL https://siddugayam.github.io/miRBioGenAtlas/api/v2/kinetic_decay_and_tdmd.json | python3 -m json.tool | head -n 25</code></pre>"""
+<pre class="arch-code"><code># Download and run the modifiable Python Web-Services client template
+curl -sLO https://siddugayam.github.io/miRBioGenAtlas/examples/mirbiogen_webservice_client.py
+python3 mirbiogen_webservice_client.py --gene DROSHA --codon 1147</code></pre>"""
     },
     {
         "num": "10",
@@ -1197,15 +1223,16 @@ def build_html() -> str:
     </div>
 
     <aside class="arch-related" aria-label="Related resources">
-      <div class="arch-related-head">Quick Jump &amp; Resources</div>
+      <div class="arch-related-head">Interactive Sample Outputs</div>
       <ul>
-        <li><a href="index.html">Live 3D &amp; Cohort Explorer</a></li>
-        <li><a href="index.html#variant=DICER1:E1705K">Preset: <code>DICER1 E1705K</code> (3D)</a></li>
-        <li><a href="index.html#tab=mirna">Kinetic <i>t</i><sub>1/2</sub> &amp; <code>ZSWIM8</code> TDMD</a></li>
-        <li><a href="index.html#tab=clinical">Survival Scrubber &amp; Patient MTB</a></li>
-        <li><a href="api/v2/miRBioGenAtlas_gene_sets.gmt">Download <code>.GMT</code> Gene Sets</a></li>
-        <li><a href="api/v2/kinetic_decay_and_tdmd.json">Kinetic &amp; TDMD JSON API</a></li>
-        <li><a href="https://doi.org/10.5281/zenodo.24455067" target="_blank" rel="noopener">Frozen Snapshot Archive (DOI)</a></li>
+        <li><a href="index.html#variant=AGO2:G604R">Sample 3D: <code>AGO2 G604R</code> (Mendelian)</a></li>
+        <li><a href="index.html#variant=DICER1:E1705K">Sample 3D: <code>DICER1 E1705K</code> (7XW2)</a></li>
+        <li><a href="index.html#example=mendelian">Sample Output: <code>.VCF</code> ACMG Triage</a></li>
+        <li><a href="index.html#example=tdmd">Sample Output: <code>5p:3p</code> &amp; <code>ZSWIM8</code> TDMD</a></li>
+        <li><a href="index.html#example=deconfound">Sample Output: Cohort Deconfounder</a></li>
+        <li><a href="index.html#example=ora">Sample Output: Offline Regulon ORA</a></li>
+        <li><a href="examples/mirbiogen_webservice_client.py" download>Download Python Client (<code>.py</code>)</a></li>
+        <li><a href="examples/sample_variants_grch38.vcf" download>Download Sample <code>.VCF</code></a></li>
       </ul>
     </aside>
 

@@ -1,0 +1,12 @@
+sampleId	geneSymbol	gistic2	nonsynMut	tmb
+Sample_01_1p34_SyntenicDel	AGO1	-2	0	2.4
+Sample_01_1p34_SyntenicDel	AGO3	-2	0	2.4
+Sample_01_1p34_SyntenicDel	AGO4	-2	0	2.4
+Sample_02_8q_ShallowArmGain	AGO2	1	0	3.1
+Sample_03_8q24_FocalAmp	AGO2	2	0	4.0
+Sample_04_Hypermutator_Passenger	DICER1	0	R944Q	68.5
+Sample_05_Catalytic_RNaseIIIb	DICER1	0	E1705K	1.8
+Sample_06_Microprocessor_Pocket	DROSHA	0	E1147K	0.9
+Sample_07_Diploid_WT	DICER1	0	0	1.5
+Sample_08_18q21_SyntenicDel	SMAD2	-2	0	3.6
+Sample_08_18q21_SyntenicDel	SMAD4	-2	0	3.6

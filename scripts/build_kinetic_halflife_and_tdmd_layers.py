@@ -225,9 +225,7 @@ def main():
         if tg not in top_axis_genes:
             top_axis_genes.append(tg)
 
-    # -------------------------------------------------------------------------
     # 1. Build Gene-Level mRNA Half-Life, 3'UTR & TargetScan Seed Catalog
-    # -------------------------------------------------------------------------
     panel_syms = ["DROSHA", "DGCR8", "XPO5", "DICER1", "TARBP2", "PRKRA", "AGO1", "AGO2", "AGO3", "AGO4", "LIN28A", "LIN28B", "SMAD2", "SMAD4", "TP53"]
     decay_syms = ["ZSWIM8", "CUL3", "TNRC6A", "CNOT1"]
     trig_syms = ["OIP5-AS1", "SERPINE1", "NREP", "BCL2L11", "SDC2", "SSR1"]
@@ -279,9 +277,7 @@ def main():
         w.writerows(catalog_rows)
     print(f"1. Wrote {cat_path.name}: {len(catalog_rows)} genes")
 
-    # -------------------------------------------------------------------------
     # 2. Build Kinetic mRNA Half-Life & Lineage+CNA-Deconfounded Target Decay Benchmarks
-    # -------------------------------------------------------------------------
     kinetic_specs = [
         ("K1_mir200c_3p_to_ZEB1", "hsa-miR-200c-3p", "ZEB1", "3p_Seed_Target (8 conserved miR-200 sites)"),
         ("K2_mir200c_3p_to_ZEB2", "hsa-miR-200c-3p", "ZEB2", "3p_Seed_Target (9 conserved miR-200 sites)"),
@@ -366,9 +362,7 @@ def main():
         w.writerows(kinetic_rows)
     print(f"2. Wrote {kin_path.name}: {len(kinetic_rows)} kinetic target-decay benchmarks")
 
-    # -------------------------------------------------------------------------
     # 3. Build Pan-Cancer ZSWIM8 & Trigger-RNA TDMD Benchmarks
-    # -------------------------------------------------------------------------
     def hairpin_ratio(s, guide, passengers):
         if guide not in mir_log2.get(s, {}):
             return None

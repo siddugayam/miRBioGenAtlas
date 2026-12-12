@@ -92,7 +92,7 @@ def http_json(method, path_or_url, params=None, body=None, timeout=90, retries=4
             err_body = ""
             try:
                 err_body = e.read().decode("utf-8")[:300]
-            except Exception:
+            except (OSError, UnicodeDecodeError, AttributeError):
                 pass
             raise RuntimeError(f"HTTP {e.code} on {method} {url}: {err_body}") from e
         except Exception as e:
@@ -156,7 +156,7 @@ def fetch_armlevel_cna(arm_profile_id, sample_ids):
             if isinstance(res, list) and len(res) > 0:
                 sample_set = set(sample_ids)
                 return [r for r in res if r.get("sampleId") in sample_set]
-        except Exception:
+        except (urllib.error.URLError, TimeoutError, OSError, RuntimeError, ValueError):
             continue
     return []
 
@@ -182,7 +182,7 @@ def fetch_structural_variants(sv_profile_id, sample_ids):
             res = http_json(method, path, params=params, body=body, timeout=60, retries=2)
             if isinstance(res, list):
                 return [r for r in res if r.get("sampleId") in sample_set]
-        except Exception:
+        except (urllib.error.URLError, TimeoutError, OSError, RuntimeError, ValueError):
             continue
     return []
 

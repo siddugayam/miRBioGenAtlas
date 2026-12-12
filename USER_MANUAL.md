@@ -1,4 +1,4 @@
-# miRBioGenAtlas (`v2.0.2`): User Manual (ArchWiki Reference Edition)
+# miRBioGenAtlas (`v2.0.2`): user manual (ArchWiki reference edition)
 
 > **Portal:** https://siddugayam.github.io/miRBioGenAtlas/  
 > **Web Manual:** https://siddugayam.github.io/miRBioGenAtlas/manual.html  
@@ -9,26 +9,26 @@ This manual follows the **ArchWiki technical reference standard** combined with 
 
 ## Contents
 
-1. [Overview and Architecture](#overview)
-2. [Installation and Deterministic Offline Rebuild](#installation)
-3. [Dynamic Plot Engine, HUD Controls and Keyboard Shortcuts](#interactive-plots)
-4. [3D Structural Explorer, DMS Matrix and Clinical .VCF Triage](#structural-explorer)
-5. [Pan-Cancer Cohort Deconfounding and Syntenic Burden](#pancancer-deconfounding)
-6. [Small-RNA Cleavage (5p:3p), Kinetic mRNA Half-Life and ZSWIM8 TDMD](#small-rna-kinetics-tdmd)
-7. [Clinical Survival, HRD Scar and Preclinical Multi-Omics Explorer](#clinical-survival-mtb)
-8. [Command-Line Interface Reference (man Style)](#cli-reference)
-9. [Input File Schemas and Static REST JSON/GMT API (v2)](#schemas-and-api)
-10. [Troubleshooting, Common Pitfalls and Citation](#troubleshooting)
+1. [Overview and architecture](#overview)
+2. [Installation and deterministic offline rebuild](#installation)
+3. [Dynamic plot engine, HUD controls and keyboard shortcuts](#interactive-plots)
+4. [3D structural explorer, DMS matrix and clinical .VCF triage](#structural-explorer)
+5. [Pan-cancer cohort deconfounding and syntenic burden](#pancancer-deconfounding)
+6. [Small-RNA cleavage (5p:3p), kinetic mRNA half-life and ZSWIM8 TDMD](#small-rna-kinetics-tdmd)
+7. [Clinical survival, HRD scar and preclinical multi-omics explorer](#clinical-survival-mtb)
+8. [Command-line interface reference (man style)](#cli-reference)
+9. [Input file schemas and static REST JSON/GMT API (v2)](#schemas-and-api)
+10. [Troubleshooting, common pitfalls and citation](#troubleshooting)
 
 ---
 
 <a id="overview"></a>
 
-## 1. Overview and Architecture
+## 1. Overview and architecture
 
-**miRBioGenAtlas (`v2.0.2`)** is a deterministic, zero-backend structural, genomic, kinetic, and clinical reference for the **15 canonical human microRNA (miRNA) biogenesis and regulatory proteins** across **24,651 sequenced human tumours** (`10,195` TCGA PanCancer Atlas primary tumours, `10,945` prospective Memorial Sloan Kettering `MSK-IMPACT` clinical tumours, and `3,511` childhood tumours across 6 pediatric cohorts). Every browser view, vector graphic, statistical test, and command-line query runs locally without server round-trips or external data transmission.
+**miRBioGenAtlas (`v2.0.2`)** is a deterministic, client-side structural, genomic, kinetic, and clinical reference for the **15 canonical human microRNA (miRNA) biogenesis and regulatory proteins** across **24,651 sequenced human tumours** (`10,195` TCGA PanCancer Atlas primary tumours, `10,945` prospective Memorial Sloan Kettering `MSK-IMPACT` clinical tumours, and `3,511` childhood tumours across 6 pediatric cohorts). Every browser view, vector graphic, statistical test, and command-line query runs locally without server round-trips or external data transmission.
 
-### 1.1 Multi-Modal Reference Denominators
+### 1.1 Multi-modal reference denominators
 
 | Analytical Layer | Cohort / Source | Frozen Sample or Feature Size | Primary Key / Coordinate Standard |
 | :--- | :--- | :--- | :--- |
@@ -42,7 +42,7 @@ This manual follows the **ArchWiki technical reference standard** combined with 
 | Kinetic mRNA half-life ($t_{1/2}$) & `ZSWIM8` TDMD | Saluki 4sU metabolic labeling + TargetScan `v8.0` | `N = 9,353` dual `miRNA` $\cap$ `mRNA` tumours | `21,324` calibrated human mRNA half-lives (hours) |
 | Proteomics, CRISPR & Pharmacogenomics | `CPTAC` (`1,002`), `DepMap` (`1,208`), `GDSC/CCLE` | `266` oncology drugs (`224,202` IC50 curves) | Lineage-deconfounded $\ln(\text{IC}_{50})$ residuals |
 
-### 1.2 The 15-Gene Panel and Syntenic Locus Architecture
+### 1.2 The 15-gene panel and syntenic locus architecture
 
 The atlas partitions its 15 proteins into nested functional tiers so that broad cancer genes (`TP53`) and tandem chromosomal clusters never distort core miRNA processing burden:
 
@@ -60,15 +60,15 @@ The atlas partitions its 15 proteins into nested functional tiers so that broad 
 
 <a id="installation"></a>
 
-## 2. Installation and Deterministic Offline Rebuild
+## 2. Installation and deterministic offline rebuild
 
-### 2.1 System Requirements
+### 2.1 System requirements
 
 * **Web Explorer (`docs/index.html`):** Any modern Chromium, Firefox, or Safari browser with WebGL enabled (`3Dmol.js` and `KaTeX` are bundled offline under `docs/vendor/`).
 * **Offline Build & CLI Suite (`scripts/`):** `Python >= 3.9` using **only the Python standard library** (`argparse`, `bisect`, `csv`, `gzip`, `hashlib`, `json`, `math`, `pathlib`, `re`, `unittest`). Zero `pip` or `conda` packages are required for rebuilding tables, running CLI tools, or executing unit tests.
 * **Optional Publication Vector Figures (`miRBioGenAtlas_figures.R`):** `R >= 4.2` with `ggplot2`, `patchwork`, `dplyr`, and `scales`.
 
-### 2.2 Rebuilding From Frozen SHA-256 Snapshots
+### 2.2 Rebuilding from frozen SHA-256 snapshots
 
 Clone or unpack the repository and execute the three deterministic build stages from the repository root:
 
@@ -86,7 +86,7 @@ python3 scripts/build_web_explorer.py
 python3 scripts/build_user_manual.py
 ```
 
-### 2.3 Verification Test Suite
+### 2.3 Verification test suite
 
 Run the 10-test integrity suite (`tests/test_atlas_integrity.py`) to verify SHA-256 manifest hashes, exact sample denominators (`N = 10,195` TCGA; `N = 10,945` MSK; `213,940` 3D variants), syntenic locus collapsing, kinetic half-life deconfounding, and single-hairpin TDMD paralogue merging:
 
@@ -94,7 +94,7 @@ Run the 10-test integrity suite (`tests/test_atlas_integrity.py`) to verify SHA-
 python3 -W default -m unittest discover -s tests -v
 ```
 
-### 2.4 Serving the Web Portal Locally
+### 2.4 Serving the web portal locally
 
 > **Note:** Opening `docs/index.html` directly via `file://` renders the initial `DICER1` scene and all pan-cancer/small-RNA/clinical plots, but browser CORS rules block lazy `fetch()` requests for per-gene saturation shards (`docs/sat_shards/*.json`) over `file://`. Serve `docs/` over `localhost` for full multi-gene 3D & DMS shard loading:
 
@@ -103,7 +103,7 @@ python3 -m http.server 8000 --directory docs
 # Open http://localhost:8000/ in your browser
 ```
 
-### 2.5 Running via Cross-OS Container (Docker or Podman)
+### 2.5 Running via cross-OS container (Docker or Podman)
 
 A self-contained `Dockerfile` (`python:3.12-slim`) is provided at the repository root so the web server and command-line profilers run on Linux, macOS, or Windows without installing local dependencies:
 
@@ -118,11 +118,11 @@ docker run --rm mirbiogenatlas:2.0.2 python3 scripts/query_variant.py chr8:14054
 
 <a id="interactive-plots"></a>
 
-## 3. Dynamic Plot Engine, HUD Controls and Keyboard Shortcuts
+## 3. Dynamic plot engine, HUD controls and keyboard shortcuts
 
-Every `.SVG` plot across all five portal workspaces is wired into a client-side **Universal Dynamic Plot Engine** with zero-latency floating HUD tooltips (`#dyn-plot-tip`), interactive coordinate zoom/pan, live parameter recalculation, and publication vector/raster export.
+Every `.SVG` plot across all five portal workspaces is wired into a client-side **Universal Dynamic Plot Engine** with interactive floating HUD tooltips (`#dyn-plot-tip`), coordinate zoom/pan, live parameter recalculation, and publication vector/raster export.
 
-### 3.1 Keyboard, Pointer, and Plot HUD Reference
+### 3.1 Keyboard, pointer, and plot HUD reference
 
 | Input / Control | Context | Action |
 | :--- | :--- | :--- |
@@ -137,13 +137,13 @@ Every `.SVG` plot across all five portal workspaces is wired into a client-side 
 | HUD `SVG` | Top-right `.plot-hud-bar` | Download editable vector `.SVG` preserving current slider/axis state |
 | HUD `Expand` (`⤢`) | Top-right `.plot-hud-bar` | Open plot in full-screen high-contrast inspection lightbox (`Esc` to close) |
 
-### 3.2 Live Per-Plot Parameter Controls
+### 3.2 Live per-plot parameter controls
 
 In addition to universal zoom/pan, six analytical plots provide **live mathematical recalculation bars** (`.dyn-ctrl-strip`) directly above the canvas:
 
 1. **Observed TCGA Variants (`#tcga-plm-if1-plot`):** Switch X-axis across `ESM-2 (3B)`, `ESM-1v`, `AlphaMissense`, or `3D Pocket Distance (A)`; drag `ESM-IF1 Fold Cutoff` and `Seq Constraint Cutoff` sliders to recompute quadrant counts live; click any variant circle to load its 3D side-chain rotamer.
 2. **Pan-Cancer Pathway Burden (`#pc-burden-plot`):** Sort 32 TCGA cohorts dynamically by `Core-10 Strict %`, `Extended-12 %`, `Panel-14 %`, `Arm-Level CNA Inflation Delta`, or `Cohort Sample Size (N)`, and toggle individual burden layers or `Exclude N < 100`.
-3. **Kinetic mRNA Half-Life Decay (`#kinetic-hl-svg`):** Toggle `Lineage + cis-CNA Deconfounded (Eq. F20)`, `cis-CNA Adjusted Only`, or `Raw Unadjusted`, drag the **Simulated miRNA Dose (`0.5x` to `2.5x`)** slider to project effective half-life $t_{1/2}$ shifts, and switch Panel B between `Conserved Seed Sites` and `3'UTR Length (nt)`.
+3. **Kinetic mRNA Half-Life Decay (`#kinetic-hl-svg`):** Toggle `Lineage + cis-CNA Deconfounded (Eq. F20)`, `cis-CNA Adjusted Only`, or `Raw Unadjusted`, drag the **Simulated miRNA Dose (`0.5x` to `2.5x`)** slider to project effective half-life $t_{1/2}$ shifts, and switch Panel B between `Conserved Seed Sites` and `3′UTR Length (nt)`.
 4. **`ZSWIM8` TDMD Surveillance (`#tdmd-zswim8-svg`):** Switch between `Guide : Passenger* Depletion Shift (Delta log2)` and `Absolute Median Guide/Passenger Ratio`, and toggle `10q22.2 ZSWIM8-Loss Rescue Diamonds`.
 5. **ClinVar ROC Calibration (`#clinvar-roc-plot`):** Select any predictor (`AlphaMissense`, `ESM-2`, `ESM-1v`, `-ESM-IF1`) and scrub the live `Operating Cutoff` slider to read empirical `Sensitivity`, `Specificity`, `LR+`, and `ClinGen SVI` evidence tier (`PP3_Strong` vs `PP3_Moderate` vs `BP4`).
 6. **Kaplan-Meier & Multivariable Cox (`#surv-km-forest-plot`) + HRD Scar (`#hrd-gistic-plot`):** Move pointer across the KM canvas (or drag `Time Cursor`) to read exact `S(t)` and `Delta Survival(t)` at any month `6m..120m`; click any Cox forest row (`S1`..`MSK`) to load its KM curve; adjust the clinical `HRD Scar Cutoff` slider (`10..65`, default `>= 42`) to recompute `% HRD-Positive` across `AGO2` GISTIC2 states.
@@ -155,9 +155,9 @@ In addition to universal zoom/pan, six analytical plots provide **live mathemati
 
 <a id="structural-explorer"></a>
 
-## 4. 3D Structural Explorer, DMS Matrix and Clinical .VCF Triage
+## 4. 3D structural explorer, DMS matrix and clinical .VCF triage
 
-### 4.1 Inspecting 3D Mutant Side-Chain Rotamers and Biophysical Regimes
+### 4.1 Inspecting 3D mutant side-chain rotamers and biophysical regimes
 
 1. Open the **Explorer** tab and type a variant in any standard nomenclature into the Omni-Search box (for example `DICER1 E1705K`, `DROSHA c.3439G>A`, `chr14:95094139:C>T`, or `rs121909225`), or click any lollipop stem / UniProt domain capsule.
 2. In the dark WebGL viewport (`3Dmol.js`), toggle:
@@ -172,11 +172,11 @@ In addition to universal zoom/pan, six analytical plots provide **live mathemati
 ![3D WebGL Mutant Rotamer Pocket, 2D Contact Map, and ClinGen ACMG Scorecard](docs/assets/manual/02_3d_rotamer_and_acmg_scorecard.png)
 *Figure 3. Interactive 3D atomic workbench (`DICER1 E1705K`, RNase IIIb catalytic metal-binding pocket, `1.89 A` from `Mg2+` in Cryo-EM `7XW2`), showing the 2D $C_\alpha$ contact map overlay, `ClinGen SVI` `PP3_Strong+PM1 (+6 pts)` badge, 19-AA substitution strip, and 5-axis biophysical impact radar.*
 
-### 4.2 2D Deep Mutational Scanning (DMS) Landscape
+### 4.2 2D deep mutational scanning (DMS) matrix
 
 Click **2D DMS Landscape** below the 3D workbench to view the `20 amino acids x sliding sequence window` saturation matrix across any of the `11,260` canonical codons (`213,940` substitutions). Switch the colour metric across `AlphaMissense Pathogenicity`, `ESM-IF1 3D Fold Delta log P`, or `ESM-2 (3B) Evolutionary Delta l`. Clicking any matrix cell immediately models that mutant side chain in the 3D stage above.
 
-### 4.3 Clinical `.VCF` Batch Triage and Two-Hit *DICER1* Syndrome Detection
+### 4.3 Clinical `.VCF` batch triage and two-hit *DICER1* syndrome detection
 
 1. Click **`.VCF Variant Triage`** (`#exp-batch`) and drag-and-drop an uncompressed `.vcf` file (`VCFv4.1`/`v4.2`) or paste `GRCh38` / `GRCh37` (`hg19`) genomic coordinates, `HGVSc`, or `HGVSp` calls.
 2. The client-side MANE Select exon coordinate mapper automatically detects genome build (`GRCh38` vs `GRCh37`), handles reverse-strand complementation (`DICER1`, `DROSHA`, `AGO2`, `SMAD2`), translates codons, and assigns empirically calibrated **ClinGen SVI ACMG/AMP Bayesian points** (Eq. `F17`, calibrated on `612` ClinVar benchmark controls):
@@ -192,20 +192,20 @@ Click **2D DMS Landscape** below the 3D workbench to view the `20 amino acids x 
 
 <a id="pancancer-deconfounding"></a>
 
-## 5. Pan-Cancer Cohort Deconfounding and Syntenic Burden
+## 5. Pan-cancer cohort deconfounding and syntenic burden
 
-### 5.1 Arm-Level CNA Inflation and Hypermutator Stratification
+### 5.1 Arm-level CNA inflation and hypermutator stratification
 
 Naive pan-cancer summaries that count low-level `GISTIC2 = +-1` calls or sum tandem paralogues inflate apparent miRNA biogenesis alteration prevalence to **76.4%** pan-cancer (`Core-10 Broad`). Applying strict focal CNA (`GISTIC2 = +-2`) + coding somatic mutation criteria reduces true **Synteny-Aware Core-10 Strict Burden** to **20.87%** (`2,128 / 10,195` TCGA tumours; **18.08%** non-hypermutated), exposing massive arm-level passenger inflation at `8q24.3` (`AGO2` co-gained with *MYC* in `OV`, `UCS`, `BRCA`, `LIHC`) and `20q` (`XPO5` in `COADREAD`).
 
-### 5.2 Exploring the 32-Cohort Matrix and Dumbbell Ranking
+### 5.2 Exploring the 32-cohort matrix and dumbbell ranking
 
 1. Open **Pan-Cancer** (`#tab-heatmap`):
    * **Cohort x Gene Matrix (`#pc-matrix`):** Switch metric modes between `Strict Focal +-2 + Coding Mut` (default), `Coding Somatic Mutation Only`, `Non-Hypermutated Strict`, and `Broad GISTIC2 != 0 (Inflated Comparison)`.
    * **32-Study Pathway Burden (`#pc-ranking`):** Compare `Core-10`, `Extended-12`, `Panel-14`, and hollow `Broad CNA` inflation lollipops side by side; use `Live Ranking & Layers` to sort by inflation delta or exclude small studies (`N < 100`).
    * **Co-Occurrence & Exclusivity (`#pc-codes`):** Inspect exact Fisher/BH-FDR co-alteration odds ratios, distinguishing true biological mutual exclusivity from tandem `1p34.3` (`AGO1/3/4`) and `18q21.1` (`SMAD2/4`) chromosomal co-deletion.
 
-### 5.3 Deconfounding Your Own Cohort (`#pc-custom`)
+### 5.3 Deconfounding your own cohort (`#pc-custom`)
 
 Switch to **Deconfound Custom Cohort (`#pc-custom`)** (or run `python3 scripts/standalone_profiler.py deconfound --input cohort.tsv`) to upload any cBioPortal, GISTIC2, or institutional sample-by-gene table. The engine removes `GISTIC2 = +-1` shallow arm noise, flags `TMB >= 10 mut/Mb` hypermutator passenger calls, collapses syntenic `1p34.3` and `18q21.1` double-counting, and exports patient-level deconfounded flags as `.CSV` or `.SVG`.
 
@@ -216,9 +216,9 @@ Switch to **Deconfound Custom Cohort (`#pc-custom`)** (or run `python3 scripts/s
 
 <a id="small-rna-kinetics-tdmd"></a>
 
-## 6. Small-RNA Cleavage (5p:3p), Kinetic mRNA Half-Life and ZSWIM8 TDMD
+## 6. Small-RNA cleavage (5p:3p), kinetic mRNA half-life and ZSWIM8 TDMD
 
-### 6.1 Within-Hairpin `5p:3p` Strand Ratio vs *AGO2*-Dependent `miR-451a` Control
+### 6.1 Within-hairpin `5p:3p` strand ratio vs *AGO2*-dependent `miR-451a` control
 
 In **Small-RNA -> Functional Benchmarks (`#mir-bench`)** and **DICER1 Domain Series (`#mir-dicer`)**, endogenous catalytic impairment is quantified across `N = 9,578` TCGA tumours using the batch-corrected within-hairpin ratio across `192` canonical duplexes (Eq. `F8`):
 
@@ -227,18 +227,18 @@ $$S_{\text{5p:3p}}(s) = \frac{1}{|\mathcal{D}|}\sum_{d \in \mathcal{D}} \log_2\!
 * **Selective `5p` Collapse in *DICER1* RNase IIIb Pocket Mutants:** Tumours with 3D RNase IIIb active-pocket mutations exhibit a `-0.59 log2` collapse in `5p:3p` ratio ($p = 1.46 \times 10^{-15}$), whereas likely benign *DICER1* missense calls show zero shift ($p = 0.35$).
 * **Internal Negative Control (`hsa-miR-451a`):** Because `pre-miR-451a` (`42 nt` stem) bypasses Dicer completely and is cleaved by **AGO2 catalytic slicer**, `miR-451a - miR-144` remains invariant ($p = 0.97$) in *DICER1* RNase IIIb mutants.
 
-### 6.2 Kinetic mRNA Half-Life ($t_{1/2}$) Decay and Lineage/*cis*-CNA Deconfounding (Eq. `F20`)
+### 6.2 Kinetic mRNA half-life ($t_{1/2}$) decay and lineage/*cis*-CNA deconfounding (Eq. `F20`)
 
-Steady-state tumour `miRNA x mRNA` correlations are confounded by tissue lineage programmes and host-gene copy-number gains/losses. In **Small-RNA -> Kinetic Half-Life & TDMD (`#mir-tdmd`)**, miRBioGenAtlas integrates **21,324 calibrated human metabolic-labeling mRNA half-lives** (Saluki 4sU/TimeLapse-seq compendium; Agarwal & Kelley, *Genome Biol.* 2022) with **TargetScan `v8.0` conserved `3'UTR` seed counts** across `N = 9,353` dual-profiled TCGA tumours, applying Frisch-Waugh-Lovell residualisation against both **32 cancer-type lineage intercepts** ($\alpha_{c(i)}$) and **target-locus *cis*-`log2CNA`** ($\gamma \cdot \text{CNA}_{g,i}$):
+Steady-state tumour `miRNA x mRNA` correlations are confounded by tissue lineage programmes and host-gene copy-number gains/losses. In **Small-RNA -> Kinetic Half-Life & TDMD (`#mir-tdmd`)**, miRBioGenAtlas integrates **21,324 calibrated human metabolic-labeling mRNA half-lives** (Saluki 4sU/TimeLapse-seq compendium; Agarwal & Kelley, *Genome Biol.* 2022) with **TargetScan `v8.0` conserved 3′UTR seed counts** across `N = 9,353` dual-profiled TCGA tumours, applying Frisch-Waugh-Lovell residualisation against both **32 cancer-type lineage intercepts** ($\alpha_{c(i)}$) and **target-locus *cis*-`log2CNA`** ($\gamma \cdot \text{CNA}_{g,i}$):
 
 $$y_{g,i}^{\perp} = \log_2(\text{RSEM}_{g,i}+1) - \hat{\alpha}_{c(i)} - \hat{\gamma}_g\,\text{CNA}_{g,i}, \qquad t_{1/2,\text{eff}}(m) = \frac{\ln 2}{k_{\text{deg},0} + \Delta k_{\text{miRNA}}(m)}$$
 
 > **Tip:** Why does `MYC` (`7` conserved `let-7` sites) show almost zero steady-state mRNA shift ($r_{\text{deconf}} = +0.015$, $p = 0.153$) while `ZEB1` (`r = -0.299`, $p = 3.2 \times 10^{-201}$, $t_{1/2}: 2.68\text{ h} \to 1.44\text{ h}$) and `HMGA2`/`IGF2BP1` collapse steeply? Because `MYC` has an ultra-short basal half-life ($t_{1/2} = 1.18\text{ h}$, intrinsic $k_{\text{deg},0} = 0.59\text{ h}^{-1}$), so additive Ago2-RISC deadenylation represents a small fractional perturbation compared to transcriptionally buffered promoter bursts. All `13/13` moderate-to-long half-life `5p`/`3p` seed targets remain significantly negative after lineage + *cis*-CNA deconfounding.
 
-![Saluki Metabolic-Labeling mRNA Half-Life Shifts and 3'UTR Seed Architecture](docs/assets/manual/06_kinetic_mrna_halflife_decay.png)
-*Figure 6. Kinetic mRNA half-life decay panel (`#kinetic-hl-svg`) showing (A) lineage- and `cis`-CNA-deconfounded half-life shifts ($t_{1/2}$, hours) across 15 canonical `miRNA -> target` benchmarks and (B) basal human 4sU half-life vs TargetScan `v8.0` conserved `3'UTR` seed sites across 126 biogenesis, TDMD, and target transcripts.*
+![Saluki Metabolic-Labeling mRNA Half-Life Shifts and 3′UTR Seed Architecture](docs/assets/manual/06_kinetic_mrna_halflife_decay.png)
+*Figure 6. Kinetic mRNA half-life decay panel (`#kinetic-hl-svg`) showing (A) lineage- and `cis`-CNA-deconfounded half-life shifts ($t_{1/2}$, hours) across 15 canonical `miRNA -> target` benchmarks and (B) basal human 4sU half-life vs TargetScan `v8.0` conserved 3′UTR seed sites across 126 biogenesis, TDMD, and target transcripts.*
 
-### 6.3 Mature miRNA Turnover: `ZSWIM8` and Endogenous Trigger-RNA TDMD (Eq. `F21`)
+### 6.3 Mature miRNA turnover: `ZSWIM8` and endogenous trigger-RNA TDMD (Eq. `F21`)
 
 Whereas `DICER1` RNase IIIb hotspots collapse `5p` strands globally across all duplexes, **Target-Directed miRNA Degradation (TDMD)** destroys specific mature guide strands post-biogenesis when extensively base-paired `3'` trigger RNAs recruit the **ZSWIM8-CUL3-ELOB/C** ubiquitin ligase to polyubiquitinate Argonaute, exposing the guide miRNA while leaving the co-transcribed passenger (`*`) strand intact:
 
@@ -249,7 +249,7 @@ All five canonical mammalian TDMD substrates (`NREP -> miR-29b-3p`, `CYRANO/OIP5
 ![ZSWIM8 and Endogenous Trigger-RNA TDMD Guide:Passenger Depletion Benchmarks](docs/assets/manual/07_zswim8_tdmd_guide_depletion.png)
 *Figure 7. Mature miRNA TDMD surveillance plot (`#tdmd-zswim8-svg`) showing selective within-hairpin `Guide : Passenger (*)` depletion under high endogenous trigger RNA expression and partial rescue (amber diamonds) in `10q22.2 ZSWIM8`-depleted tumours.*
 
-### 6.4 Scoring Custom Small-RNA Matrices & Offline Hypergeometric ORA (`#mir-custom`)
+### 6.4 Scoring custom small-RNA matrices and offline hypergeometric ORA (`#mir-custom`)
 
 Open **Small-RNA -> Score Custom miRNA & ORA (`#mir-custom`)** (or use `scripts/standalone_profiler.py mirna` / `enrich`):
 1. Upload or paste a `miRNA_ID x Sample` RPM or raw-count matrix (`.tsv` or `.csv`). The scorer automatically merges split-locus miRBase precursors (`hsa-mir-7-1-3p` + `hsa-mir-7-2-3p` -> `hsa-mir-7`), projects each sample onto the empirical **`N = 9,578` TCGA `5p:3p` distribution**, checks the `miR-451a - miR-144` slicer control, and flags selective single-hairpin **TDMD guide depletion**.
@@ -262,9 +262,9 @@ Open **Small-RNA -> Score Custom miRNA & ORA (`#mir-custom`)** (or use `scripts/
 
 <a id="clinical-survival-mtb"></a>
 
-## 7. Clinical Survival, HRD Scar and Preclinical Multi-Omics Explorer
+## 7. Clinical survival, HRD scar and preclinical multi-omics explorer
 
-### 7.1 Kaplan-Meier Survival Scrubber and Multivariable Breslow Cox Regression (`#clin-surv`)
+### 7.1 Kaplan-Meier survival scrubber and multivariable Breslow Cox regression (`#clin-surv`)
 
 Unstratified pan-cancer survival curves create severe Simpson's paradox artefacts whenever an alteration is enriched in aggressive histologies (for example `AGO2 +2` in `OV` or `LIN28B` reactivation in `ESCA`/`OV`). In **Clinical & Biology -> Survival & HRD (`#clin-surv`)**:
 * Every cohort (`S1` through `S9` in TCGA-CDR `OS`/`DSS`/`PFI`, plus independent `MSK-IMPACT` `OS` cohorts) is evaluated via **cancer-type-stratified Mantel-Haenszel log-rank** and **multivariable Breslow Cox proportional hazards** adjusting simultaneously for **age at diagnosis, biological sex, AJCC pathological stage, and hypermutator status** (Eq. `F18`-`F19`).
@@ -273,19 +273,19 @@ Unstratified pan-cancer survival curves create severe Simpson's paradox artefact
 ![Kaplan-Meier Live Survival Scrubber and Paired Multivariable Cox Forest Plot](docs/assets/manual/09_kaplan_meier_scrubber_and_cox_forest.png)
 *Figure 9. Interactive Kaplan-Meier survival scrubber (`60m` cursor readout) with Greenwood 95% CI ribbons and number-at-risk table paired with cancer-type-stratified vs multivariable Breslow Cox hazard ratios (`#clin-surv`).*
 
-### 7.2 8q24.3 `AGO2` Amplification, HRD Scar, and 266-Drug Pharmacogenomics (`#clin-drug`)
+### 7.2 8q24.3 `AGO2` amplification, HRD scar, and 266-drug pharmacogenomics (`#clin-drug`)
 
 * **HRD Scar Coupling (`#hrd-gistic-plot`):** Focal `AGO2 +2` amplification tracks homologous recombination deficiency (`HRD` median `32.0` vs `13.0` diploid; $p = 3.23 \times 10^{-128}$), consistent with both Rad51/small-RNA DSB repair coupling and chr8q24 co-amplification in `BRCA1/2`-deficient high-grade serous carcinomas. Use the live `HRD Scar Cutoff` slider (clinical reference `>= 42`) to inspect `% >= cutoff` per `GISTIC2` state.
 * **DepMap Collateral Vulnerability & 266-Compound Screen (`#clin-drug`):** Homozygous/hemizygous `1p34.3` *AGO1/3/4* co-deletion increases *AGO2* CRISPR dependency (`DepMap Chronos` $p = 5.4 \times 10^{-4}$). Across `224,202` `CCLE/GDSC` dose-response curves (`266` oncology drugs), lineage-residualised $\ln(\text{IC}_{50})$ values prevent haematopoietic/solid-tumour baseline IC50 differences from masquerading as biomarker hits.
 
-### 7.3 Preclinical Multi-Omics & Cell-Line Pharmacogenomic Explorer (`#clin-mtb`)
+### 7.3 Preclinical multi-omics and cell-line pharmacogenomic explorer (`#clin-mtb`)
 
 Open **Clinical & Biology -> Preclinical Multi-Omics (`#clin-mtb`)** to integrate coding variants (`.VCF`/HGVS), focal CNAs (`LIN28B_GAIN`, `AGO2_AMP_1P34_DEL`), `LIN28A/B` Z-score, `5p:3p` cleavage ratio, and `HRD` score for non-clinical research hypothesis generation, returning:
 1. Variant-level `ClinGen SVI` ACMG point classification and Two-Hit *DICER1* screening.
 2. Multivariable prognostic context, `1p34.3 -> AGO2` synthetic-lethality status, and `HRD` context.
 3. Top lineage-deconfounded *in vitro* cell-line sensitivities from the `266`-compound GDSC/CCLE screen, exportable as `.JSON` or `.SVG`.
 
-> **Warning:** **Non-Therapeutic Research Use Only.** `ClinGen SVI` computational point calibrations (`PP3`/`BP4`/`PM1`), survival hazard ratios, and *in vitro* cell-line `IC50` associations in miRBioGenAtlas are intended strictly for basic and preclinical research hypothesis generation and must never be used in a clinical therapeutic setting.
+> **Warning:** **Research Use Disclaimer.** `ClinGen SVI` computational point calibrations (`PP3`/`BP4`/`PM1`), survival hazard ratios, and *in vitro* cell-line `IC50` associations in miRBioGenAtlas are intended for basic and preclinical research hypothesis generation only and must not be used for clinical patient management.
 
 ![Preclinical Multi-Omics and Cell-Line Pharmacogenomic Explorer](docs/assets/manual/10_patient_mtb_and_pharmacogenomics.png)
 *Figure 10. Preclinical Multi-Omics and Cell-Line Pharmacogenomic Explorer (`#clin-mtb`) integrating `DROSHA E1147K` (`PP3_Strong+PM1`), `6q16.3 LIN28B` gain, prognostic Cox context, and matched lineage-deconfounded compound sensitivities.*
@@ -294,11 +294,11 @@ Open **Clinical & Biology -> Preclinical Multi-Omics (`#clin-mtb`)** to integrat
 
 <a id="cli-reference"></a>
 
-## 8. Command-Line Interface Reference (man Style)
+## 8. Command-line interface reference (man style)
 
 Both command-line utilities execute offline with zero external Python dependencies and emit machine-readable JSON for Snakemake, Nextflow, or shell pipelines.
 
-### 8.1 `scripts/query_variant.py`: 213,940-Variant Structural & Clinical Lookup
+### 8.1 `scripts/query_variant.py`: 213,940-variant structural and clinical lookup
 
 **SYNOPSIS**
 ```text
@@ -324,7 +324,7 @@ python3 scripts/query_variant.py chr14:95094139:C>T --json
 python3 scripts/query_variant.py --codon DROSHA 1147
 ```
 
-### 8.2 `scripts/standalone_profiler.py`: Offline Deconfounder, Small-RNA Scorer & ORA
+### 8.2 `scripts/standalone_profiler.py`: offline deconfounder, small-RNA scorer and ORA
 
 **SYNOPSIS**
 ```text
@@ -351,9 +351,9 @@ python3 scripts/standalone_profiler.py enrich --genes "HMGA2,IGF2BP1,IGF2BP2,IGF
 
 <a id="schemas-and-api"></a>
 
-## 9. Input File Schemas and Static REST JSON/GMT API (v2)
+## 9. Input file schemas and static REST JSON/GMT API (v2)
 
-### 9.1 Input File Format Specifications
+### 9.1 Input file format specifications
 
 1. **Clinical / Somatic `.VCF` (`#exp-batch`):** Standard uncompressed `VCFv4.1`/`v4.2` (`#CHROM POS ID REF ALT ...`) in `GRCh38` or `GRCh37`/`hg19`, or one variant call per line (`chr14:95094139:C>T`, `DICER1 c.5113G>A`, `DICER1 E1705K`, `DICER1 Q84*`).
 2. **Custom Cohort CNA + Mutation Table (`#pc-custom` & `deconfound`):** Tab- or comma-delimited text with header columns:
@@ -364,7 +364,7 @@ python3 scripts/standalone_profiler.py enrich --genes "HMGA2,IGF2BP1,IGF2BP2,IGF
    * Optional tumour mutational burden (`mut/Mb` or `0`/`1` flag): `tmb` (aliases: `TMB`, `isHypermutated`)
 3. **Custom Mature Small-RNA Matrix (`#mir-custom` & `mirna`):** Tab- or comma-delimited wide matrix where column 1 is mature miRBase ID (`hsa-let-7a-5p`, `hsa-let-7a-3p`, `hsa-miR-7-5p`, `hsa-miR-7-1-3p`, `hsa-miR-451a`, ...) and columns `2..K` are linear RPM or raw read counts per sample.
 
-### 9.2 Static CORS-Open REST JSON and GMT Endpoints (`docs/api/v2/`)
+### 9.2 Static CORS-open REST JSON and GMT endpoints (`docs/api/v2/`)
 
 All 20 static endpoints are served with zero rate limits from `https://siddugayam.github.io/miRBioGenAtlas/api/v2/`:
 
@@ -379,7 +379,7 @@ All 20 static endpoints are served with zero rate limits from `https://siddugaya
 | `api/v2/genes/<GENE>.json` | Per-gene `GRCh38`/`GRCh37` CDS exons, TCGA variants, ClinVar P/LP calls, and full codon track (`DICER1.json` .. `TP53.json`) |
 
 ```bash
-# Run the modifiable Python Web-Services client template (zero third-party dependencies)
+# Run the Python REST client script (Python >= 3.9 standard library)
 curl -sLO https://siddugayam.github.io/miRBioGenAtlas/examples/mirbiogen_webservice_client.py
 python3 mirbiogen_webservice_client.py --gene DROSHA --codon 1147
 
@@ -391,9 +391,9 @@ curl -sL https://siddugayam.github.io/miRBioGenAtlas/api/v2/kinetic_decay_and_td
 
 <a id="troubleshooting"></a>
 
-## 10. Troubleshooting, Common Pitfalls and Citation
+## 10. Troubleshooting, common pitfalls and citation
 
-### 10.1 Diagnostic Symptom-Cause-Resolution Matrix
+### 10.1 Diagnostic symptom-cause-resolution matrix
 
 | Symptom / Observation | Underlying Cause | Resolution |
 | :--- | :--- | :--- |
@@ -404,7 +404,7 @@ curl -sL https://siddugayam.github.io/miRBioGenAtlas/api/v2/kinetic_decay_and_td
 | `.bgz` or `.vcf.gz` upload rejected in `#exp-batch` | Browser `.VCF` reader parses uncompressed UTF-8 text streams | Decompress locally (`gunzip -k sample.vcf.gz`) and drop the `.vcf` file (no data leaves your machine) |
 | 3D viewport shows dark empty stage on headless/virtual desktop | Browser hardware WebGL acceleration disabled | Enable `Use graphics acceleration when available` in browser settings or inspect `chrome://gpu` |
 
-### 10.2 See Also and Permanent Identifiers
+### 10.2 See also and permanent identifiers
 
 * **Live Interactive Portal:** https://siddugayam.github.io/miRBioGenAtlas/
 * **ArchWiki-Style Web Manual:** https://siddugayam.github.io/miRBioGenAtlas/manual.html

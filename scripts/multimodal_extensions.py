@@ -536,7 +536,7 @@ def run_multimodal_enrichment(
                     v = float(r["value"])
                     if not math.isnan(v):
                         prot_raw[sym][r["sampleId"]] = v
-                except Exception:
+                except (ValueError, TypeError, KeyError):
                     pass
 
         mrna_raw = defaultdict(dict)
@@ -547,7 +547,7 @@ def run_multimodal_enrichment(
                     v = float(r["value"])
                     if not math.isnan(v):
                         mrna_raw[sym][r["sampleId"]] = math.log2(v + 1.0) if v > 50 else v
-                except Exception:
+                except (ValueError, TypeError, KeyError):
                     pass
 
         cna_raw = defaultdict(dict)
@@ -559,7 +559,7 @@ def run_multimodal_enrichment(
                     v = float(r["value"])
                     if not math.isnan(v):
                         cna_raw[sym][r["sampleId"]] = v
-                except Exception:
+                except (ValueError, TypeError, KeyError):
                     pass
 
         prot_z = {sym: zscore_dict(prot_raw[sym]) for sym in gene_order}

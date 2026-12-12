@@ -9,24 +9,44 @@ Normal dataset builds do not require running this script because pre-computed,
 SHA-256-verified snapshots are archived in `data/raw_snapshot/`.
 """
 
+from __future__ import annotations
+
 import argparse
 import csv
 import gzip
 import hashlib
+import importlib
 import json
 import math
 import pathlib
 import re
 import ssl
+import sys
 import time
+import urllib.error
 import urllib.request
 from collections import Counter, defaultdict
+from typing import Any
 
 import numpy as np
-import torch
 
-if hasattr(torch.serialization, "add_safe_globals"):
-    torch.serialization.add_safe_globals([argparse.Namespace])
+
+def _require_gpu_module(mod_name: str, pip_pkg: str) -> Any:
+    """Load optional GPU dependencies (declared in pyproject.toml[gpu]) on demand."""
+    try:
+        return importlib.import_module(mod_name)
+    except ModuleNotFoundError as exc:
+        raise ModuleNotFoundError(
+            f"Optional GPU dependency '{pip_pkg}' is required to recompute raw PLM/ESM-IF1 scores "
+            f"from scratch (install via 'pip install {pip_pkg}')."
+        ) from exc
+
+
+def _get_torch() -> Any:
+    torch_mod = _require_gpu_module("torch", "torch>=2.1.0")
+    if hasattr(torch_mod.serialization, "add_safe_globals"):
+        torch_mod.serialization.add_safe_globals([argparse.Namespace])
+    return torch_mod
 
 WORK_ROOT = pathlib.Path(__file__).resolve().parent.parent
 DATA_DIR = WORK_ROOT / "data"
@@ -60,7 +80,8 @@ CTX = ssl.create_default_context()
 UA = "Mozilla/5.0 (compatible; miRBioGenAtlas/2.0; +https://github.com/siddugayam/miRBioGenAtlas)"
 
 
-def select_device(requested: str) -> torch.device:
+def select_device(requested: str) -> Any:
+    torch = _get_torch()
     if requested != "auto":
         return torch.device(requested)
     if torch.cuda.is_available():
@@ -122,7 +143,8 @@ def extract_context_window(seq: str, pos_1based: int, max_residues: int = 1022):
     return seq[start:end], idx0 - start
 
 
-def run_esm_if1(seqs: dict, tcga_variants_by_gene: dict, device: torch.device, cache_dir: pathlib.Path):
+def run_esm_if1(seqs: dict, tcga_variants_by_gene: dict, device: Any, cache_dir: pathlib.Path):
+    torch = _get_torch()
     ckpt_npz = cache_dir / "ckpt_if1.npz"
     ckpt_json = cache_dir / "ckpt_if1_tcga_full.json"
     if ckpt_npz.exists() and ckpt_json.exists():
@@ -132,8 +154,8 @@ def run_esm_if1(seqs: dict, tcga_variants_by_gene: dict, device: torch.device, c
         if1_tcga_full = {tuple(k.split("|", 1)): float(v) for k, v in raw_j.items()}
         return if1_saturation, if1_tcga_full
 
-    import esm
-    import esm.inverse_folding
+    esm = _require_gpu_module("esm", "fair-esm>=2.0.0")
+    _require_gpu_module("esm.inverse_folding", "fair-esm>=2.0.0")
 
     model, alphabet = esm.pretrained.esm_if1_gvp4_t16_142M_UR50()
     model = model.eval().to(device)
@@ -208,7 +230,8 @@ def run_esm_if1(seqs: dict, tcga_variants_by_gene: dict, device: torch.device, c
     return if1_saturation, if1_tcga_full
 
 
-def run_sequence_plm(seqs: dict, model_name: str, loader_fn, device: torch.device, batch_size: int, cache_dir: pathlib.Path):
+def run_sequence_plm(seqs: dict, model_name: str, loader_fn, device: Any, batch_size: int, cache_dir: pathlib.Path):
+    torch = _get_torch()
     ckpt_npz = cache_dir / f"ckpt_{model_name}.npz"
     sat_matrices = {}
     if ckpt_npz.exists():
@@ -295,12 +318,14 @@ def download_if_needed(urls, dest_gz: pathlib.Path, label: str):
                             out.write(chunk)
             if dest_gz.stat().st_size > 5_000_000:
                 return
-        except Exception:
+        except (urllib.error.URLError, TimeoutError, OSError) as exc:
+            print(f"Warning: mirror download failed for {label} ({url}): {exc}", file=sys.stderr)
             continue
     raise RuntimeError(f"Could not download {label}")
 
 
-def run_mirna_mrna_couplings(cohort_samples: set, device: torch.device, cache_dir: pathlib.Path):
+def run_mirna_mrna_couplings(cohort_samples: set, device: Any, cache_dir: pathlib.Path):
+    torch = _get_torch()
     cache_dir.mkdir(parents=True, exist_ok=True)
     eb_urls = [
         "https://api.gdc.cancer.gov/data/3586c0da-64d0-4b74-a449-5ff4d9136611",
@@ -346,7 +371,7 @@ def run_mirna_mrna_couplings(cohort_samples: set, device: torch.device, cache_di
                         v = float(v_str)
                         if not math.isnan(v) and v > 0:
                             vals[k_i] = math.log2(v + 1.0)
-                    except Exception:
+                    except (ValueError, TypeError):
                         pass
             mir_names.append(p[0].strip().strip('"'))
             mir_rows_raw.append(vals)
@@ -479,6 +504,7 @@ def main():
     ap.add_argument("--batch-size", type=int, default=16, help="Batch size for masked-marginal inference")
     args = ap.parse_args()
 
+    torch = _get_torch()
     device = select_device(args.device)
     print(f"Running PLM/ESM-IF1 and miRNA-mRNA coupling inference on device={device} (PyTorch {torch.__version__})")
 
@@ -526,7 +552,7 @@ def main():
 
     if1_sat, if1_tcga_full = run_esm_if1(seqs, tcga_variants_by_gene, device, cache_dir=cache_dir)
 
-    import esm
+    esm = _require_gpu_module("esm", "fair-esm>=2.0.0")
     esm2_sat = run_sequence_plm(seqs, "esm2_t36_3B_UR50D", esm.pretrained.esm2_t36_3B_UR50D, device, batch_size=args.batch_size, cache_dir=cache_dir)
     esm1v_sat = run_sequence_plm(seqs, "esm1v_t33_650M_UR90S_1", esm.pretrained.esm1v_t33_650M_UR90S_1, device, batch_size=args.batch_size * 2, cache_dir=cache_dir)
 

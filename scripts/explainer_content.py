@@ -65,7 +65,7 @@ TERM_GLOSSARY = {
     "kpi_auc": {
         "title": "ClinVar Discrimination (AUC = 0.978)",
         "cat": "Clinical",
-        "meaning": "Non-circular benchmark separating expert-curated Pathogenic/LP from Benign/LB human missense variants in NCBI ClinVar.",
+        "meaning": "Independent benchmark separating expert-curated Pathogenic/LP from Benign/LB human missense variants in NCBI ClinVar.",
         "latex": r"\text{ROC-AUC} = \frac{U}{n_{\text{pos}}\,n_{\text{neg}}} = 0.9784",
         "vars": [
             [r"U", "Mann–Whitney rank-sum statistic comparing Pathogenic vs Benign scores"],
@@ -230,7 +230,7 @@ TERM_GLOSSARY = {
     "esm_if1": {
         "title": "ESM-IF1 3D Fold Stability (ΔlogP)",
         "cat": "3D Thermodynamics",
-        "meaning": "Inverse-folding log-likelihood shift conditioned strictly on 3D N–Cα–C backbone coordinates, measuring thermodynamic fold disruption.",
+        "meaning": "Inverse-folding log-likelihood shift conditioned on 3D N–Cα–C backbone coordinates, measuring thermodynamic fold disruption.",
         "latex": r"\Delta\log P_{\text{IF1}} = \log P(\mathbf{s}_{\text{mut}} \mid \mathbf{X}_{\text{3D}}) - \log P(\mathbf{s}_{\text{wt}} \mid \mathbf{X}_{\text{3D}})",
         "vars": [
             [r"\mathbf{s}_{\text{mut}}, \; \mathbf{s}_{\text{wt}}", "Full-length mutant and wild-type amino-acid sequences"],
@@ -561,7 +561,7 @@ TERM_GLOSSARY = {
     "strat_hr": {
         "title": "Stratified Log-Rank Hazard Ratio",
         "cat": "Survival",
-        "meaning": "Mantel–Haenszel hazard ratio pooling events strictly within each cancer type so tumour mix never confounds survival.",
+        "meaning": "Mantel–Haenszel hazard ratio pooling events within each cancer type so tumour mix never confounds survival.",
         "latex": r"\widehat{\text{HR}}_{\text{strat}} = \exp\!\left(\frac{O - E}{V}\right)",
         "vars": [
             [r"O, \; E", "Observed vs expected clinical events in the altered group summed within cancer strata"],
@@ -942,7 +942,7 @@ FORMULA_CARDS = [
             [r"n_{1,s,t}, \; n_{s,t}", "Patients at risk immediately before time t in the altered group (n₁) vs total stratum (n)"],
             [r"O - E, \; V, \; \widehat{\text{HR}}_{\text{strat}}", "Pooled observed-minus-expected events, Mantel–Haenszel variance V, and stratified hazard ratio"],
         ],
-        "summary": "Compares survival strictly within each histological cancer study before pooling across 32 TCGA or 43 MSK-IMPACT strata.",
+        "summary": "Compares survival within each histological cancer study before pooling across 32 TCGA or 43 MSK-IMPACT strata.",
         "citation": "Mantel, Cancer Chemother. Rep. 50, 163–170 (1966); Liu et al., Cell 173, 400–416 (2018) [TCGA-CDR]",
         "doi_url": "https://doi.org/10.1016/j.cell.2018.02.052",
         "refs": [
@@ -1172,7 +1172,7 @@ DATASET_DESCRIPTIONS = {
     "validation_depmap_collateral_vulnerability.csv": ("test_id", "10 CRISPR synthetic-lethality and 1p34.3 → AGO2 collateral dependency benchmarks (1,208 lines)."),
     "validation_mirnaseq_enzymatic_benchmarks.csv": ("benchmark_id", "12 endogenous mature miRNA-seq and target-derepression benchmarks (B1–B12)."),
     "validation_20_cbioportal_spotchecks.csv": ("spotcheck_id", "20 cBioPortal API spot-checks verifying 0.0000 frequency discrepancy."),
-    "validation_clinvar_roc_auc_benchmarks.csv": ("subset × predictor", "20 non-circular ClinVar Pathogenic vs Benign ROC-AUC and PR-AUC benchmarks."),
+    "validation_clinvar_roc_auc_benchmarks.csv": ("subset × predictor", "20 independent ClinVar Pathogenic vs Benign ROC-AUC and PR-AUC benchmarks."),
     "brca_miRNA_biogenesis_alteration_frequencies.csv": ("geneSymbol", "Breast carcinoma (N = 1,052) alteration breakdown by PAM50 subtype and CNA focality."),
     "miRNA_biogenesis_gene_rank_summary.csv": ("geneSymbol", "Pan-cancer gene ranking across strict, focal CNA, and mutation metrics."),
     "validation_denominator_hoadley2018_audit.csv": ("tumour_acronym", "Audit of matched sample denominators against Hoadley et al. (Cell 2018)."),

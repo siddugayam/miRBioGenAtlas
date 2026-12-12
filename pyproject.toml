@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mirbiogenatlas"
+version = "2.0.2"
+description = "3D structural variant interpretation, cleavage asymmetry, and target-directed miRNA decay toolkit across human microRNA biogenesis"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { file = "LICENSE" }
+authors = [
+  { name = "Gayam Prasanna Kumar Reddy" },
+  { name = "Venkat Abhiram Earny" },
+  { name = "Jesil Mathew Aranjani" },
+  { name = "Fayaz Shaik Mahammad", email = "fayaz.shaik@manipal.edu" },
+]
+dependencies = []
+
+[project.optional-dependencies]
+analysis = [
+  "jupyterlab>=4.0.0",
+  "pandas>=2.0.0",
+  "numpy>=1.24.0",
+  "requests>=2.31.0",
+]
+gpu = [
+  "numpy>=1.24.0",
+  "torch>=2.1.0",
+  "fair-esm>=2.0.0",
+  "biotite>=0.39.0,<1.0.0",
+  "scipy>=1.11.0",
+]

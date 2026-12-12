@@ -4,6 +4,7 @@
 import csv
 import gzip
 import hashlib
+import importlib.util
 import json
 import pathlib
 import re
@@ -13,6 +14,18 @@ import unittest
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parent.parent
 DATA_DIR = REPO_ROOT / "data"
+
+
+def _load_standalone_profiler():
+    spec = importlib.util.spec_from_file_location(
+        "standalone_profiler",
+        REPO_ROOT / "scripts" / "standalone_profiler.py",
+    )
+    if spec is None or spec.loader is None:
+        raise RuntimeError("Unable to load scripts/standalone_profiler.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
 
 
 class TestMiRBioGenAtlasIntegrity(unittest.TestCase):
@@ -152,8 +165,7 @@ class TestMiRBioGenAtlasIntegrity(unittest.TestCase):
         self.assertLess(float(ctrl["lineage_adj_p_value"]), 1e-15)
 
     def test_09_standalone_cohort_mirna_and_ora_profiler(self):
-        sys.path.insert(0, str(REPO_ROOT / "scripts"))
-        import standalone_profiler as sp
+        sp = _load_standalone_profiler()
 
         demo_cohort = [
             {"sampleId": "S1", "geneSymbol": "AGO2", "gistic2": "1", "nonsynMut": "0", "tmb": "2.1"},
@@ -193,8 +205,7 @@ class TestMiRBioGenAtlasIntegrity(unittest.TestCase):
 
     def test_10_kinetic_mrna_halflife_and_zswim8_tdmd(self):
         """Verify Saluki mRNA half-life kinetic decay, ZSWIM8 TDMD benchmarks, and single-hairpin TDMD scorer."""
-        sys.path.insert(0, str(REPO_ROOT / "scripts"))
-        import standalone_profiler as sp
+        sp = _load_standalone_profiler()
 
         with open(DATA_DIR / "biogenesis_and_target_mrna_halflife_catalog.csv", encoding="utf-8") as f:
             cat_rows = list(csv.DictReader(f))

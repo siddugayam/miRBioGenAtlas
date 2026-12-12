@@ -1,4 +1,4 @@
-# Data License — Creative Commons Attribution 4.0 International (CC BY 4.0)
+# Data license: Creative Commons Attribution 4.0 International (CC BY 4.0)
 
 The **data files and figures** in this repository (`data/`, `figures/`, and embedded
 tabular payloads in `docs/`) are released under the **Creative Commons Attribution 4.0
@@ -10,17 +10,17 @@ Human-readable summary: https://creativecommons.org/licenses/by/4.0/
 > Note: all **source code** in this repository (`scripts/*.py`, `tests/*.py`,
 > `notebooks/notebook.ipynb`, `miRBioGenAtlas_figures.R`, and the web explorer UI
 > template) is licensed separately under the **MIT License** (see `LICENSE`). This
-> dual-licensing — **CC BY 4.0 for data and figures, MIT for code** — matches the
+> dual-licensing (CC BY 4.0 for data and figures, MIT for code) matches the
 > accompanying manuscript and Zenodo deposit metadata.
 
 ## You are free to:
 
-- **Share** — copy and redistribute the material in any medium or format.
-- **Adapt** — remix, transform, and build upon the material for any purpose, even commercially.
+- **Share:** copy and redistribute the material in any medium or format.
+- **Adapt:** remix, transform, and build upon the material for any purpose, even commercially.
 
 ## Under the following terms:
 
-- **Attribution** — You must give appropriate credit, provide a link to the
+- **Attribution:** You must give appropriate credit, provide a link to the
   licence, and indicate if changes were made.
 
 ## How to attribute

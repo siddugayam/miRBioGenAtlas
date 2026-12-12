@@ -1,12 +1,12 @@
 cff-version: 1.2.0
-message: "If you use this dataset, web explorer, or code, please cite both the Data Descriptor article (preferred-citation) and the versioned Zenodo dataset record (10.5281/zenodo.24455067)."
-title: "miRBioGenAtlas: Sample-level multi-modal somatic alteration landscape of the miRNA biogenesis machinery across 32 TCGA cancer studies"
-abstract: "Frozen, SHA-256-verified multi-consortium genomic, transcriptomic, 3D structural, 213,940-variant saturation-mutagenesis, mature miRNA-seq, CPTAC proteogenomic, DepMap CRISPR-dependency, gnomAD/GTEx/ClinVar, and MSK-IMPACT (N = 10,945) clinical-replication resource for 15 miRNA biogenesis and regulatory genes across 32 TCGA PanCancer Atlas (2018) studies (33 cancer types; N = 10,195 primary tumours; 21,140 tumours combined), accompanied by portable Python/R pipelines, CLI variant triage, and an interactive web explorer."
-type: dataset
+message: "If you use miRBioGenAtlas, its web server, or its datasets, please cite this software and versioned Zenodo archive (10.5281/zenodo.24455067)."
+title: "miRBioGenAtlas: 3D structural variant interpretation, cleavage asymmetry, and target-directed decay analysis across human microRNA biogenesis"
+abstract: "Interactive web server, 21-endpoint REST/GMT web-service suite, and offline CLI/Docker toolkit covering 15 canonical human microRNA biogenesis and regulatory proteins (213,940 single-amino-acid substitutions across 16 Cryo-EM/X-ray structures, 21,324 calibrated human 4sU metabolic-labeling mRNA half-lives, 9,578 mature miRNA-seq profiles, and 24,651 multi-cohort profiles)."
+type: software
 version: "2.0.2"
 doi: "10.5281/zenodo.24455067"
 date-released: "2026-11-20"
-url: "https://doi.org/10.5281/zenodo.24455067"
+url: "https://siddugayam.github.io/miRBioGenAtlas/"
 repository-code: "https://github.com/siddugayam/miRBioGenAtlas"
 license:
   - MIT
@@ -40,17 +40,3 @@ authors:
     given-names: "Fayaz Shaik"
     orcid: "https://orcid.org/0000-0002-1212-7952"
     affiliation: "Manipal Institute of Technology, Manipal Academy of Higher Education, Manipal, India"
-preferred-citation:
-  type: article
-  title: "Sample-level multi-modal somatic alteration landscape of the miRNA biogenesis machinery across 32 TCGA cancer studies"
-  year: 2026
-  journal: "Scientific Data"
-  authors:
-    - family-names: "Gayam"
-      given-names: "Prasanna Kumar Reddy"
-    - family-names: "Earny"
-      given-names: "Venkat Abhiram"
-    - family-names: "Aranjani"
-      given-names: "Jesil Mathew"
-    - family-names: "Mahammad"
-      given-names: "Fayaz Shaik"

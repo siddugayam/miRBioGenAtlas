@@ -2102,8 +2102,8 @@ def build_web_explorer():
 
     <div class="stat-ribbon" style="margin-top:6px;font-size:11.5px;gap:14px;">
       <span><strong>Open Licence:</strong> <a href="https://github.com/siddugayam/miRBioGenAtlas/blob/main/LICENSE" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:none;font-weight:600;">MIT (Code)</a> &middot; <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:none;font-weight:600;">CC BY 4.0 (Data)</a></span>
-      <span>No Login &middot; Zero Tracking Cookies</span>
-      <span><a href="examples/mirbiogen_webservice_client.py" download style="color:var(--accent);text-decoration:none;font-weight:600;">&#8681; Python Web-Service Template (<code>.py</code>)</a></span>
+      <span>No Login Required &middot; Client-Side Processing</span>
+      <span><a href="examples/mirbiogen_webservice_client.py" download style="color:var(--accent);text-decoration:none;font-weight:600;">&#8681; Python REST Client (<code>.py</code>)</a></span>
       <span><a href="examples/sample_variants_grch38.vcf" download style="color:var(--accent);text-decoration:none;font-weight:600;">&#8681; Sample <code>.VCF</code></a> &middot; <a href="examples/sample_smallrna_rpm.tsv" download style="color:var(--accent);text-decoration:none;font-weight:600;">Sample <code>miRNA.tsv</code></a></span>
       <span><a href="manual.html" target="_blank" rel="noopener" style="color:var(--emerald);text-decoration:none;font-weight:600;">Help &amp; Tutorial Manual &rarr;</a></span>
     </div>
@@ -2351,7 +2351,7 @@ def build_web_explorer():
               Upload .VCF
               <input type="file" id="vcf-file-input" accept=".vcf" style="display:none;" onchange="handleBatchFileSelect(this.files)">
             </label>
-            <button class="btn-subtle" style="height:34px;" onclick="loadBatchExample('mendelian')" title="Disease-agnostic sample: Mendelian AGO2 G604R + two-hit DICER1 + DROSHA E1147K + benign control">Sample: Mendelian &amp; 2-Hit .VCF</button>
+            <button class="btn-subtle" style="height:34px;" onclick="loadBatchExample('mendelian')" title="Load sample VCF: Mendelian AGO2 G604R + two-hit DICER1 + DROSHA E1147K + benign control">Sample: Mendelian &amp; 2-Hit .VCF</button>
             <button class="btn-subtle" style="height:34px;" onclick="loadBatchExample('twohit')" title="Germline DICER1 Q84* + somatic RNase IIIb E1705K + benign passenger K868R">Two-Hit DICER1 .VCF</button>
             <a class="btn-subtle" href="examples/sample_variants_grch38.vcf" download style="height:34px;display:inline-flex;align-items:center;text-decoration:none;" title="Download raw sample VCFv4.2 file to inspect formatting">&#8681; Sample .VCF</a>
             <button class="btn-subtle" style="height:34px;" onclick="copyCalculatorPermalink('vcf', this)" title="Copy bookmarkable URL to reproduce these interactive .VCF results">Bookmark Result Link</button>
@@ -2364,7 +2364,7 @@ def build_web_explorer():
           <div id="vcf-syndrome-banner" style="display:none;"></div>
           <div class="table-guide">
             <span><strong>.VCF &amp; ClinGen ACMG Key:</strong> Auto-detects <strong>GRCh38</strong> &amp; <strong>GRCh37/hg19</strong> MANE Select CDS exons &middot; Empirical ClinGen SVI calibration (612 ClinVar controls, Eq. <code>F17</code>): <code>PP3_Strong</code> (&ge;0.86, LR+ 21.8, +4 pts), <code>PP3_Mod</code> (0.80&ndash;0.86, LR+ 4.8, +2 pts), <code>BP4_Mod</code> (0.15&ndash;0.34, &minus;2 pts), <code>BP4_Strong</code> (&lt;0.15, &minus;4 pts), <code>+PM1</code> (&le;6.0 &Aring; PDB pocket), <code>PVS1_LoF</code> (+8 pts).</span>
-            <span class="meta-note">File upload accepts <code>.vcf</code> strictly</span>
+            <span class="meta-note">Accepts uncompressed <code>.vcf</code> files</span>
           </div>
           <div class="table-wrap">
             <table id="batch-table">
@@ -2862,7 +2862,7 @@ def build_web_explorer():
       </div>
     </section>
 
-    <!-- TAB 4: CLINICAL & BIOLOGY (CONSOLIDATED CLEANLY) -->
+    <!-- TAB 4: CLINICAL & BIOLOGY -->
     <section id="tab-clinical" class="panel">
       <div class="view-bar">
         <div class="seg-group" style="flex-wrap:wrap;">
@@ -2883,7 +2883,7 @@ def build_web_explorer():
           <div class="card-head">
             <div>
               <h2>ClinVar Pathogenic vs Benign Missense Discrimination</h2>
-              <div class="meta-note" style="margin-top:2px;">Non-circular clinical benchmark &middot; Empirical multi-predictor ROC curves &amp; Hanley&ndash;McNeil 95% CIs</div>
+              <div class="meta-note" style="margin-top:2px;">Independent clinical benchmark &middot; Empirical multi-predictor ROC curves &amp; Hanley&ndash;McNeil 95% CIs</div>
             </div>
             <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
               <select id="roc-sub-sel" onchange="renderClinvarRocPlot()">
@@ -3092,7 +3092,7 @@ def build_web_explorer():
           </div>
           <div id="surv-km-forest-plot" class="svg-track" style="margin-bottom:14px;"></div>
           <div class="table-guide">
-            <span><strong>Reading Guide:</strong> <strong>HR &gt; 1.0</strong> = higher hazard (shorter survival) compared strictly within histological cancer-type strata (<code>OS</code> Overall, <code>DSS</code> Disease-Specific, <code>PFI</code> Progression-Free) &middot; <strong>Multivariable Cox HR</strong> adjusts simultaneously for Age, Sex, AJCC Stage &amp; TMB. Click any benchmark in the forest plot to switch its Kaplan&ndash;Meier curve.</span>
+            <span><strong>Reading Guide:</strong> <strong>HR &gt; 1.0</strong> = higher hazard (shorter survival) stratified within histological cancer-type strata (<code>OS</code> Overall, <code>DSS</code> Disease-Specific, <code>PFI</code> Progression-Free) &middot; <strong>Multivariable Cox HR</strong> adjusts simultaneously for Age, Sex, AJCC Stage &amp; TMB. Click any benchmark in the forest plot to switch its Kaplan&ndash;Meier curve.</span>
           </div>
           <div class="table-wrap">
             <table id="surv-table">
@@ -3605,7 +3605,7 @@ def build_web_explorer():
     </div>
 
     <div style="font-size:11.5px;color:var(--ink-3);line-height:1.5;">
-      <strong>Consortium Attribution &amp; Research Disclaimer:</strong> Harmonises public open-access data from TCGA PanCancer Atlas / NCI GDC, cBioPortal, MSK-IMPACT, RCSB PDB, AlphaFold DB, AlphaMissense, Meta ESM, NCBI ClinVar, gnomAD v4, GTEx v10, Human Protein Atlas, CPTAC, Broad DepMap, and Open Targets. Provided strictly for scientific research and educational use; not intended for direct clinical diagnostic decision-making without validated laboratory confirmation.
+      <strong>Consortium Attribution &amp; Research Disclaimer:</strong> Harmonises public open-access data from TCGA PanCancer Atlas / NCI GDC, cBioPortal, MSK-IMPACT, RCSB PDB, AlphaFold DB, AlphaMissense, Meta ESM, NCBI ClinVar, gnomAD v4, GTEx v10, Human Protein Atlas, CPTAC, Broad DepMap, and Open Targets. Provided for scientific research and educational use only; not intended for clinical diagnostic decision-making without validated laboratory confirmation.
     </div>
   </div>
 </section>

@@ -792,7 +792,7 @@ def integrate_clinical_and_external(
                 continue
             try:
                 tm = float(os_mo)
-            except Exception:
+            except (ValueError, TypeError):
                 continue
             if tm <= 0:
                 continue

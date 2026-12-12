@@ -568,7 +568,7 @@ def main():
             def to_float(v):
                 try:
                     return float(v) if v not in (None, "", "NA", "NaN") else None
-                except Exception:
+                except (ValueError, TypeError):
                     return None
 
             tmb = to_float(cs.get("TMB_NONSYNONYMOUS"))
@@ -644,7 +644,7 @@ def main():
                 sym = GENE_BY_ENTREZ[ent]["geneSymbol"]
                 try:
                     gistic_map[(s_id, sym)] = int(float(r["value"]))
-                except Exception:
+                except (ValueError, TypeError, KeyError):
                     pass
 
         # Continuous log2 CNA lookup
@@ -656,7 +656,7 @@ def main():
                 sym = GENE_BY_ENTREZ[ent]["geneSymbol"]
                 try:
                     log2_map[(s_id, sym)] = round(float(r["value"]), 4)
-                except Exception:
+                except (ValueError, TypeError, KeyError):
                     pass
 
         # mRNA RSEM and Z-score lookups
@@ -668,7 +668,7 @@ def main():
                 sym = GENE_BY_ENTREZ[ent]["geneSymbol"]
                 try:
                     mrna_rsem_map[(s_id, sym)] = round(float(r["value"]), 2)
-                except Exception:
+                except (ValueError, TypeError, KeyError):
                     pass
 
         mrna_z_map = {}
@@ -679,7 +679,7 @@ def main():
                 sym = GENE_BY_ENTREZ[ent]["geneSymbol"]
                 try:
                     mrna_z_map[(s_id, sym)] = round(float(r["value"]), 4)
-                except Exception:
+                except (ValueError, TypeError, KeyError):
                     pass
 
         # Chromosome arm-level GISTIC CNA lookup: (sampleId, arm) -> 'Gain' | 'Loss' | 'Unchanged'

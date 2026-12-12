@@ -5,11 +5,11 @@ TERM_GLOSSARY = {
     "kpi_tumours": {
         "title": "Sequenced Human Tumours (21,140)",
         "cat": "Cohort",
-        "meaning": "10,195 primary tumours across 32 TCGA studies united with 10,945 prospective clinical tumours from MSK-IMPACT.",
+        "meaning": "10,195 primary tumours across 32 TCGA studies united with 10,945 sequenced tumours from MSK-IMPACT.",
         "latex": r"N_{\text{total}} = N_{\text{TCGA}}\,(10{,}195) + N_{\text{MSK}}\,(10{,}945) = 21{,}140",
         "vars": [
             [r"N_{\text{TCGA}}", "Matched exome + CNA primary tumours across 32 TCGA studies"],
-            [r"N_{\text{MSK}}", "Targeted clinical sequencing patients in MSK-IMPACT"],
+            [r"N_{\text{MSK}}", "Targeted-panel sequenced patients in MSK-IMPACT"],
         ],
         "thresholds": "TCGA denominator requires matched exome + GISTIC2 CNA profiling.",
         "anchor": "F1",
@@ -64,14 +64,14 @@ TERM_GLOSSARY = {
     },
     "kpi_auc": {
         "title": "ClinVar Discrimination (AUC = 0.978)",
-        "cat": "Clinical",
+        "cat": "Variant Interpretation",
         "meaning": "Independent benchmark separating expert-curated Pathogenic/LP from Benign/LB human missense variants in NCBI ClinVar.",
         "latex": r"\text{ROC-AUC} = \frac{U}{n_{\text{pos}}\,n_{\text{neg}}} = 0.9784",
         "vars": [
             [r"U", "Mann–Whitney rank-sum statistic comparing Pathogenic vs Benign scores"],
             [r"n_{\text{pos}}, \; n_{\text{neg}}", "Counts of ClinVar Pathogenic/LP and Benign/LB missense variants"],
         ],
-        "thresholds": "0.50 = random · >0.90 = clinical-grade discrimination (n = 612 assertions).",
+        "thresholds": "0.50 = random · >0.90 = strong discrimination (n = 612 assertions).",
         "anchor": "F14",
     },
     "tier_core10": {
@@ -194,7 +194,7 @@ TERM_GLOSSARY = {
     "alphamissense": {
         "title": "AlphaMissense Pathogenicity",
         "cat": "Deep Learning",
-        "meaning": "Predicted probability (0 to 1) that a missense variant is clinically pathogenic based on evolutionary and structural context.",
+        "meaning": "Predicted probability (0 to 1) that a missense variant is pathogenic based on evolutionary and structural context.",
         "latex": r"s_{\text{AM}}(w \to m) \in [0, 1]",
         "vars": [
             [r"s_{\text{AM}}", "Calibrated AlphaMissense pathogenicity probability (0 = benign, 1 = pathogenic)"],
@@ -218,7 +218,7 @@ TERM_GLOSSARY = {
     "esm1v_llr": {
         "title": "ESM-1v (650M) Evolutionary LLR",
         "cat": "Language Model",
-        "meaning": "Orthogonal zero-shot masked-marginal log-likelihood ratio trained on UniRef90 sequences without clinical labels.",
+        "meaning": "Orthogonal zero-shot masked-marginal log-likelihood ratio trained on UniRef90 sequences without supervised pathogenicity labels.",
         "latex": r"\Delta\ell_{\text{ESM1v}} = \log P(x_i = m \mid \mathbf{x}_{-i}) - \log P(x_i = w \mid \mathbf{x}_{-i})",
         "vars": [
             [r"x_i, \; m, \; w", "Residue at codon i: mutant m vs wild-type w"],
@@ -552,10 +552,10 @@ TERM_GLOSSARY = {
         "meaning": "Threshold-free discrimination probability with analytical Hanley–McNeil 95% confidence intervals.",
         "latex": r"\text{AUC} = \frac{r_{\text{rb}}+1}{2}, \quad \text{Baseline}_{\text{PR}} = \frac{n_{\text{pos}}}{n_{\text{pos}} + n_{\text{neg}}}",
         "vars": [
-            [r"r_{\text{rb}}", "Rank-biserial correlation between predictor score and clinical pathogenicity"],
+            [r"r_{\text{rb}}", "Rank-biserial correlation between predictor score and ClinVar assertion"],
             [r"n_{\text{pos}}, \; n_{\text{neg}}", "ClinVar Pathogenic/LP (positive) and Benign/LB (negative) variant counts"],
         ],
-        "thresholds": "ROC-AUC > 0.90 clinical-grade; compare PR-AUC to baseline in parentheses.",
+        "thresholds": "ROC-AUC > 0.90 strong discrimination; compare PR-AUC to baseline in parentheses.",
         "anchor": "F14",
     },
     "strat_hr": {
@@ -564,7 +564,7 @@ TERM_GLOSSARY = {
         "meaning": "Mantel–Haenszel hazard ratio pooling events within each cancer type so tumour mix never confounds survival.",
         "latex": r"\widehat{\text{HR}}_{\text{strat}} = \exp\!\left(\frac{O - E}{V}\right)",
         "vars": [
-            [r"O, \; E", "Observed vs expected clinical events in the altered group summed within cancer strata"],
+            [r"O, \; E", "Observed vs expected survival events in the altered group summed within cancer strata"],
             [r"V", "Hypergeometric Mantel–Haenszel log-rank variance"],
         ],
         "thresholds": "HR > 1.0 higher mortality/progression risk; HR < 1.0 lower risk.",
@@ -578,21 +578,21 @@ TERM_GLOSSARY = {
         "vars": [
             [r"h_s(t), \; h_{0,s}(t)", "Hazard rate at time t and cancer-type-specific baseline hazard in study s"],
             [r"\beta_{\text{alt}}, \; x_{\text{alt}}", "Adjusted log-hazard coefficient (HR = exp(β_alt)) and alteration indicator"],
-            [r"\boldsymbol{\gamma}, \; \mathbf{z}", "Regression weights and clinical covariates (Age, Sex, AJCC Stage, TMB)"],
+            [r"\boldsymbol{\gamma}, \; \mathbf{z}", "Regression weights and baseline covariates (Age, Sex, AJCC Stage, TMB)"],
         ],
         "thresholds": "Confirms independent hazard for LIN28A/B (HR = 1.36) and focal AGO2 +2 (HR = 1.23).",
         "anchor": "F16",
     },
     "surv_endpoints": {
-        "title": "Clinical Endpoints (OS, DSS, PFI)",
+        "title": "Survival Endpoints (OS, DSS, PFI)",
         "cat": "Survival",
         "meaning": "Curated TCGA-CDR time-to-event outcomes: Overall Survival, Disease-Specific Survival, and Progression-Free Interval.",
         "latex": r"\text{Event Rate} = d_{\text{events}} / N_{\text{evaluable}}",
         "vars": [
-            [r"d_{\text{events}}", "Uncensored clinical endpoint events (death or tumour progression)"],
-            [r"N_{\text{evaluable}}", "Patients with curated clinical follow-up time > 0"],
+            [r"d_{\text{events}}", "Uncensored endpoint events (death or tumour progression)"],
+            [r"N_{\text{evaluable}}", "Patients with curated follow-up time > 0"],
         ],
-        "thresholds": "Right-censored clinical follow-up across 32 TCGA and 43 MSK cohorts.",
+        "thresholds": "Right-censored follow-up across 32 TCGA and 43 MSK cohorts.",
         "anchor": "F15",
     },
     "hrd_score": {
@@ -621,7 +621,7 @@ TERM_GLOSSARY = {
     },
     "clingen_acmg": {
         "title": "ClinGen SVI ACMG/AMP Evidence (PP3 / BP4 / PM1 / PVS1)",
-        "cat": "Clinical Genetics",
+        "cat": "Human Genetics",
         "meaning": "Empirically calibrated ClinGen Sequence Variant Interpretation (SVI) computational evidence strength (PP3 pathogenic / BP4 benign), Cryo-EM active-pocket proximity (PM1 ≤ 6.0 Å), and LoF candidacy (PVS1 in LOEUF < 0.40 genes) across 612 ClinVar missense controls.",
         "latex": r"\text{LR}^+(b) = \frac{(n_{\text{P},b}+0.5)/(N_{\text{P}}+1)}{(n_{\text{B},b}+0.5)/(N_{\text{B}}+1)}, \qquad O_{\text{post}} = \frac{P_0}{1-P_0}\cdot 350^{\,\sum c_k / 8}",
         "vars": [
@@ -732,7 +732,7 @@ FORMULA_CARDS = [
             [r"x_i, \; \mathbf{x}_{-i}", "Residue token at masked position i and surrounding full-length sequence context without site i"],
             [r"P_{\theta}(\cdot \mid \mathbf{x}_{-i}), \; \log", "Conditional amino-acid probability under transformer parameters θ (ESM-2 3B / ESM-1v) and natural log"],
         ],
-        "summary": "Scores evolutionary fitness across all 213,940 single-amino-acid substitutions without clinical training supervision (Δℓ ≤ −5 marks strong constraint).",
+        "summary": "Scores evolutionary fitness across all 213,940 single-amino-acid substitutions without supervised pathogenicity training (Δℓ ≤ −5 marks strong constraint).",
         "citation": "Lin et al., Science 379, 1123–1130 (2023) [ESM-2]; Meier et al., NeurIPS 34, 29287–29303 (2021) [ESM-1v]",
         "doi_url": "https://doi.org/10.1126/science.ade2574",
         "refs": [
@@ -923,7 +923,7 @@ FORMULA_CARDS = [
             [r"\mathrm{Var}(\text{AUC})", "Analytical Hanley–McNeil variance of the ROC-AUC estimator (for 95% CI = AUC ± 1.96√Var)"],
             [r"Q_1, \; Q_2", "Hanley–McNeil placement moments: Q₁ = AUC/(2 − AUC) and Q₂ = 2·AUC²/(1 + AUC)"],
         ],
-        "summary": "Delivers exact rank-biserial effect sizes, tie-corrected two-sided p-values, and 95% confidence intervals for clinical and multi-omic benchmarks.",
+        "summary": "Delivers exact rank-biserial effect sizes, tie-corrected two-sided p-values, and 95% confidence intervals for variant and multi-omic benchmarks.",
         "citation": "Hanley & McNeil, Radiology 143, 29–36 (1982); Landrum et al., Nucleic Acids Res. 46, D1062–D1067 (2018)",
         "doi_url": "https://doi.org/10.1148/radiology.143.1.7063747",
         "refs": [
@@ -937,7 +937,7 @@ FORMULA_CARDS = [
         "title": "Cancer-Type-Stratified Mantel–Haenszel Log-Rank Hazard Ratio",
         "latex": r"O - E = \sum_s\sum_t\left(d_{1,s,t} - n_{1,s,t}\frac{d_{s,t}}{n_{s,t}}\right), \qquad \widehat{\text{HR}}_{\text{strat}} = \exp\!\left(\frac{O - E}{V}\right)",
         "vars": [
-            [r"s, \; t", "Cancer-study stratum s (32 TCGA or 43 MSK types) and ordered clinical event time t"],
+            [r"s, \; t", "Cancer-study stratum s (32 TCGA or 43 MSK types) and ordered survival event time t"],
             [r"d_{1,s,t}, \; d_{s,t}", "Observed deaths/progressions in the altered group (d₁) vs total stratum (d) at event time t"],
             [r"n_{1,s,t}, \; n_{s,t}", "Patients at risk immediately before time t in the altered group (n₁) vs total stratum (n)"],
             [r"O - E, \; V, \; \widehat{\text{HR}}_{\text{strat}}", "Pooled observed-minus-expected events, Mantel–Haenszel variance V, and stratified hazard ratio"],
@@ -1117,7 +1117,7 @@ SECTION_GUIDES = {
         ],
     },
     "clinical": {
-        "title": "Clinical Calibration, Germline Constraint & Multi-Omic Validation",
+        "title": "ClinVar Calibration, Germline Constraint & Multi-Omic Validation",
         "subtitle": "ClinVar, MSK-IMPACT (N = 10,945), gnomAD v4, GTEx v10, CPTAC, DepMap & TCGA-CDR",
         "latex": r"\widehat{\text{HR}}_{\text{adj}} = \exp(\beta_{\text{alt}}) \quad\text{adjusted for Age, Sex, Stage, TMB within Tumour Strata}",
         "vars": [
@@ -1125,7 +1125,7 @@ SECTION_GUIDES = {
             [r"\beta_{\text{alt}}", "Partial-likelihood log-hazard coefficient for pathway alteration"],
         ],
         "points": [
-            "ClinVar missense benchmark (ROC-AUC = 0.9784) evaluates predictors without circular label training; MSK-IMPACT replicates rates in 10,945 clinical patients.",
+            "ClinVar missense benchmark (ROC-AUC = 0.9784) evaluates predictors without supervised label training; MSK-IMPACT replicates rates in 10,945 sequenced patients.",
             "GTEx specificity τ contrasts ubiquitous Core-10 enzymes (τ < 0.38) against testis-restricted LIN28A/B (τ > 0.97).",
             "DepMap reveals collateral AGO2 dependency upon 1p34.3 AGO1/3/4 depletion (p = 5.4 × 10⁻⁴), and focal 8q24.3 AGO2 +2 marks severe HRD (median 33 vs 7).",
         ],
@@ -1136,7 +1136,7 @@ SECTION_GUIDES = {
 SOURCE_CONSORTIA = [
     {"consortium": "TCGA PanCancer Atlas (cBioPortal v7.2.3)", "scale": "32 studies · N = 10,195", "layers": "MC3 exome mutations, GISTIC2 discrete & log2 CNA, arm CNA, SVs, RSEM mRNA, TMB", "join_key": "sampleId × geneSymbol"},
     {"consortium": "NCI GDC PanCanAtlas miRNA-seq & mRNA-seq", "scale": "9,578 miRNA · 9,353 dual", "layers": "662 mature miRNAs (192 5p/3p duplexes) × 20,196 mRNAs (13.37M couplings)", "join_key": "sampleId"},
-    {"consortium": "MSK-IMPACT Clinical Cohort", "scale": "N = 10,945 patients", "layers": "Prospective targeted clinical sequencing across primary & metastatic tumours", "join_key": "geneSymbol × HGVSp"},
+    {"consortium": "MSK-IMPACT Cohort", "scale": "N = 10,945 patients", "layers": "Targeted-panel sequencing across primary & metastatic tumours", "join_key": "geneSymbol × HGVSp"},
     {"consortium": "RCSB PDB & AlphaFold DB v6", "scale": "16 PDBs · 89,132 atoms", "layers": "Cryo-EM/X-ray RNA/metal/partner distances, pLDDT, 3D side-chain rotamers", "join_key": "UniProt × codonPos"},
     {"consortium": "AlphaMissense, ESM-2 3B, ESM-1v & ESM-IF1", "scale": "213,940 substitutions", "layers": ">640,000 evolutionary LLRs and 3D backbone inverse-folding ΔlogP scores", "join_key": "geneSymbol × variant"},
     {"consortium": "NCBI ClinVar", "scale": "16,569 records (7,669 coding)", "layers": "Pathogenic/Benign assertions, review stars (0–4), syndromes, GRCh38 VCF", "join_key": "geneSymbol × HGVSp"},
@@ -1153,7 +1153,7 @@ DATASET_DESCRIPTIONS = {
     "tcga_pancan_miRNA_biogenesis_sample_level_alterations.csv.gz": ("sampleId × geneSymbol", "Master 152,925-row sample × gene table: GISTIC2 CNA, arm status, mutations, SVs, mRNA, hypermutator."),
     "miRNA_biogenesis_saturation_mutagenesis_213940_atlas.csv.gz": ("geneSymbol × variant", "All 213,940 single-AA variants scored with PDB distances, AlphaMissense, ESM-2 3B, ESM-1v & ESM-IF1 3D."),
     "miRNA_biogenesis_residue_biophysical_11260_profile.csv.gz": ("geneSymbol × codonPos", "Codon-level mean constraint and 3D pocket distances across all 11,260 canonical residues."),
-    "tcga_pancan_miRNA_biogenesis_patient_level_burden.csv": ("sampleId", "10,195-patient clinical & multi-omic table: Core-10/Ext-12/Panel-14 burden, OS/DSS/PFI, miRNA & HRD."),
+    "tcga_pancan_miRNA_biogenesis_patient_level_burden.csv": ("sampleId", "10,195-sample survival & multi-omic table: Core-10/Ext-12/Panel-14 burden, OS/DSS/PFI, miRNA & HRD."),
     "tcga_pancan_miRNA_biogenesis_somatic_mutations_annotated.csv": ("sampleId × variant", "6,292 TCGA somatic coding mutations with 3D PDB distances, PLM/IF1 scores, mechanism & ClinVar."),
     "tcga_pancan_miRNA_biogenesis_mirnaseq_functional_readouts.csv": ("sampleId", "9,578-tumour mature miRNA-seq readouts: 192-duplex 5p:3p ratio, miR-451a Slicer control & target Z."),
     "clinvar_clinical_variants_15genes_annotated.csv": ("geneSymbol × VariationID", "7,669 unique coding ClinVar variants cross-annotated with 3D distances and deep-learning scores."),

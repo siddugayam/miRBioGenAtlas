@@ -1,21 +1,21 @@
-# miRBioGenAtlas (`v2.0.2`): user manual (ArchWiki reference edition)
+# miRBioGenAtlas (`v2.0.2`): user manual
 
 > **Portal:** https://siddugayam.github.io/miRBioGenAtlas/  
 > **Web Manual:** https://siddugayam.github.io/miRBioGenAtlas/manual.html  
 > **Frozen Archive DOI:** https://doi.org/10.5281/zenodo.24455067  
 > **License:** Code `MIT` / Data & Figures `CC BY 4.0`
 
-This manual follows the **ArchWiki technical reference standard** combined with **Diataxis task recipes** and **Unix `man(1)` CLI synopses**. Every figure below is a direct `1440 x 940` live screen grab of `miRBioGenAtlas (v2.0.2)`.
+Reference documentation for the `miRBioGenAtlas (v2.0.2)` web interface, offline build scripts, command-line tools, and static `/api/v2/` endpoints.
 
 ## Contents
 
 1. [Overview and architecture](#overview)
 2. [Installation and deterministic offline rebuild](#installation)
 3. [Dynamic plot engine, HUD controls and keyboard shortcuts](#interactive-plots)
-4. [3D structural explorer, DMS matrix and clinical .VCF triage](#structural-explorer)
+4. [3D structural explorer, DMS matrix and .VCF variant triage](#structural-explorer)
 5. [Pan-cancer cohort deconfounding and syntenic burden](#pancancer-deconfounding)
 6. [Small-RNA cleavage (5p:3p), kinetic mRNA half-life and ZSWIM8 TDMD](#small-rna-kinetics-tdmd)
-7. [Clinical survival, HRD scar and preclinical multi-omics explorer](#clinical-survival-mtb)
+7. [Survival, HRD scar and preclinical multi-omics explorer](#clinical-survival-mtb)
 8. [Command-line interface reference (man style)](#cli-reference)
 9. [Input file schemas and static REST JSON/GMT API (v2)](#schemas-and-api)
 10. [Troubleshooting, common pitfalls and citation](#troubleshooting)
@@ -26,18 +26,18 @@ This manual follows the **ArchWiki technical reference standard** combined with 
 
 ## 1. Overview and architecture
 
-**miRBioGenAtlas (`v2.0.2`)** is a deterministic, client-side structural, genomic, kinetic, and clinical reference for the **15 canonical human microRNA (miRNA) biogenesis and regulatory proteins** across **24,651 sequenced human tumours** (`10,195` TCGA PanCancer Atlas primary tumours, `10,945` prospective Memorial Sloan Kettering `MSK-IMPACT` clinical tumours, and `3,511` childhood tumours across 6 pediatric cohorts). Every browser view, vector graphic, statistical test, and command-line query runs locally without server round-trips or external data transmission.
+**miRBioGenAtlas (`v2.0.2`)** is a browser application, static REST/GMT API, and Python command-line toolkit for analysing the **15 canonical human microRNA (miRNA) biogenesis and regulatory proteins** (*DROSHA*, *DGCR8*, *XPO5*, *DICER1*, *TARBP2*, *PRKRA*, *AGO1*–*AGO4*, *LIN28A*, *LIN28B*, *SMAD2*, *SMAD4*, and *TP53*) across **24,651 sequenced human tumours** (`10,195` TCGA PanCancer Atlas primary tumours, `10,945` Memorial Sloan Kettering `MSK-IMPACT` tumours, and `3,511` childhood tumours across 6 pediatric cohorts). Uploaded `.VCF`, small-RNA, cohort, and gene-list files are parsed and scored directly in browser memory (or offline via CLI) rather than sent to a remote server.
 
 ### 1.1 Multi-modal reference denominators
 
 | Analytical Layer | Cohort / Source | Frozen Sample or Feature Size | Primary Key / Coordinate Standard |
 | :--- | :--- | :--- | :--- |
 | Adult primary pan-cancer genomics | TCGA PanCancer Atlas (32 studies) | `N = 10,195` (`WES` $\cap$ `GISTIC2`) | `TCGA-XX-XXXX-01` (`152,925` gene-sample rows) |
-| Prospective clinical replication | MSK-IMPACT (`msk_impact_2017`) | `N = 10,945` tumours | Somatic truncating, 3D pocket, focal CNA |
+| Independent cohort replication | MSK-IMPACT (`msk_impact_2017`) | `N = 10,945` tumours | Somatic truncating, 3D pocket, focal CNA |
 | Pediatric solid & brain cohorts | TARGET (`WT`, `NBL`, `OS`, `RT`) + `PBTA` | `N = 3,511` childhood tumours | Microprocessor (`DROSHA`/`DGCR8`) & `DICER1` |
 | Proteome-scale 3D saturation DMS | `ESM-2 3B` + `ESM-1v` + `ESM-IF1` + `AlphaMissense` | `213,940` single-AA variants (`11,260` codons) | Canonical MANE Select (`GRCh38` & `GRCh37`) |
 | Experimental structural complexes | RCSB PDB Cryo-EM & X-ray | `16` human macromolecular structures | Heavy-atom RNA/DNA/ion pocket $\le 6.0\text{ \AA}$ |
-| Clinical germline/somatic assertions | NCBI ClinVar + gnomAD `v4` | `16,569` ClinVar (`612` missense ROC controls) | `ROC-AUC = 0.9784` (`ClinGen SVI` LR+ calibrated) |
+| Curated germline/somatic assertions | NCBI ClinVar + gnomAD `v4` | `16,569` ClinVar (`612` missense ROC controls) | `ROC-AUC = 0.9784` (`ClinGen SVI` LR+ calibrated) |
 | Mature small-RNA cleavage (`5p:3p`) | TCGA batch-corrected `miRNA-seq` | `N = 9,578` tumours $\times$ `192` duplexes | Within-hairpin $\log_2((\text{5p}+1)/(\text{3p}+1))$ |
 | Kinetic mRNA half-life ($t_{1/2}$) & `ZSWIM8` TDMD | Saluki 4sU metabolic labeling + TargetScan `v8.0` | `N = 9,353` dual `miRNA` $\cap$ `mRNA` tumours | `21,324` calibrated human mRNA half-lives (hours) |
 | Proteomics, CRISPR & Pharmacogenomics | `CPTAC` (`1,002`), `DepMap` (`1,208`), `GDSC/CCLE` | `266` oncology drugs (`224,202` IC50 curves) | Lineage-deconfounded $\ln(\text{IC}_{50})$ residuals |
@@ -82,7 +82,7 @@ python3 scripts/build_kinetic_halflife_and_tdmd_layers.py
 # 3. Compile standalone HTML explorer (docs/index.html) and 20 REST JSON/GMT endpoints (~2 s)
 python3 scripts/build_web_explorer.py
 
-# 4. Regenerate this ArchWiki user manual (USER_MANUAL.md + docs/manual.html)
+# 4. Regenerate user manual (USER_MANUAL.md + docs/manual.html)
 python3 scripts/build_user_manual.py
 ```
 
@@ -96,7 +96,7 @@ python3 -W default -m unittest discover -s tests -v
 
 ### 2.4 Serving the web portal locally
 
-> **Note:** Opening `docs/index.html` directly via `file://` renders the initial `DICER1` scene and all pan-cancer/small-RNA/clinical plots, but browser CORS rules block lazy `fetch()` requests for per-gene saturation shards (`docs/sat_shards/*.json`) over `file://`. Serve `docs/` over `localhost` for full multi-gene 3D & DMS shard loading:
+> **Note:** Opening `docs/index.html` directly via `file://` renders the initial `DICER1` scene and all pan-cancer, small-RNA, and survival/functional plots, but browser CORS rules block lazy `fetch()` requests for per-gene saturation shards (`docs/sat/*.js` and `docs/struct3d/*.js`) over `file://`. Serve `docs/` over `localhost` for multi-gene 3D and DMS browsing:
 
 ```bash
 python3 -m http.server 8000 --directory docs
@@ -120,7 +120,7 @@ docker run --rm mirbiogenatlas:2.0.2 python3 scripts/query_variant.py chr8:14054
 
 ## 3. Dynamic plot engine, HUD controls and keyboard shortcuts
 
-Every `.SVG` plot across all five portal workspaces is wired into a client-side **Universal Dynamic Plot Engine** with interactive floating HUD tooltips (`#dyn-plot-tip`), coordinate zoom/pan, live parameter recalculation, and publication vector/raster export.
+All 17 `.SVG` plots across the portal support floating coordinate tooltips (`#dyn-plot-tip`), `viewBox` zoom and pan, parameter controls, and `.SVG`/`.PNG` export.
 
 ### 3.1 Keyboard, pointer, and plot HUD reference
 
@@ -146,7 +146,7 @@ In addition to universal zoom/pan, six analytical plots provide **live mathemati
 3. **Kinetic mRNA Half-Life Decay (`#kinetic-hl-svg`):** Toggle `Lineage + cis-CNA Deconfounded (Eq. F20)`, `cis-CNA Adjusted Only`, or `Raw Unadjusted`, drag the **Simulated miRNA Dose (`0.5x` to `2.5x`)** slider to project effective half-life $t_{1/2}$ shifts, and switch Panel B between `Conserved Seed Sites` and `3′UTR Length (nt)`.
 4. **`ZSWIM8` TDMD Surveillance (`#tdmd-zswim8-svg`):** Switch between `Guide : Passenger* Depletion Shift (Delta log2)` and `Absolute Median Guide/Passenger Ratio`, and toggle `10q22.2 ZSWIM8-Loss Rescue Diamonds`.
 5. **ClinVar ROC Calibration (`#clinvar-roc-plot`):** Select any predictor (`AlphaMissense`, `ESM-2`, `ESM-1v`, `-ESM-IF1`) and scrub the live `Operating Cutoff` slider to read empirical `Sensitivity`, `Specificity`, `LR+`, and `ClinGen SVI` evidence tier (`PP3_Strong` vs `PP3_Moderate` vs `BP4`).
-6. **Kaplan-Meier & Multivariable Cox (`#surv-km-forest-plot`) + HRD Scar (`#hrd-gistic-plot`):** Move pointer across the KM canvas (or drag `Time Cursor`) to read exact `S(t)` and `Delta Survival(t)` at any month `6m..120m`; click any Cox forest row (`S1`..`MSK`) to load its KM curve; adjust the clinical `HRD Scar Cutoff` slider (`10..65`, default `>= 42`) to recompute `% HRD-Positive` across `AGO2` GISTIC2 states.
+6. **Kaplan-Meier & Multivariable Cox (`#surv-km-forest-plot`) + HRD Scar (`#hrd-gistic-plot`):** Move pointer across the KM canvas (or drag `Time Cursor`) to read exact `S(t)` and `Delta Survival(t)` at any month `6m..120m`; click any Cox forest row (`S1`..`MSK`) to load its KM curve; adjust the `HRD Scar Cutoff` slider (`10..65`, default `>= 42`) to recompute `% HRD-High` across `AGO2` GISTIC2 states.
 
 ![Observed TCGA Somatic Coding Variants Dynamic Scatter With Live Threshold Sliders and Floating HUD](docs/assets/manual/03_tcga_dynamic_scatter_hud.png)
 *Figure 2. Dynamic multi-axis scatter (`#exp-tcga`) contrasting `ESM-2` evolutionary sequence constraint against `ESM-IF1` 3D inverse-folding stability (`Delta log P`), showing live cutoff sliders, quadrant counts, top-right HUD export bar, and instant hover readout on `DICER1 E1705K`.*
@@ -155,7 +155,7 @@ In addition to universal zoom/pan, six analytical plots provide **live mathemati
 
 <a id="structural-explorer"></a>
 
-## 4. 3D structural explorer, DMS matrix and clinical .VCF triage
+## 4. 3D structural explorer, DMS matrix and .VCF variant triage
 
 ### 4.1 Inspecting 3D mutant side-chain rotamers and biophysical regimes
 
@@ -176,16 +176,16 @@ In addition to universal zoom/pan, six analytical plots provide **live mathemati
 
 Click **2D DMS Landscape** below the 3D workbench to view the `20 amino acids x sliding sequence window` saturation matrix across any of the `11,260` canonical codons (`213,940` substitutions). Switch the colour metric across `AlphaMissense Pathogenicity`, `ESM-IF1 3D Fold Delta log P`, or `ESM-2 (3B) Evolutionary Delta l`. Clicking any matrix cell immediately models that mutant side chain in the 3D stage above.
 
-### 4.3 Clinical `.VCF` batch triage and two-hit *DICER1* syndrome detection
+### 4.3 Batch `.VCF` variant triage and two-hit *DICER1* detection
 
 1. Click **`.VCF Variant Triage`** (`#exp-batch`) and drag-and-drop an uncompressed `.vcf` file (`VCFv4.1`/`v4.2`) or paste `GRCh38` / `GRCh37` (`hg19`) genomic coordinates, `HGVSc`, or `HGVSp` calls.
 2. The client-side MANE Select exon coordinate mapper automatically detects genome build (`GRCh38` vs `GRCh37`), handles reverse-strand complementation (`DICER1`, `DROSHA`, `AGO2`, `SMAD2`), translates codons, and assigns empirically calibrated **ClinGen SVI ACMG/AMP Bayesian points** (Eq. `F17`, calibrated on `612` ClinVar benchmark controls):
    * `PVS1_LoF (+8 pts)` for nonsense / frameshift / canonical splice loss-of-function calls in LoF-intolerant biogenesis genes.
    * `PP3_Strong (+4 pts)` when `AlphaMissense >= 0.86` (`LR+ = 21.8`), `PP3_Moderate (+2 pts)` for `0.80 - 0.86` (`LR+ = 4.8`), `+PM1 (+2 pts)` for experimental 3D active-pocket coordinates (`<= 6.0 A` from RNA/metal without benign ClinVar conflict), `BP4_Moderate (-2 pts)` for `0.15 - 0.34`, and `BP4_Strong (-4 pts)` for `< 0.15`.
-3. **Biallelic Two-Hit *DICER1* Alert:** Whenever a sample carries a truncating first hit (`PVS1_LoF`) together with a fold-preserving RNase IIIb/IIIa catalytic missense hotspot (`E1705`, `D1709`, `G1809`, `D1810`, `E1813`, `S1344`), the triage engine raises a clinical **Two-Hit *DICER1* Tumour Syndrome** alert banner.
+3. **Biallelic Two-Hit *DICER1* Alert:** Whenever a sample carries a truncating first hit (`PVS1_LoF`) together with a fold-preserving RNase IIIb/IIIa catalytic missense hotspot (`E1705`, `D1709`, `G1809`, `D1810`, `E1813`, `S1344`), the triage engine displays a **Two-Hit *DICER1* Syndrome** alert banner.
 4. Click **`Export .ipynb`** to generate a self-contained Jupyter verification notebook pre-populated with your triaged variants, or **`Local ORA (.VCF)`** to test pathway enrichment offline.
 
-![Batch VCF Clinical Triage and Two-Hit DICER1 Tumour Syndrome Alert](docs/assets/manual/04_vcf_clingen_acmg_twohit_triage.png)
+![Batch VCF Variant Triage and Two-Hit DICER1 Syndrome Alert](docs/assets/manual/04_vcf_clingen_acmg_twohit_triage.png)
 *Figure 4. Client-side `GRCh38`/`GRCh37` `.VCF` triage workspace demonstrating compound `DICER1 Q84*` (`PVS1_LoF +8`) + `DICER1 E1705K` (`PP3_Strong+PM1 +6`) Two-Hit syndrome detection.*
 
 ---
@@ -262,11 +262,11 @@ Open **Small-RNA -> Score Custom miRNA & ORA (`#mir-custom`)** (or use `scripts/
 
 <a id="clinical-survival-mtb"></a>
 
-## 7. Clinical survival, HRD scar and preclinical multi-omics explorer
+## 7. Survival, HRD scar and preclinical multi-omics explorer
 
 ### 7.1 Kaplan-Meier survival scrubber and multivariable Breslow Cox regression (`#clin-surv`)
 
-Unstratified pan-cancer survival curves create severe Simpson's paradox artefacts whenever an alteration is enriched in aggressive histologies (for example `AGO2 +2` in `OV` or `LIN28B` reactivation in `ESCA`/`OV`). In **Clinical & Biology -> Survival & HRD (`#clin-surv`)**:
+Unstratified pan-cancer survival curves create severe Simpson's paradox artefacts whenever an alteration is enriched in aggressive histologies (for example `AGO2 +2` in `OV` or `LIN28B` reactivation in `ESCA`/`OV`). In **Functional & Cohort Biology -> Survival & HRD (`#clin-surv`)**:
 * Every cohort (`S1` through `S9` in TCGA-CDR `OS`/`DSS`/`PFI`, plus independent `MSK-IMPACT` `OS` cohorts) is evaluated via **cancer-type-stratified Mantel-Haenszel log-rank** and **multivariable Breslow Cox proportional hazards** adjusting simultaneously for **age at diagnosis, biological sex, AJCC pathological stage, and hypermutator status** (Eq. `F18`-`F19`).
 * Move your cursor horizontally across Panel A (or drag `Time Cursor`) to read exact survival probabilities `S(t)` and absolute survival differences `Delta Survival(t)` at any follow-up horizon (`6m` to `120m`), and click any row in Panel B to load its paired Kaplan-Meier step curve and Greenwood 95% confidence ribbon.
 
@@ -275,12 +275,12 @@ Unstratified pan-cancer survival curves create severe Simpson's paradox artefact
 
 ### 7.2 8q24.3 `AGO2` amplification, HRD scar, and 266-drug pharmacogenomics (`#clin-drug`)
 
-* **HRD Scar Coupling (`#hrd-gistic-plot`):** Focal `AGO2 +2` amplification tracks homologous recombination deficiency (`HRD` median `32.0` vs `13.0` diploid; $p = 3.23 \times 10^{-128}$), consistent with both Rad51/small-RNA DSB repair coupling and chr8q24 co-amplification in `BRCA1/2`-deficient high-grade serous carcinomas. Use the live `HRD Scar Cutoff` slider (clinical reference `>= 42`) to inspect `% >= cutoff` per `GISTIC2` state.
+* **HRD Scar Coupling (`#hrd-gistic-plot`):** Focal `AGO2 +2` amplification tracks homologous recombination deficiency (`HRD` median `32.0` vs `13.0` diploid; $p = 3.23 \times 10^{-128}$), consistent with both Rad51/small-RNA DSB repair coupling and chr8q24 co-amplification in `BRCA1/2`-deficient high-grade serous carcinomas. Use the live `HRD Scar Cutoff` slider (standard cutoff `>= 42`) to inspect `% >= cutoff` per `GISTIC2` state.
 * **DepMap Collateral Vulnerability & 266-Compound Screen (`#clin-drug`):** Homozygous/hemizygous `1p34.3` *AGO1/3/4* co-deletion increases *AGO2* CRISPR dependency (`DepMap Chronos` $p = 5.4 \times 10^{-4}$). Across `224,202` `CCLE/GDSC` dose-response curves (`266` oncology drugs), lineage-residualised $\ln(\text{IC}_{50})$ values prevent haematopoietic/solid-tumour baseline IC50 differences from masquerading as biomarker hits.
 
 ### 7.3 Preclinical multi-omics and cell-line pharmacogenomic explorer (`#clin-mtb`)
 
-Open **Clinical & Biology -> Preclinical Multi-Omics (`#clin-mtb`)** to integrate coding variants (`.VCF`/HGVS), focal CNAs (`LIN28B_GAIN`, `AGO2_AMP_1P34_DEL`), `LIN28A/B` Z-score, `5p:3p` cleavage ratio, and `HRD` score for non-clinical research hypothesis generation, returning:
+Open **Functional & Cohort Biology -> Preclinical Multi-Omics (`#clin-mtb`)** to integrate coding variants (`.VCF`/HGVS), focal CNAs (`LIN28B_GAIN`, `AGO2_AMP_1P34_DEL`), `LIN28A/B` Z-score, `5p:3p` cleavage ratio, and `HRD` score for preclinical research hypothesis generation, returning:
 1. Variant-level `ClinGen SVI` ACMG point classification and Two-Hit *DICER1* screening.
 2. Multivariable prognostic context, `1p34.3 -> AGO2` synthetic-lethality status, and `HRD` context.
 3. Top lineage-deconfounded *in vitro* cell-line sensitivities from the `266`-compound GDSC/CCLE screen, exportable as `.JSON` or `.SVG`.
@@ -298,7 +298,7 @@ Open **Clinical & Biology -> Preclinical Multi-Omics (`#clin-mtb`)** to integrat
 
 Both command-line utilities execute offline with zero external Python dependencies and emit machine-readable JSON for Snakemake, Nextflow, or shell pipelines.
 
-### 8.1 `scripts/query_variant.py`: 213,940-variant structural and clinical lookup
+### 8.1 `scripts/query_variant.py`: 213,940-variant structural and genomic lookup
 
 **SYNOPSIS**
 ```text
@@ -355,7 +355,7 @@ python3 scripts/standalone_profiler.py enrich --genes "HMGA2,IGF2BP1,IGF2BP2,IGF
 
 ### 9.1 Input file format specifications
 
-1. **Clinical / Somatic `.VCF` (`#exp-batch`):** Standard uncompressed `VCFv4.1`/`v4.2` (`#CHROM POS ID REF ALT ...`) in `GRCh38` or `GRCh37`/`hg19`, or one variant call per line (`chr14:95094139:C>T`, `DICER1 c.5113G>A`, `DICER1 E1705K`, `DICER1 Q84*`).
+1. **Germline / Somatic `.VCF` (`#exp-batch`):** Standard uncompressed `VCFv4.1`/`v4.2` (`#CHROM POS ID REF ALT ...`) in `GRCh38` or `GRCh37`/`hg19`, or one variant call per line (`chr14:95094139:C>T`, `DICER1 c.5113G>A`, `DICER1 E1705K`, `DICER1 Q84*`).
 2. **Custom Cohort CNA + Mutation Table (`#pc-custom` & `deconfound`):** Tab- or comma-delimited text with header columns:
    * Sample ID: `sampleId` (aliases: `Sample_ID`, `sample`)
    * Gene symbol: `geneSymbol` (aliases: `Gene`, `Hugo_Symbol`)
@@ -366,7 +366,7 @@ python3 scripts/standalone_profiler.py enrich --genes "HMGA2,IGF2BP1,IGF2BP2,IGF
 
 ### 9.2 Static CORS-open REST JSON and GMT endpoints (`docs/api/v2/`)
 
-All 20 static endpoints are served with zero rate limits from `https://siddugayam.github.io/miRBioGenAtlas/api/v2/`:
+All 21 static endpoints are served over HTTPS from `https://siddugayam.github.io/miRBioGenAtlas/api/v2/`:
 
 | Endpoint Path | Contents |
 | :--- | :--- |
@@ -401,12 +401,12 @@ curl -sL https://siddugayam.github.io/miRBioGenAtlas/api/v2/kinetic_decay_and_td
 | Custom cohort shows `> 50%` `AGO2` or `XPO5` alteration frequency | Input `GISTIC2` column includes shallow `+-1` whole-arm gains (`8q`, `20q`) | Use `Strict Focal +-2 + Coding Mut` output (`core10_strict_pct`) from `#pc-custom` or `standalone_profiler.py deconfound` |
 | `hsa-miR-7-5p` shows missing duplex partner in custom scripts | miRBase annotates passenger arms under split paralogue loci (`hsa-mir-7-1-3p`, `hsa-mir-7-2-3p`) while guide is `hsa-miR-7-5p` | Use miRBioGenAtlas scorer (`#mir-custom` or `standalone_profiler.py mirna`), which strips `-[1-9]$` precursor suffixes automatically |
 | Known `let-7` target `MYC` shows flat steady-state mRNA correlation ($p = 0.15$) | Ultra-short basal mRNA half-life ($t_{1/2} = 1.18\text{ h}$, high intrinsic $k_{\text{deg},0}$) buffers steady-state abundance against RISC deadenylation | Evaluate longer-lived `let-7` targets (`HMGA2`, `IGF2BP1/2/3`, $t_{1/2} = 3.2 - 6.8\text{ h}$) in `#mir-tdmd` |
-| `.bgz` or `.vcf.gz` upload rejected in `#exp-batch` | Browser `.VCF` reader parses uncompressed UTF-8 text streams | Decompress locally (`gunzip -k sample.vcf.gz`) and drop the `.vcf` file (no data leaves your machine) |
+| `.bgz` or `.vcf.gz` upload rejected in `#exp-batch` | Browser `.VCF` reader parses uncompressed UTF-8 text streams | Decompress locally (`gunzip -k sample.vcf.gz`) and select `sample.vcf` |
 | 3D viewport shows dark empty stage on headless/virtual desktop | Browser hardware WebGL acceleration disabled | Enable `Use graphics acceleration when available` in browser settings or inspect `chrome://gpu` |
 
 ### 10.2 See also and permanent identifiers
 
 * **Live Interactive Portal:** https://siddugayam.github.io/miRBioGenAtlas/
-* **ArchWiki-Style Web Manual:** https://siddugayam.github.io/miRBioGenAtlas/manual.html
+* **Web User Manual:** https://siddugayam.github.io/miRBioGenAtlas/manual.html
 * **Frozen Zenodo Archive (`v2.0.2`):** https://doi.org/10.5281/zenodo.24455067
 * **Source Code & CI Pipeline:** https://github.com/siddugayam/miRBioGenAtlas (`MIT` code / `CC BY 4.0` data)

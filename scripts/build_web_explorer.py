@@ -2041,7 +2041,7 @@ def build_web_explorer():
       <button class="nav-tab active" id="btn-tab-variants" onclick="switchTab('tab-variants', this)">Explorer</button>
       <button class="nav-tab" id="btn-tab-heatmap" onclick="switchTab('tab-heatmap', this)">Pan-Cancer</button>
       <button class="nav-tab" id="btn-tab-mirna" onclick="switchTab('tab-mirna', this)">Small-RNA</button>
-      <button class="nav-tab" id="btn-tab-clinical" onclick="switchTab('tab-clinical', this)">Clinical &amp; Biology</button>
+      <button class="nav-tab" id="btn-tab-clinical" onclick="switchTab('tab-clinical', this)">Functional &amp; Cohort Biology</button>
       <button class="nav-tab" id="btn-tab-docs" onclick="switchTab('tab-docs', this)">Formulas &amp; Data</button>
       <button class="nav-tab" onclick="document.getElementById('about-atlas').scrollIntoView({{behavior:'smooth'}})">About &amp; Cite</button>
     </nav>
@@ -2339,7 +2339,7 @@ def build_web_explorer():
         <div class="card" ondragover="event.preventDefault()" ondrop="handleBatchFileDrop(event)">
           <div class="card-head">
             <div>
-              <h2>.VCF Clinical &amp; Somatic Variant Triage + ClinGen ACMG Calibration (GRCh38 / GRCh37)</h2>
+              <h2>.VCF Germline &amp; Somatic Variant Triage + ClinGen ACMG Calibration (GRCh38 / GRCh37)</h2>
               <div class="meta-note" style="margin-top:2px;">Upload or drop an uncompressed <code>.vcf</code> file, or paste VCF/HGVS calls below &middot; Calibrates ClinGen SVI <code>PP3/BP4/PM1/PVS1</code> points &amp; screens for two-hit <em>DICER1</em> syndrome locally in browser</div>
             </div>
             <span class="meta-note" id="batch-summary"></span>
@@ -2883,7 +2883,7 @@ def build_web_explorer():
           <div class="card-head">
             <div>
               <h2>ClinVar Pathogenic vs Benign Missense Discrimination</h2>
-              <div class="meta-note" style="margin-top:2px;">Independent clinical benchmark &middot; Empirical multi-predictor ROC curves &amp; Hanley&ndash;McNeil 95% CIs</div>
+              <div class="meta-note" style="margin-top:2px;">Independent ClinVar missense benchmark &middot; Empirical multi-predictor ROC curves &amp; Hanley&ndash;McNeil 95% CIs</div>
             </div>
             <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
               <select id="roc-sub-sel" onchange="renderClinvarRocPlot()">
@@ -2942,7 +2942,7 @@ def build_web_explorer():
           </div>
           <div id="msk-rep-plot" class="svg-track" style="margin-bottom:14px;"></div>
           <div class="table-guide">
-            <span><strong>Reading Guide:</strong> Compares somatic coding mutation prevalence in prospective clinical sequencing (<strong>MSK-IMPACT</strong>, primary + metastatic) against <strong>TCGA</strong> primary tumours &middot; <strong>3D Pocket %</strong> = mutations hitting active-site residues (&le;6 &Aring;).</span>
+            <span><strong>Reading Guide:</strong> Compares somatic coding mutation prevalence in targeted cohort sequencing (<strong>MSK-IMPACT</strong>, primary + metastatic) against <strong>TCGA</strong> primary tumours &middot; <strong>3D Pocket %</strong> = mutations hitting active-site residues (&le;6 &Aring;).</span>
             <span class="meta-note">Genes absent from earlier MSK-IMPACT bait sets show lower profiled N</span>
           </div>
           <div class="table-wrap">
@@ -3118,7 +3118,7 @@ def build_web_explorer():
           </div>
           <div class="dyn-ctrl-strip">
             <strong style="color:var(--ink);">Live HRD Threshold:</strong>
-            <label>Clinical Scar Cutoff:
+            <label>HRD Scar Cutoff:
               <input type="range" class="dyn-range" id="hrd-cut-slider" min="15" max="65" step="1" value="42" oninput="renderHrdBoxPlot()">
               <span class="dyn-val-pill" id="hrd-cut-val">&ge;42</span>
             </label>
@@ -3128,7 +3128,7 @@ def build_web_explorer():
           </div>
           <div id="hrd-gistic-plot" class="svg-track" style="margin-bottom:14px;"></div>
           <div class="table-guide">
-            <span><strong>Reading Guide:</strong> <strong>HRD Score</strong> = <code>LOH + LST + TAI</code> genomic scar sum across 9,899 tumours (<code>&ge;42</code> clinical HRD threshold; focal <code>8q24.3 AGO2 +2</code> co-amplifies with chromosomal instability, median 33 vs 7).</span>
+            <span><strong>Reading Guide:</strong> <strong>HRD Score</strong> = <code>LOH + LST + TAI</code> genomic scar sum across 9,899 tumours (<code>&ge;42</code> standard HRD cutoff; focal <code>8q24.3 AGO2 +2</code> co-amplifies with chromosomal instability, median 33 vs 7).</span>
           </div>
           <div class="table-wrap">
             <table id="imm-table">
@@ -3240,7 +3240,7 @@ def build_web_explorer():
           <div class="card-head">
             <div>
               <h2>Preclinical Multi-Omics &amp; Cell-Line Pharmacogenomic Explorer (Research-Only CCLE/GDSC Screen)</h2>
-              <div class="meta-note" style="margin-top:2px;">Non-clinical research hypothesis generator &middot; Integrates coding variants (.VCF/HGVS), focal CNAs, 5p:3p cleavage, HRD, and in vitro 266-compound cell-line IC50 residuals (not for therapeutic decision-making)</div>
+              <div class="meta-note" style="margin-top:2px;">Preclinical research hypothesis explorer &middot; Integrates coding variants (.VCF/HGVS), focal CNAs, 5p:3p cleavage, HRD, and in vitro 266-compound cell-line IC50 residuals (research use only)</div>
             </div>
             <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
               <button class="btn-subtle" onclick="loadMtbPreset('wilms')">Example 1: DROSHA + LIN28B</button>
@@ -9075,7 +9075,7 @@ function runPatientActionability() {{
   if (linActive) riskNotes.push('LIN28A/B Oncofetal Reactivation: Multivariable Cox OS HR = 1.36 (p = 3.5e-3)');
   if (hasAgo2Amp) riskNotes.push('8q24.3 AGO2 Focal +2 Amp: Multivariable Cox OS HR = 1.23 (p = 0.017)');
   if (has1p34) riskNotes.push('1p34.3 AGO1/3/4 Co-Deletion: Collateral CRISPR dependency on AGO2 (p = 5.4e-4)');
-  if (hrd >= 42) riskNotes.push(`Clinical HRD-Positive (${{hrd}} ≥ 42): Homologous recombination repair deficiency`);
+  if (hrd >= 42) riskNotes.push(`HRD-High (${{hrd}} ≥ 42): Homologous recombination repair deficiency`);
   if (d53 <= 0.05) riskNotes.push(`Endogenous 5p:3p Collapse (${{d53.toFixed(2)}}): Confirms catalytic RNase IIIb 5p defect`);
   if (!riskNotes.length) riskNotes.push('Baseline pathway hazard stratum (no high-risk LIN28, 8q24.3 +2, or HRD trigger)');
 

@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>miRBioGenAtlas (v2.0.2): User Manual (ArchWiki Reference Edition)</title>
-<meta name="description" content="Concise ArchWiki-style technical user manual, interactive plot guide, CLI man-page synopses, and REST API schema reference for miRBioGenAtlas (v2.0.2).">
+<title>miRBioGenAtlas (v2.0.2): User Manual</title>
+<meta name="description" content="Technical user manual, interactive plot guide, CLI synopses, and REST API schema reference for miRBioGenAtlas (v2.0.2).">
 <link rel="canonical" href="https://siddugayam.github.io/miRBioGenAtlas/manual.html">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23111315'/%3E%3Ccircle cx='11.5' cy='16' r='5' fill='%23009f4d'/%3E%3Ccircle cx='20.5' cy='16' r='5' fill='%2300709b'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="vendor/katex/katex.min.css">
@@ -392,7 +392,7 @@
   <div class="arch-navbar-inner">
     <a class="arch-brand" href="index.html">
       <span>miRBioGenAtlas</span>
-      <span class="arch-brand-badge">v2.0.2 Wiki Manual</span>
+      <span class="arch-brand-badge">v2.0.2 Manual</span>
     </a>
     <nav class="arch-navlinks" aria-label="Manual navigation">
       <a href="index.html">&larr; Interactive Explorer</a>
@@ -426,7 +426,7 @@
       </ul>
     </aside>
 
-    <p>This document is the canonical technical manual for <strong>miRBioGenAtlas (<code>v2.0.2</code>)</strong>, structured after the <strong>ArchWiki</strong> concise reference standard and paired with step-by-step laboratory workflows, Unix <code>man(1)</code> command-line synopses, and input/output schema specifications. Click any embedded screenshot to inspect it at full <code>1440 &times; 940</code> resolution.</p>
+    <p>Reference documentation for the <strong>miRBioGenAtlas (<code>v2.0.2</code>)</strong> web interface, offline build pipeline, command-line utilities, and static <code>/api/v2/</code> endpoints. Click any figure to view it at full resolution.</p>
 
     <nav class="arch-toc" aria-label="Table of contents">
       <div class="arch-toc-title">Contents</div>
@@ -434,10 +434,10 @@
         <li><a href="#overview"><span class="tocnumber">1</span> <span class="toctext">Overview and architecture</span></a></li>
           <li><a href="#installation"><span class="tocnumber">2</span> <span class="toctext">Installation and deterministic offline rebuild</span></a></li>
           <li><a href="#interactive-plots"><span class="tocnumber">3</span> <span class="toctext">Dynamic plot engine, HUD controls and keyboard shortcuts</span></a></li>
-          <li><a href="#structural-explorer"><span class="tocnumber">4</span> <span class="toctext">3D structural explorer, DMS matrix and clinical .VCF triage</span></a></li>
+          <li><a href="#structural-explorer"><span class="tocnumber">4</span> <span class="toctext">3D structural explorer, DMS matrix and .VCF variant triage</span></a></li>
           <li><a href="#pancancer-deconfounding"><span class="tocnumber">5</span> <span class="toctext">Pan-cancer cohort deconfounding and syntenic burden</span></a></li>
           <li><a href="#small-rna-kinetics-tdmd"><span class="tocnumber">6</span> <span class="toctext">Small-RNA cleavage (5p:3p), kinetic mRNA half-life and ZSWIM8 TDMD</span></a></li>
-          <li><a href="#clinical-survival-mtb"><span class="tocnumber">7</span> <span class="toctext">Clinical survival, HRD scar and preclinical multi-omics explorer</span></a></li>
+          <li><a href="#clinical-survival-mtb"><span class="tocnumber">7</span> <span class="toctext">Survival, HRD scar and preclinical multi-omics explorer</span></a></li>
           <li><a href="#cli-reference"><span class="tocnumber">8</span> <span class="toctext">Command-line interface reference (man style)</span></a></li>
           <li><a href="#schemas-and-api"><span class="tocnumber">9</span> <span class="toctext">Input file schemas and static REST JSON/GMT API (v2)</span></a></li>
           <li><a href="#troubleshooting"><span class="tocnumber">10</span> <span class="toctext">Troubleshooting, common pitfalls and citation</span></a></li>
@@ -446,7 +446,7 @@
 
     <section class="wiki-sec" id="overview">
   <h2><span class="mw-headline">1 Overview and architecture</span><a class="sec-anchor" href="#overview" title="Permalink to section">&para;</a></h2>
-<p><strong>miRBioGenAtlas (<code>v2.0.2</code>)</strong> is a deterministic, client-side structural, genomic, kinetic, and clinical reference for the <strong>15 canonical human microRNA (miRNA) biogenesis and regulatory proteins</strong> across <strong>24,651 sequenced human tumours</strong> (<code>10,195</code> TCGA PanCancer Atlas primary tumours, <code>10,945</code> prospective Memorial Sloan Kettering <code>MSK-IMPACT</code> clinical tumours, and <code>3,511</code> childhood tumours across 6 pediatric cohorts). Every browser view, vector graphic, statistical test, and command-line query executes locally without server round-trips or external data transmission.</p>
+<p><strong>miRBioGenAtlas (<code>v2.0.2</code>)</strong> is a browser application, static REST/GMT API, and Python command-line toolkit for analysing the <strong>15 canonical human microRNA (miRNA) biogenesis and regulatory proteins</strong> (<i>DROSHA</i>, <i>DGCR8</i>, <i>XPO5</i>, <i>DICER1</i>, <i>TARBP2</i>, <i>PRKRA</i>, <i>AGO1</i>&ndash;<i>AGO4</i>, <i>LIN28A</i>, <i>LIN28B</i>, <i>SMAD2</i>, <i>SMAD4</i>, and <i>TP53</i>) across <strong>24,651 sequenced human tumours</strong> (<code>10,195</code> TCGA PanCancer Atlas primary tumours, <code>10,945</code> Memorial Sloan Kettering <code>MSK-IMPACT</code> tumours, and <code>3,511</code> childhood tumours across 6 pediatric cohorts). Uploaded <code>.VCF</code>, small-RNA, cohort, and gene-list files are parsed and scored directly in browser memory (or offline via CLI) rather than sent to a remote server.</p>
 
 <h3 id="overview-denominators">1.1 Multi-modal reference denominators</h3>
 <table class="wikitable">
@@ -460,11 +460,11 @@
   </thead>
   <tbody>
     <tr><td>Adult primary pan-cancer genomics</td><td>TCGA PanCancer Atlas (32 studies)</td><td><code>N = 10,195</code> (<code>WES &cap; GISTIC2</code>)</td><td><code>TCGA-XX-XXXX-01</code> (<code>152,925</code> gene-sample rows)</td></tr>
-    <tr><td>Prospective clinical replication</td><td>MSK-IMPACT (<code>msk_impact_2017</code>)</td><td><code>N = 10,945</code> tumours</td><td>Somatic truncating, 3D pocket, focal CNA</td></tr>
+    <tr><td>Independent cohort replication</td><td>MSK-IMPACT (<code>msk_impact_2017</code>)</td><td><code>N = 10,945</code> tumours</td><td>Somatic truncating, 3D pocket, focal CNA</td></tr>
     <tr><td>Pediatric solid &amp; brain cohorts</td><td>TARGET (<code>WT</code>, <code>NBL</code>, <code>OS</code>, <code>RT</code>) + <code>PBTA</code></td><td><code>N = 3,511</code> childhood tumours</td><td>Microprocessor (<code>DROSHA</code>/<code>DGCR8</code>) &amp; <code>DICER1</code></td></tr>
     <tr><td>Proteome-scale 3D saturation DMS</td><td><code>ESM-2 3B</code> + <code>ESM-1v</code> + <code>ESM-IF1</code> + <code>AlphaMissense</code></td><td><code>213,940</code> single-AA variants (<code>11,260</code> codons)</td><td>Canonical MANE Select (<code>GRCh38</code> &amp; <code>GRCh37</code>)</td></tr>
     <tr><td>Experimental structural complexes</td><td>RCSB PDB Cryo-EM &amp; X-ray</td><td><code>16</code> human macromolecular structures</td><td>Heavy-atom RNA/DNA/ion pocket &le; 6.0 &Aring;</td></tr>
-    <tr><td>Clinical germline/somatic assertions</td><td>NCBI ClinVar + gnomAD <code>v4</code></td><td><code>16,569</code> ClinVar (<code>612</code> missense ROC controls)</td><td><code>ROC-AUC = 0.9784</code> (<code>ClinGen SVI</code> LR+ calibrated)</td></tr>
+    <tr><td>Curated germline/somatic assertions</td><td>NCBI ClinVar + gnomAD <code>v4</code></td><td><code>16,569</code> ClinVar (<code>612</code> missense ROC controls)</td><td><code>ROC-AUC = 0.9784</code> (<code>ClinGen SVI</code> LR+ calibrated)</td></tr>
     <tr><td>Mature small-RNA cleavage (<code>5p:3p</code>)</td><td>TCGA batch-corrected <code>miRNA-seq</code></td><td><code>N = 9,578</code> tumours &times; <code>192</code> duplexes</td><td>Within-hairpin <code>log2((5p + 1) / (3p + 1))</code></td></tr>
     <tr><td>Kinetic mRNA half-life (<i>t</i><sub>1/2</sub>) &amp; <code>ZSWIM8</code> TDMD</td><td>Saluki 4sU metabolic labeling + TargetScan <code>v8.0</code></td><td><code>N = 9,353</code> dual <code>miRNA &cap; mRNA</code> tumours</td><td><code>21,324</code> calibrated human mRNA half-lives (h)</td></tr>
     <tr><td>Proteomics, CRISPR &amp; Pharmacogenomics</td><td><code>CPTAC</code> (<code>1,002</code>), <code>DepMap</code> (<code>1,208</code>), <code>GDSC/CCLE</code></td><td><code>266</code> oncology drugs (<code>224,202</code> IC50 curves)</td><td>Lineage-deconfounded <code>ln(IC50)</code> residuals</td></tr>
@@ -511,7 +511,7 @@ python3 scripts/build_kinetic_halflife_and_tdmd_layers.py
 # 3. Compile standalone HTML explorer (docs/index.html) and 20 REST JSON/GMT endpoints (~2 s)
 python3 scripts/build_web_explorer.py
 
-# 4. Regenerate this ArchWiki user manual (USER_MANUAL.md + docs/manual.html)
+# 4. Regenerate user manual (USER_MANUAL.md + docs/manual.html)
 python3 scripts/build_user_manual.py</code></pre>
 
 <h3 id="install-tests">2.3 Verification test suite</h3>
@@ -521,7 +521,7 @@ python3 scripts/build_user_manual.py</code></pre>
 <h3 id="install-local-server">2.4 Serving the web portal locally</h3>
 <div class="arch-box arch-note">
   <div class="arch-box-title">Note</div>
-  <p>Opening <code>docs/index.html</code> via <code>file://</code> renders the preloaded <code>DICER1</code> 3D scene and all pan-cancer, small-RNA, and clinical plots, whereas browser security policies block lazy <code>fetch()</code> calls to per-gene saturation shards (<code>docs/sat_shards/*.json</code>) on <code>file://</code> origins. Launch a local static HTTP server for unrestricted offline multi-gene browsing:</p>
+  <p>Opening <code>docs/index.html</code> via <code>file://</code> renders the preloaded <code>DICER1</code> 3D scene and all pan-cancer, small-RNA, and survival/functional plots, whereas browser security policies block lazy requests to per-gene shards on <code>file://</code> origins. Launch a local static HTTP server for local multi-gene browsing:</p>
 </div>
 <pre class="arch-code"><code>python3 -m http.server 8000 --directory docs
 # Navigate to http://localhost:8000/</code></pre>
@@ -536,7 +536,7 @@ docker run --rm mirbiogenatlas:2.0.2 python3 scripts/query_variant.py chr8:14054
 
 <section class="wiki-sec" id="interactive-plots">
   <h2><span class="mw-headline">3 Dynamic plot engine, HUD controls and keyboard shortcuts</span><a class="sec-anchor" href="#interactive-plots" title="Permalink to section">&para;</a></h2>
-<p>Every <code>.SVG</code> figure across all five portal tabs runs on a unified <strong>Universal Dynamic Plot Engine</strong> providing interactive dark HUD tooltips (<code>#dyn-plot-tip</code>), pointer-centred coordinate zoom/pan, live parameter recalculation, and vector/retina export.</p>
+<p>All 17 <code>.SVG</code> figures across the portal support dark coordinate tooltips (<code>#dyn-plot-tip</code>), pointer-centred zoom and pan, parameter controls, and <code>.SVG</code>/<code>.PNG</code> export.</p>
 
 <h3 id="plots-shortcuts">3.1 Keyboard, pointer, and plot HUD reference</h3>
 <table class="wikitable">
@@ -569,7 +569,7 @@ docker run --rm mirbiogenatlas:2.0.2 python3 scripts/query_variant.py chr8:14054
   <li><strong>Kinetic mRNA Half-Life Decay (<code>#kinetic-hl-svg</code>):</strong> Switch between <code>Lineage + cis-CNA Deconfounded (Eq. F20)</code>, <code>cis-CNA Adjusted Only</code>, and <code>Raw Unadjusted</code>; scrub <strong>Simulated miRNA Dose (<code>0.5&times;</code> to <code>2.5&times;</code>)</strong> to project effective <i>t</i><sub>1/2</sub> shifts; toggle Panel B between <code>Conserved Seed Sites</code> and <code>3'UTR Length (nt)</code>.</li>
   <li><strong><code>ZSWIM8</code> TDMD Surveillance (<code>#tdmd-zswim8-svg</code>):</strong> Toggle between <code>Guide : Passenger* Depletion Shift (&Delta;log2)</code> and <code>Absolute Median Guide/Passenger Ratio</code>, plus <code>10q22.2 ZSWIM8-Loss Rescue Diamonds</code>.</li>
   <li><strong>ClinVar ROC Calibration (<code>#clinvar-roc-plot</code>):</strong> Scrub the live operating threshold across any predictor to read empirical <code>Sensitivity</code>, <code>Specificity</code>, <code>LR+</code>, and <code>ClinGen SVI</code> tier (<code>PP3_Strong</code>, <code>PP3_Moderate</code>, <code>BP4</code>).</li>
-  <li><strong>Survival Time Scrubber (<code>#surv-km-forest-plot</code>) &amp; HRD Scar Cutoff (<code>#hrd-gistic-plot</code>):</strong> Scrub follow-up months (<code>6m..120m</code>) on the Kaplan-Meier curve to inspect <code>S(t)</code> and <code>&Delta;Survival(t)</code>, click any Cox forest row to switch cohorts, or slide the clinical <code>HRD Scar Cutoff</code> (default <code>&ge; 42</code>) across <code>AGO2</code> GISTIC2 states.</li>
+  <li><strong>Survival Time Scrubber (<code>#surv-km-forest-plot</code>) &amp; HRD Scar Cutoff (<code>#hrd-gistic-plot</code>):</strong> Scrub follow-up months (<code>6m..120m</code>) on the Kaplan-Meier curve to inspect <code>S(t)</code> and <code>&Delta;Survival(t)</code>, click any Cox forest row to switch cohorts, or slide the <code>HRD Scar Cutoff</code> (default <code>&ge; 42</code>) across <code>AGO2</code> GISTIC2 states.</li>
 </ol>
 
 <figure class="manual-shot">
@@ -579,10 +579,10 @@ docker run --rm mirbiogenatlas:2.0.2 python3 scripts/query_variant.py chr8:14054
 </section>
 
 <section class="wiki-sec" id="structural-explorer">
-  <h2><span class="mw-headline">4 3D structural explorer, DMS matrix and clinical .VCF triage</span><a class="sec-anchor" href="#structural-explorer" title="Permalink to section">&para;</a></h2>
+  <h2><span class="mw-headline">4 3D structural explorer, DMS matrix and .VCF variant triage</span><a class="sec-anchor" href="#structural-explorer" title="Permalink to section">&para;</a></h2>
 <h3 id="explorer-3d">4.1 Inspecting 3D mutant side-chain rotamers and biophysical regimes</h3>
 <ol>
-  <li>Select the <strong>Explorer</strong> tab and enter a variant in any clinical or structural syntax in the Omni-Search bar (for example <code>DICER1 E1705K</code>, <code>DROSHA c.3439G&gt;A</code>, <code>chr14:95094139:C&gt;T</code>, or <code>rs121909225</code>), or click any lollipop stem / UniProt domain capsule.</li>
+  <li>Select the <strong>Explorer</strong> tab and enter a variant in any genomic, HGVS, or codon syntax in the Omni-Search bar (for example <code>DICER1 E1705K</code>, <code>DROSHA c.3439G&gt;A</code>, <code>chr14:95094139:C&gt;T</code>, or <code>rs121909225</code>), or click any lollipop stem / UniProt domain capsule.</li>
   <li>Use the WebGL toolbar (<code>3Dmol.js</code>) to toggle:
     <ul>
       <li><code>Overlay: WT + Mutant</code> vs <code>Experimental PDB</code> (loading Cryo-EM/X-ray structures such as <code>7XW2</code> for <code>DICER1</code> or <code>6V5B</code> for <code>DROSHA-DGCR8</code> where resolved).</li>
@@ -607,7 +607,7 @@ docker run --rm mirbiogenatlas:2.0.2 python3 scripts/query_variant.py chr8:14054
 <h3 id="explorer-dms">4.2 2D deep mutational scanning (DMS) matrix</h3>
 <p>Select <strong>2D DMS Landscape</strong> below the 3D viewer to inspect the <code>20 amino acids &times; sequence window</code> saturation matrix across all <code>11,260</code> canonical codons (<code>213,940</code> missense variants). Switch between <code>AlphaMissense Pathogenicity</code>, <code>ESM-IF1 3D Fold &Delta;logP</code>, and <code>ESM-2 (3B) &Delta;&ell;</code>; click any cell to render its 3D rotamer immediately.</p>
 
-<h3 id="explorer-vcf">4.3 Clinical <code>.VCF</code> batch triage and two-hit <i>DICER1</i> syndrome detection</h3>
+<h3 id="explorer-vcf">4.3 Batch <code>.VCF</code> variant triage and two-hit <i>DICER1</i> detection</h3>
 <ol>
   <li>Open <strong><code>.VCF Variant Triage</code></strong> (<code>#exp-batch</code>) and upload an uncompressed <code>.vcf</code> file or paste <code>GRCh38</code> / <code>GRCh37</code> (<code>hg19</code>) VCF rows, <code>HGVSc</code>, or <code>HGVSp</code> strings.</li>
   <li>The browser-native MANE Select CDS mapper auto-detects genome build (<code>GRCh38</code> vs <code>GRCh37</code>), complements minus-strand transcripts, and computes <strong>ClinGen SVI ACMG/AMP Bayesian points</strong> (Eq. <code>F17</code>, calibrated against <code>612</code> ClinVar controls):
@@ -616,12 +616,12 @@ docker run --rm mirbiogenatlas:2.0.2 python3 scripts/query_variant.py chr8:14054
       <li><code>PP3_Strong (+4 pts)</code>: <code>AlphaMissense &ge; 0.86</code> (<code>LR+ = 21.8</code>); <code>PP3_Moderate (+2 pts)</code>: <code>0.80 - 0.86</code> (<code>LR+ = 4.8</code>); <code>+PM1 (+2 pts)</code>: experimental 3D pocket &le; 6.0 &Aring; from RNA/metal without benign ClinVar assertion; <code>BP4_Moderate (-2 pts)</code>: <code>0.15 - 0.34</code>; <code>BP4_Strong (-4 pts)</code>: <code>&lt; 0.15</code>.</li>
     </ul>
   </li>
-  <li><strong>Two-Hit <i>DICER1</i> Syndrome Rule:</strong> Co-occurrence of a truncating first hit (<code>PVS1_LoF</code>) with a fold-preserving RNase IIIb/IIIa catalytic missense hotspot triggers an explicit clinical syndrome alert banner.</li>
+  <li><strong>Two-Hit <i>DICER1</i> Syndrome Rule:</strong> Co-occurrence of a truncating first hit (<code>PVS1_LoF</code>) with a fold-preserving RNase IIIb/IIIa catalytic missense hotspot displays a compound two-hit alert banner.</li>
   <li>Click <strong><code>Export .ipynb</code></strong> to download a reproducible Python Jupyter notebook pre-loaded with your triaged variants.</li>
 </ol>
 
 <figure class="manual-shot">
-  <img src="assets/manual/04_vcf_clingen_acmg_twohit_triage.png" alt="Batch VCF Clinical Triage and Two-Hit DICER1 Alert" onclick="openManualLightbox(this)">
+  <img src="assets/manual/04_vcf_clingen_acmg_twohit_triage.png" alt="Batch VCF Variant Triage and Two-Hit DICER1 Alert" onclick="openManualLightbox(this)">
   <figcaption><strong>Figure 4.</strong> Client-side <code>GRCh38</code>/<code>GRCh37</code> <code>.VCF</code> triage engine illustrating compound <code>DICER1 Q84*</code> (<code>PVS1_LoF +8</code>) + <code>DICER1 E1705K</code> (<code>PP3_Strong+PM1 +6</code>) Two-Hit syndrome detection.</figcaption>
 </figure>
 </section>
@@ -695,9 +695,9 @@ docker run --rm mirbiogenatlas:2.0.2 python3 scripts/query_variant.py chr8:14054
 </section>
 
 <section class="wiki-sec" id="clinical-survival-mtb">
-  <h2><span class="mw-headline">7 Clinical survival, HRD scar and preclinical multi-omics explorer</span><a class="sec-anchor" href="#clinical-survival-mtb" title="Permalink to section">&para;</a></h2>
+  <h2><span class="mw-headline">7 Survival, HRD scar and preclinical multi-omics explorer</span><a class="sec-anchor" href="#clinical-survival-mtb" title="Permalink to section">&para;</a></h2>
 <h3 id="clin-survival">7.1 Kaplan-Meier survival scrubber and multivariable Breslow Cox regression (<code>#clin-surv</code>)</h3>
-<p>Pooling heterogeneous tumour types into unstratified pan-cancer survival curves introduces Simpson's paradox whenever an alteration concentrates in lethal histologies. In <strong>Clinical &amp; Biology &rarr; Survival &amp; HRD (<code>#clin-surv</code>)</strong>:</p>
+<p>Pooling heterogeneous tumour types into unstratified pan-cancer survival curves introduces Simpson's paradox whenever an alteration concentrates in lethal histologies. In <strong>Functional &amp; Cohort Biology &rarr; Survival &amp; HRD (<code>#clin-surv</code>)</strong>:</p>
 <ul>
   <li>All TCGA-CDR (<code>OS</code>/<code>DSS</code>/<code>PFI</code>) and <code>MSK-IMPACT</code> (<code>OS</code>) benchmarks are evaluated using both <strong>cancer-type-stratified Mantel-Haenszel log-rank</strong> and <strong>multivariable Breslow Cox proportional hazards</strong> adjusting simultaneously for <strong>age, sex, AJCC stage, and hypermutator status</strong> (Eq. <code>F18</code>-<code>F19</code>).</li>
   <li>Move the pointer across Panel A (or scrub <code>Time Cursor</code>) to read exact <code>S(t)</code> and <code>&Delta;Survival(t)</code> at any follow-up month (<code>6m..120m</code>); click any row in Panel B to load its corresponding Kaplan-Meier curve.</li>
@@ -710,12 +710,12 @@ docker run --rm mirbiogenatlas:2.0.2 python3 scripts/query_variant.py chr8:14054
 
 <h3 id="clin-drug">7.2 8q24.3 <code>AGO2</code> amplification, HRD scar, and 266-drug pharmacogenomics (<code>#clin-drug</code>)</h3>
 <ul>
-  <li><strong>HRD Genomic Scar (<code>#hrd-gistic-plot</code>):</strong> Focal <code>AGO2 +2</code> amplification associates strongly with homologous recombination deficiency (median HRD <code>32.0</code> vs <code>13.0</code> diploid; <i>p</i> = 3.23 &times; 10<sup>&minus;128</sup>). Drag the live <code>HRD Scar Cutoff</code> slider (clinical threshold <code>&ge; 42</code>) to recompute HRD positivity per <code>GISTIC2</code> class.</li>
+  <li><strong>HRD Genomic Scar (<code>#hrd-gistic-plot</code>):</strong> Focal <code>AGO2 +2</code> amplification associates strongly with homologous recombination deficiency (median HRD <code>32.0</code> vs <code>13.0</code> diploid; <i>p</i> = 3.23 &times; 10<sup>&minus;128</sup>). Drag the live <code>HRD Scar Cutoff</code> slider (standard cutoff <code>&ge; 42</code>) to recompute HRD positivity per <code>GISTIC2</code> class.</li>
   <li><strong>DepMap &amp; GDSC/CCLE Pharmacogenomics (<code>#clin-drug</code>):</strong> <code>1p34.3</code> <i>AGO1/3/4</i> co-loss heightens <i>AGO2</i> CRISPR dependency (<i>p</i> = 5.4 &times; 10<sup>&minus;4</sup>), and all <code>266</code> oncology compounds (<code>224,202</code> curves) are tested on lineage-deconfounded <code>ln(IC50)</code> residuals.</li>
 </ul>
 
 <h3 id="clin-mtb">7.3 Preclinical multi-omics and cell-line pharmacogenomic explorer (<code>#clin-mtb</code>)</h3>
-<p>Open <strong>Clinical &amp; Biology &rarr; Preclinical Multi-Omics (<code>#clin-mtb</code>)</strong> to combine coding variants, focal CNA state, <code>LIN28A/B</code> expression Z-score, <code>5p:3p</code> cleavage shift, and HRD scar into an integrated non-clinical variant/prognostic/cell-line pharmacogenomic summary exportable as <code>.JSON</code> or <code>.SVG</code>.</p>
+<p>Open <strong>Functional &amp; Cohort Biology &rarr; Preclinical Multi-Omics (<code>#clin-mtb</code>)</strong> to combine coding variants, focal CNA state, <code>LIN28A/B</code> expression Z-score, <code>5p:3p</code> cleavage shift, and HRD scar into an integrated preclinical variant, survival, and cell-line pharmacogenomic summary exportable as <code>.JSON</code> or <code>.SVG</code>.</p>
 
 <div class="arch-box arch-warning">
   <div class="arch-box-title">Warning (Research Use Disclaimer)</div>
@@ -730,7 +730,7 @@ docker run --rm mirbiogenatlas:2.0.2 python3 scripts/query_variant.py chr8:14054
 
 <section class="wiki-sec" id="cli-reference">
   <h2><span class="mw-headline">8 Command-line interface reference (man style)</span><a class="sec-anchor" href="#cli-reference" title="Permalink to section">&para;</a></h2>
-<p>Both CLI tools execute 100% offline using only the Python standard library and output structured JSON for integration into Nextflow, Snakemake, WDL, or shell pipelines.</p>
+<p>Both CLI tools run offline using only the Python standard library and output structured JSON for integration into Nextflow, Snakemake, WDL, or shell pipelines.</p>
 
 <h3 id="cli-query">8.1 <code>scripts/query_variant.py</code> (213,940-variant lookup)</h3>
 <p><strong>SYNOPSIS</strong></p>
@@ -846,7 +846,7 @@ python3 mirbiogen_webservice_client.py --gene DROSHA --codon 1147</code></pre>
     <tr>
       <td>Compressed <code>.vcf.gz</code> upload rejected in <code>#exp-batch</code></td>
       <td>Client-side parser reads plain-text UTF-8 <code>.vcf</code> files</td>
-      <td>Run <code>gunzip -k sample.vcf.gz</code> locally and upload <code>sample.vcf</code> (zero network upload occurs)</td>
+      <td>Run <code>gunzip -k sample.vcf.gz</code> locally and upload <code>sample.vcf</code></td>
     </tr>
     <tr>
       <td>3D canvas appears blank on remote desktop / VM</td>
@@ -859,7 +859,7 @@ python3 mirbiogen_webservice_client.py --gene DROSHA --codon 1147</code></pre>
 <h3 id="trouble-cite">10.2 See also and permanent identifiers</h3>
 <ul>
   <li><strong>Live Interactive Portal:</strong> <a href="https://siddugayam.github.io/miRBioGenAtlas/">https://siddugayam.github.io/miRBioGenAtlas/</a></li>
-  <li><strong>ArchWiki Web Manual:</strong> <a href="https://siddugayam.github.io/miRBioGenAtlas/manual.html">https://siddugayam.github.io/miRBioGenAtlas/manual.html</a></li>
+  <li><strong>Web User Manual:</strong> <a href="https://siddugayam.github.io/miRBioGenAtlas/manual.html">https://siddugayam.github.io/miRBioGenAtlas/manual.html</a></li>
   <li><strong>Frozen Zenodo Deposit (<code>v2.0.2</code>):</strong> <a href="https://doi.org/10.5281/zenodo.24455067" target="_blank" rel="noopener">https://doi.org/10.5281/zenodo.24455067</a></li>
   <li><strong>GitHub Source &amp; Automated Tests:</strong> <a href="https://github.com/siddugayam/miRBioGenAtlas" target="_blank" rel="noopener">https://github.com/siddugayam/miRBioGenAtlas</a> (<code>MIT</code> code / <code>CC BY 4.0</code> data)</li>
 </ul>
